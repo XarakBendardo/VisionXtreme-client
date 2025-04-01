@@ -25,13 +25,11 @@ export default function Sidebar() {
         className={styles.fileInput}
       />
       <h3>Uploaded Files:</h3>
-      <ul>
-        {files.map((file, index) => (
-          <li key={index}>
-            {file.path} ({(file.size / 1024).toFixed(2)} KB)
-          </li>
-        ))}
-      </ul>
+      {files.map((file) => (
+        <button>
+          {file.path} ({(file.size / 1024).toFixed(2)} KB)
+        </button>
+      ))}
     </div>
   );
 }
