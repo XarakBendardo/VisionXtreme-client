@@ -1,17 +1,14 @@
 import { useState } from "react";
 import styles from "./MainPage.module.css";
+import { buildFileTree, FileTree } from "./utils/FileTree";
 
 export default function Sidebar() {
-  const [files, setFiles] = useState([]);
+  const [fileTreeRoot, setFileTreeRoot] = useState(null);
 
   const handleFileChange = (event) => {
     const selectedFiles = Array.from(event.target.files);
-    const fileList = selectedFiles.map((file) => ({
-      name: file.name,
-      path: file.webkitRelativePath,
-      size: file.size,
-    }));
-    setFiles(fileList);
+    const fileTreeRoot = buildFileTree(selectedFiles);
+    setFileTreeRoot(fileTreeRoot);
   };
 
   return (
@@ -25,11 +22,7 @@ export default function Sidebar() {
         className={styles.fileInput}
       />
       <h3>Uploaded Files:</h3>
-      {files.map((file) => (
-        <button>
-          {file.path} ({(file.size / 1024).toFixed(2)} KB)
-        </button>
-      ))}
+      {fileTreeRoot && <FileTree nodes={fileTreeRoot} />}
     </div>
   );
 }
