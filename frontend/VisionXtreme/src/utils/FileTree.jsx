@@ -1,10 +1,15 @@
 import { useState } from "react";
 
-export function FileTree({ nodes }) {
+export function FileTree({ nodes, setCurrentImg }) {
   return (
     <ul>
       {Object.entries(nodes).map(([name, node]) => (
-        <TreeNode key={name} name={name} node={node} />
+        <TreeNode
+          key={name}
+          name={name}
+          node={node}
+          setCurrentImg={setCurrentImg}
+        />
       ))}
     </ul>
   );
@@ -32,23 +37,34 @@ export function buildFileTree(files) {
   return tree;
 }
 
-function TreeNode({ name, node }) {
+function TreeNode({ name, node, setCurrentImg }) {
   const [isExpanded, setIsExpanded] = useState(false);
 
-  const handleClick = () => {
+  function handleDirClick() {
     setIsExpanded(!isExpanded);
-  };
+  }
+
+  function handleFileClick() {
+    if (node.file) {
+      const imageUrl = URL.createObjectURL(node.file);
+      setCurrentImg(imageUrl);
+    }
+  }
 
   return (
     <li>
       {node.type === "file" ? (
-        <span>{name}</span>
+        <span onClick={handleFileClick} style={{ cursor: "pointer" }}>
+          {name}
+        </span>
       ) : (
         <>
-          <span onClick={handleClick} style={{ cursor: "pointer" }}>
+          <span onClick={handleDirClick} style={{ cursor: "pointer" }}>
             {isExpanded ? "📂" : "📁"} {name}
           </span>
-          {isExpanded && <FileTree nodes={node.children} />}
+          {isExpanded && (
+            <FileTree nodes={node.children} setCurrentImg={setCurrentImg} />
+          )}
         </>
       )}
     </li>
