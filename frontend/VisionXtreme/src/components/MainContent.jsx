@@ -1,7 +1,6 @@
 import Sidebar from "./Sidebar";
-import styles from "./MainPage.module.css";
+import styles from "../styles/MainPage.module.css";
 import ImageEdit from "./ImageEdit";
-import exampleImg from "./assets/exampleImg.jpg";
 import { useState } from "react";
 
 export default function MainContent() {

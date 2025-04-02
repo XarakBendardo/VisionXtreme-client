@@ -1,4 +1,4 @@
-import styles from "./MainPage.module.css";
+import styles from "../styles/MainPage.module.css";
 
 export default function ImageEdit({ currentImg }) {
   return (
