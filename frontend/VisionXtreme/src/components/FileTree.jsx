@@ -1,15 +1,10 @@
 import { useState } from "react";
 
-export function FileTree({ nodes, setCurrentImg }) {
+export function FileTree({ nodes, setCurrentImg, currentFileNode }) {
   return (
     <ul>
       {Object.entries(nodes).map(([name, node]) => (
-        <TreeNode
-          key={name}
-          name={name}
-          node={node}
-          setCurrentImg={setCurrentImg}
-        />
+        <TreeNode key={name} name={name} node={node} setCurrentImg={setCurrentImg} currentFileNode={currentFileNode} />
       ))}
     </ul>
   );
@@ -27,6 +22,7 @@ export function buildFileTree(files) {
         currentLevel[part] = {
           type: index === pathParts.length - 1 ? "file" : "dir",
           file: index === pathParts.length - 1 ? file : null,
+          bboxes: index === pathParts.length - 1 ? [] : null,
           children: {},
         };
       }
@@ -37,7 +33,7 @@ export function buildFileTree(files) {
   return tree;
 }
 
-function TreeNode({ name, node, setCurrentImg }) {
+function TreeNode({ name, node, setCurrentImg, currentFileNode }) {
   const [isExpanded, setIsExpanded] = useState(false);
 
   function handleDirClick() {
@@ -48,6 +44,7 @@ function TreeNode({ name, node, setCurrentImg }) {
     if (node.file) {
       const imageUrl = URL.createObjectURL(node.file);
       setCurrentImg(imageUrl);
+      currentFileNode.current = node;
     }
   }
 
@@ -63,7 +60,7 @@ function TreeNode({ name, node, setCurrentImg }) {
             {isExpanded ? "📂" : "📁"} {name}
           </span>
           {isExpanded && (
-            <FileTree nodes={node.children} setCurrentImg={setCurrentImg} />
+            <FileTree nodes={node.children} setCurrentImg={setCurrentImg} currentFileNode={currentFileNode} />
           )}
         </>
       )}

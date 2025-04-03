@@ -2,7 +2,7 @@ import { useState } from "react";
 import styles from "../styles/MainPage.module.css";
 import { buildFileTree, FileTree } from "./FileTree";
 
-export default function Sidebar({ setCurrentImg }) {
+export default function Sidebar({ setCurrentImg, currentFileNode }) {
   const [fileTreeRoot, setFileTreeRoot] = useState(null);
 
   const handleFileChange = (event) => {
@@ -23,7 +23,7 @@ export default function Sidebar({ setCurrentImg }) {
       />
       <h3>Uploaded Files:</h3>
       {fileTreeRoot && (
-        <FileTree nodes={fileTreeRoot} setCurrentImg={setCurrentImg} />
+        <FileTree nodes={fileTreeRoot} setCurrentImg={setCurrentImg} currentFileNode={currentFileNode} />
       )}
     </div>
   );

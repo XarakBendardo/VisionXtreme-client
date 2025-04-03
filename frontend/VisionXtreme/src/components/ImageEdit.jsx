@@ -7,11 +7,10 @@ const mouseButtons = {
   right: 2,
 };
 
-export default function ImageEdit({ currentImg }) {
+export default function ImageEdit({ currentImg, currentFileNode }) {
   const canvasRef = useRef(null);
   const isDrawing = useRef(false);
   const currentBbox = useRef(null);
-  const bboxes = useRef([]);
   const imageRef = useRef(null);
 
   useEffect(() => {
@@ -20,7 +19,6 @@ export default function ImageEdit({ currentImg }) {
     }
 
     const canvas = canvasRef.current;
-    const ctx = canvas.getContext("2d");
 
     const img = new Image();
     img.src = currentImg;
@@ -28,7 +26,7 @@ export default function ImageEdit({ currentImg }) {
       imageRef.current = img;
       canvas.width = img.width;
       canvas.height = img.height;
-      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      redrawCanvas();
     };
   }, [currentImg]);
 
@@ -43,7 +41,7 @@ export default function ImageEdit({ currentImg }) {
 
     ctx.strokeStyle = "red";
     ctx.lineWidth = 2;
-    for (let bbox of bboxes.current) {
+    for (let bbox of currentFileNode.current.bboxes) {
       ctx.strokeRect(bbox.startX, bbox.startY, bbox.rectWidth, bbox.rectHeight);
     }
   }
@@ -90,7 +88,7 @@ export default function ImageEdit({ currentImg }) {
     const [width, height] = [Math.abs(currentBbox.current.rectWidth), Math.abs(currentBbox.current.rectWidth)];
 
     if (width > 0 && height > 0) {
-      bboxes.current.push(currentBbox.current);
+      currentFileNode.current.bboxes.push(currentBbox.current);
     }
 
     redrawCanvas();
