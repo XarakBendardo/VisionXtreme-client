@@ -18,6 +18,11 @@ const bboxMousePosition = {
 
 const bboxBorderWidth = 2;
 
+const bboxManipulation = {
+  drawNew: "create",
+  resize: "resize",
+};
+
 function getClickedBboxInfo(bboxes, event) {
   const [mouseX, mouseY] = [event.nativeEvent.offsetX, event.nativeEvent.offsetY];
 
@@ -69,7 +74,7 @@ function getClickedBboxInfo(bboxes, event) {
 
 export default function ImageEdit({ currentImg, currentFileNode }) {
   const canvasRef = useRef(null);
-  const isDrawing = useRef(false);
+  const currentBboxManipulation = useRef(null);
   const currentBbox = useRef(null);
   const imageRef = useRef(null);
 
@@ -109,17 +114,18 @@ export default function ImageEdit({ currentImg, currentFileNode }) {
   function handleMouseDown(event) {
     const clickedBboxInfo = getClickedBboxInfo(currentFileNode.current.bboxes, event);
     if (clickedBboxInfo === null) {
-      startCurrentBboxDrawing(event);
+      startNewBboxDrawing(event);
     } else {
+      startClickedBboxResizing(clickedBboxInfo);
     }
   }
 
-  function startCurrentBboxDrawing(event) {
+  function startNewBboxDrawing(event) {
     if (event.button !== mouseButtons.left) {
       return;
     }
 
-    isDrawing.current = true;
+    currentBboxManipulation.current = bboxManipulation.drawNew;
     currentBbox.current = {
       startX: event.nativeEvent.offsetX,
       startY: event.nativeEvent.offsetY,
@@ -128,15 +134,25 @@ export default function ImageEdit({ currentImg, currentFileNode }) {
     };
   }
 
-  function handleMouseMove(event) {
-    updateCurrentBbox(event);
+  function startClickedBboxResizing(clickedBboxInfo) {
+    currentBbox.current = clickedBboxInfo.bbox;
+    currentBboxManipulation.current = bboxManipulation.resize;
   }
 
-  function updateCurrentBbox(event) {
-    if (!isDrawing.current) {
-      return;
+  function handleMouseMove(event) {
+    switch (currentBboxManipulation.current) {
+      case bboxManipulation.drawNew:
+        updateNewBbox(event);
+        break;
+      case bboxManipulation.resize:
+        updateResizedCheckbox(event);
+        break;
+      default:
+        break;
     }
+  }
 
+  function updateNewBbox(event) {
     let bbox = currentBbox.current;
 
     bbox.rectWidth = event.nativeEvent.offsetX - bbox.startX;
@@ -151,8 +167,16 @@ export default function ImageEdit({ currentImg, currentFileNode }) {
     ctx.strokeRect(bbox.startX, bbox.startY, bbox.rectWidth, bbox.rectHeight);
   }
 
+  function updateResizedCheckbox(event) {
+    let bbox = currentBbox.current;
+    bbox.rectWidth = event.nativeEvent.offsetX - bbox.startX;
+    bbox.rectHeight = event.nativeEvent.offsetY - bbox.startY;
+    redrawCanvas();
+  }
+
   function handleMouseUp() {
     stopCurrentBboxDrawing();
+    currentBboxManipulation.current = null;
   }
 
   function stopCurrentBboxDrawing() {
@@ -165,15 +189,14 @@ export default function ImageEdit({ currentImg, currentFileNode }) {
         bbox.startY += bbox.rectHeight;
         bbox.rectHeight = -bbox.rectHeight;
       }
-      // console.log(bbox);
       currentFileNode.current.bboxes.push(bbox);
     }
 
-    if (!isDrawing.current) {
+    if (currentBboxManipulation.current !== bboxManipulation.drawNew) {
       return;
     }
 
-    isDrawing.current = false;
+    // currentBboxManipulation.current = null;
     const [width, height] = [Math.abs(currentBbox.current.rectWidth), Math.abs(currentBbox.current.rectHeight)];
 
     if (width > 0 && height > 0) {
