@@ -7,6 +7,66 @@ const mouseButtons = {
   right: 2,
 };
 
+const bboxMousePosition = {
+  outside: "outside",
+  inside: "inside",
+  leftBound: "left",
+  rightBound: "right",
+  topBound: "top",
+  bottomBound: "bottom",
+};
+
+const bboxBorderWidth = 2;
+
+function getClickedBboxInfo(bboxes, event) {
+  const [mouseX, mouseY] = [event.nativeEvent.offsetX, event.nativeEvent.offsetY];
+
+  for (const bbox of bboxes) {
+    if (
+      mouseX < bbox.startX ||
+      mouseX > bbox.startX + bbox.rectWidth ||
+      mouseY < bbox.startY ||
+      mouseY > bbox.startY + bbox.rectHeight
+    ) {
+      continue;
+    }
+
+    let bboxMousePositionInfo = {
+      bbox: bbox,
+    };
+
+    const distLeft = Math.abs(mouseX - bbox.startX);
+    const distRight = Math.abs(mouseX - bbox.startX - bbox.rectWidth);
+    const distTop = Math.abs(mouseY - bbox.startY);
+    const distBottom = Math.abs(mouseY - bbox.startY - bbox.rectHeight);
+    const tolerance = 2 * bboxBorderWidth;
+
+    if (distLeft <= tolerance) {
+      bboxMousePositionInfo.xWise = bboxMousePosition.leftBound;
+    } else if (distRight <= tolerance) {
+      bboxMousePositionInfo.xWise = bboxMousePosition.rightBound;
+    } else {
+      bboxMousePositionInfo.xWise = bboxMousePosition.inside;
+    }
+
+    if (distTop <= tolerance) {
+      bboxMousePositionInfo.yWise = bboxMousePosition.topBound;
+    } else if (distBottom <= tolerance) {
+      bboxMousePositionInfo.yWise = bboxMousePosition.bottomBound;
+    } else {
+      bboxMousePositionInfo.yWise = bboxMousePosition.inside;
+    }
+
+    if (
+      bboxMousePositionInfo.xWise !== bboxMousePosition.inside ||
+      bboxMousePositionInfo.yWise !== bboxMousePosition.inside
+    ) {
+      return bboxMousePositionInfo;
+    }
+  }
+  return null;
+}
+
 export default function ImageEdit({ currentImg, currentFileNode }) {
   const canvasRef = useRef(null);
   const isDrawing = useRef(false);
@@ -40,9 +100,17 @@ export default function ImageEdit({ currentImg, currentFileNode }) {
     }
 
     ctx.strokeStyle = "red";
-    ctx.lineWidth = 2;
+    ctx.lineWidth = bboxBorderWidth;
     for (let bbox of currentFileNode.current.bboxes) {
       ctx.strokeRect(bbox.startX, bbox.startY, bbox.rectWidth, bbox.rectHeight);
+    }
+  }
+
+  function handleMouseDown(event) {
+    const clickedBboxInfo = getClickedBboxInfo(currentFileNode.current.bboxes, event);
+    if (clickedBboxInfo === null) {
+      startCurrentBboxDrawing(event);
+    } else {
     }
   }
 
@@ -60,6 +128,10 @@ export default function ImageEdit({ currentImg, currentFileNode }) {
     };
   }
 
+  function handleMouseMove(event) {
+    updateCurrentBbox(event);
+  }
+
   function updateCurrentBbox(event) {
     if (!isDrawing.current) {
       return;
@@ -75,20 +147,37 @@ export default function ImageEdit({ currentImg, currentFileNode }) {
     const canvas = canvasRef.current;
     const ctx = canvas.getContext("2d");
     ctx.strokeStyle = "red";
-    ctx.lineWidth = 2;
+    ctx.lineWidth = bboxBorderWidth;
     ctx.strokeRect(bbox.startX, bbox.startY, bbox.rectWidth, bbox.rectHeight);
   }
 
+  function handleMouseUp() {
+    stopCurrentBboxDrawing();
+  }
+
   function stopCurrentBboxDrawing() {
+    function addBbox(bbox) {
+      if (bbox.rectWidth < 0) {
+        bbox.startX += bbox.rectWidth;
+        bbox.rectWidth = -bbox.rectWidth;
+      }
+      if (bbox.rectHeight < 0) {
+        bbox.startY += bbox.rectHeight;
+        bbox.rectHeight = -bbox.rectHeight;
+      }
+      // console.log(bbox);
+      currentFileNode.current.bboxes.push(bbox);
+    }
+
     if (!isDrawing.current) {
       return;
     }
 
     isDrawing.current = false;
-    const [width, height] = [Math.abs(currentBbox.current.rectWidth), Math.abs(currentBbox.current.rectWidth)];
+    const [width, height] = [Math.abs(currentBbox.current.rectWidth), Math.abs(currentBbox.current.rectHeight)];
 
     if (width > 0 && height > 0) {
-      currentFileNode.current.bboxes.push(currentBbox.current);
+      addBbox(currentBbox.current);
     }
 
     redrawCanvas();
@@ -96,12 +185,7 @@ export default function ImageEdit({ currentImg, currentFileNode }) {
 
   return (
     <div className={styles.imageEdit}>
-      <canvas
-        ref={canvasRef}
-        onMouseDown={startCurrentBboxDrawing}
-        onMouseMove={updateCurrentBbox}
-        onMouseUp={stopCurrentBboxDrawing}
-      />
+      <canvas ref={canvasRef} onMouseDown={handleMouseDown} onMouseMove={handleMouseMove} onMouseUp={handleMouseUp} />
     </div>
   );
 }
