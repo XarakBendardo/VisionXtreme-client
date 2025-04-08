@@ -1,12 +1,6 @@
 import { useEffect, useRef } from "react";
 import styles from "../styles/MainPage.module.css";
 
-const mouseButtons = {
-  left: 0,
-  middle: 1,
-  right: 2,
-};
-
 const bboxMousePosition = {
   outside: "outside",
   inside: "inside",

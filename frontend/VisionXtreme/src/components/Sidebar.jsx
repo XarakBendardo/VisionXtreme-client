@@ -1,6 +1,7 @@
 import { useState } from "react";
 import styles from "../styles/MainPage.module.css";
-import { buildFileTree, FileTree } from "./FileTree";
+import { FileTree } from "./FileTree";
+import buildFileTree from "../utils/buildFileTree";
 
 export default function Sidebar({ setCurrentImg, currentFileNode }) {
   const [fileTreeRoot, setFileTreeRoot] = useState(null);
