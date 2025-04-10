@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import styles from "../styles/MainPage.module.css";
 
 const bboxMousePosition = {
@@ -67,20 +67,23 @@ function getClickedBboxInfo(bboxes, event) {
 }
 
 function normalizeBbox(bbox) {
-  if (bbox.rectWidth < 0) {
-    bbox.startX += bbox.rectWidth;
-    bbox.rectWidth = -bbox.rectWidth;
+  let newBbox = { ...bbox };
+  if (newBbox.rectWidth < 0) {
+    newBbox.startX += newBbox.rectWidth;
+    newBbox.rectWidth = -newBbox.rectWidth;
   }
-  if (bbox.rectHeight < 0) {
-    bbox.startY += bbox.rectHeight;
-    bbox.rectHeight = -bbox.rectHeight;
+  if (newBbox.rectHeight < 0) {
+    newBbox.startY += newBbox.rectHeight;
+    newBbox.rectHeight = -newBbox.rectHeight;
   }
+  return newBbox;
 }
 
 export default function ImageEdit({ currentImg, currentFileNode }) {
+  const [currentImgImg, setCurrentImgImg] = useState(null);
+  const [currentBbox, setCurrentBbox] = useState(null);
   const canvasRef = useRef(null);
-  const imageRef = useRef(null);
-  const currentBboxManipulation = useRef({ type: null, bbox: null, clickedBboxInfo: null });
+  const currentBboxManipulation = useRef({ type: null, clickedBboxInfo: null });
 
   useEffect(() => {
     if (!currentImg) {
@@ -92,22 +95,23 @@ export default function ImageEdit({ currentImg, currentFileNode }) {
     const img = new Image();
     img.src = currentImg;
     img.onload = () => {
-      imageRef.current = img;
+      setCurrentImgImg(img);
       canvas.width = img.width;
       canvas.height = img.height;
       currentBboxManipulation.current.type = null;
-      currentBboxManipulation.current.bbox = null;
-      redrawCanvas();
     };
   }, [currentImg]);
 
-  function redrawCanvas() {
+  useEffect(() => {
+    if (currentFileNode.current === null) {
+      return;
+    }
     const canvas = canvasRef.current;
     const ctx = canvas.getContext("2d");
 
     ctx.clearRect(0, 0, canvas.width, canvas.height);
-    if (imageRef.current) {
-      ctx.drawImage(imageRef.current, 0, 0, canvas.width, canvas.height);
+    if (currentImgImg) {
+      ctx.drawImage(currentImgImg, 0, 0, canvas.width, canvas.height);
     }
 
     ctx.strokeStyle = "red";
@@ -116,12 +120,11 @@ export default function ImageEdit({ currentImg, currentFileNode }) {
       ctx.strokeRect(bbox.startX, bbox.startY, bbox.rectWidth, bbox.rectHeight);
     }
 
-    const currentBbox = currentBboxManipulation.current.bbox;
     ctx.strokeStyle = "blue";
     if (currentBbox !== null) {
       ctx.strokeRect(currentBbox.startX, currentBbox.startY, currentBbox.rectWidth, currentBbox.rectHeight);
     }
-  }
+  }, [currentBbox, currentImgImg]);
 
   function handleMouseDown(event) {
     const clickedBboxInfo = getClickedBboxInfo(currentFileNode.current.bboxes, event);
@@ -134,19 +137,19 @@ export default function ImageEdit({ currentImg, currentFileNode }) {
 
   function startNewBboxDrawing(event) {
     currentBboxManipulation.current.type = bboxManipulationType.drawNew;
-    currentBboxManipulation.current.bbox = {
+    setCurrentBbox({
       startX: event.nativeEvent.offsetX,
       startY: event.nativeEvent.offsetY,
       rectWidth: 0,
       rectHeight: 0,
-    };
+    });
   }
 
   function startClickedBboxResizing(clickedBboxInfo) {
     currentBboxManipulation.current.type = bboxManipulationType.resize;
-    currentBboxManipulation.current.bbox = clickedBboxInfo.bbox;
     currentBboxManipulation.current.clickedBboxInfo = clickedBboxInfo;
-    redrawCanvas();
+    currentFileNode.current.bboxes = currentFileNode.current.bboxes.filter((bbox) => bbox !== clickedBboxInfo.bbox);
+    setCurrentBbox(clickedBboxInfo.bbox);
   }
 
   function handleMouseMove(event) {
@@ -163,16 +166,17 @@ export default function ImageEdit({ currentImg, currentFileNode }) {
   }
 
   function updateNewBbox(event) {
-    let bbox = currentBboxManipulation.current.bbox;
-
-    bbox.rectWidth = event.nativeEvent.offsetX - bbox.startX;
-    bbox.rectHeight = event.nativeEvent.offsetY - bbox.startY;
-
-    redrawCanvas();
+    setCurrentBbox((prev) => {
+      return {
+        ...prev,
+        rectWidth: event.nativeEvent.offsetX - prev.startX,
+        rectHeight: event.nativeEvent.offsetY - prev.startY,
+      };
+    });
   }
 
   function updateResizedCheckbox(event) {
-    let bbox = currentBboxManipulation.current.bbox;
+    let bbox = { ...currentBbox };
     const clickedBboxInfo = currentBboxManipulation.current.clickedBboxInfo;
     const [mouseX, mouseY] = [event.nativeEvent.offsetX, event.nativeEvent.offsetY];
 
@@ -194,7 +198,7 @@ export default function ImageEdit({ currentImg, currentFileNode }) {
       bbox.rectHeight = mouseY - bbox.startY;
     }
 
-    redrawCanvas();
+    setCurrentBbox(bbox);
   }
 
   function handleMouseUp() {
@@ -212,20 +216,21 @@ export default function ImageEdit({ currentImg, currentFileNode }) {
   }
 
   function stopNewBboxDrawing() {
-    const currentBbox = currentBboxManipulation.current.bbox;
-    const [width, height] = [Math.abs(currentBbox.rectWidth), Math.abs(currentBbox.rectHeight)];
-
-    if (width > 0 && height > 0) {
-      normalizeBbox(currentBbox);
-      currentFileNode.current.bboxes.push(currentBbox);
-    }
-
-    redrawCanvas();
+    addCurrentBboxToCurrentFileNode();
   }
 
   function stopClickedBboxResizing() {
-    normalizeBbox(currentBboxManipulation.current.bbox);
-    console.log(currentBboxManipulation.current.bbox);
+    addCurrentBboxToCurrentFileNode();
+  }
+
+  function addCurrentBboxToCurrentFileNode() {
+    const normalizedBbox = normalizeBbox(currentBbox);
+    if (normalizedBbox.rectWidth > 0 && normalizedBbox.rectHeight > 0) {
+      currentFileNode.current.bboxes.push(normalizedBbox);
+      setCurrentBbox(normalizedBbox);
+    } else {
+      setCurrentBbox(null);
+    }
   }
 
   return (
