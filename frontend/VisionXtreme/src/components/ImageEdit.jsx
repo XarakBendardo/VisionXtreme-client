@@ -79,7 +79,7 @@ function normalizeBbox(bbox) {
   return newBbox;
 }
 
-export default function ImageEdit({ currentImg, currentFileNode }) {
+export default function ImageEdit({ currentImg, currentFileNodeRef }) {
   const [currentImgImg, setCurrentImgImg] = useState(null);
   const [currentBbox, setCurrentBbox] = useState(null);
   const canvasRef = useRef(null);
@@ -103,7 +103,7 @@ export default function ImageEdit({ currentImg, currentFileNode }) {
   }, [currentImg]);
 
   useEffect(() => {
-    if (currentFileNode.current === null) {
+    if (currentFileNodeRef.current === null) {
       return;
     }
     const canvas = canvasRef.current;
@@ -116,7 +116,7 @@ export default function ImageEdit({ currentImg, currentFileNode }) {
 
     ctx.strokeStyle = "red";
     ctx.lineWidth = bboxBorderWidth;
-    for (let bbox of currentFileNode.current.bboxes) {
+    for (let bbox of currentFileNodeRef.current.bboxes) {
       ctx.strokeRect(bbox.startX, bbox.startY, bbox.rectWidth, bbox.rectHeight);
     }
 
@@ -127,7 +127,7 @@ export default function ImageEdit({ currentImg, currentFileNode }) {
   }, [currentBbox, currentImgImg]);
 
   function handleMouseDown(event) {
-    const clickedBboxInfo = getClickedBboxInfo(currentFileNode.current.bboxes, event);
+    const clickedBboxInfo = getClickedBboxInfo(currentFileNodeRef.current.bboxes, event);
     if (clickedBboxInfo === null) {
       startNewBboxDrawing(event);
     } else {
@@ -148,7 +148,9 @@ export default function ImageEdit({ currentImg, currentFileNode }) {
   function startClickedBboxResizing(clickedBboxInfo) {
     currentBboxManipulation.current.type = bboxManipulationType.resize;
     currentBboxManipulation.current.clickedBboxInfo = clickedBboxInfo;
-    currentFileNode.current.bboxes = currentFileNode.current.bboxes.filter((bbox) => bbox !== clickedBboxInfo.bbox);
+    currentFileNodeRef.current.bboxes = currentFileNodeRef.current.bboxes.filter(
+      (bbox) => bbox !== clickedBboxInfo.bbox
+    );
     setCurrentBbox(clickedBboxInfo.bbox);
   }
 
@@ -226,7 +228,7 @@ export default function ImageEdit({ currentImg, currentFileNode }) {
   function addCurrentBboxToCurrentFileNode() {
     const normalizedBbox = normalizeBbox(currentBbox);
     if (normalizedBbox.rectWidth > 0 && normalizedBbox.rectHeight > 0) {
-      currentFileNode.current.bboxes.push(normalizedBbox);
+      currentFileNodeRef.current.bboxes.push(normalizedBbox);
       setCurrentBbox(normalizedBbox);
     } else {
       setCurrentBbox(null);
