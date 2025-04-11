@@ -2,16 +2,63 @@ import Sidebar from "./Sidebar";
 import styles from "../styles/MainPage.module.css";
 import ImageEdit from "./ImageEdit";
 import BBoxList from "./BBoxList";
-import { useRef, useState } from "react";
+import { useState } from "react";
 
 export default function MainContent() {
-  const [currentImg, setCurrentImg] = useState(null);
-  const currentFileNodeRef = useRef(null);
+  const [currentFileNode, setCurrentFileNode] = useState({
+    type: "",
+    file: null,
+    bboxes: [],
+    children: {},
+  });
+
+  const [globalBboxStorage, setGlobalBboxStorage] = useState(new Map());
+
+  function setAndRegisterCurrentFileNode(newNode) {
+    setCurrentFileNode(newNode);
+    const filePath = newNode.file.webkitRelativePath;
+    if (!globalBboxStorage.has(filePath)) {
+      addNewFileNodeToGlobalStorage(filePath);
+    }
+  }
+
+  function addBboxToGlobalStorage(filePath, bbox) {
+    setGlobalBboxStorage((prev) => {
+      const updatedMap = new Map(prev);
+      updatedMap.set(filePath, [...prev.get(filePath), bbox]);
+      return updatedMap;
+    });
+  }
+
+  function removeBboxFromGlobalStorage(filePath, bbox) {
+    setGlobalBboxStorage((prev) => {
+      const updatedMap = new Map(prev);
+      updatedMap.set(
+        filePath,
+        [...prev.get(filePath)].filter((b) => b !== bbox)
+      );
+      return updatedMap;
+    });
+  }
+
+  function addNewFileNodeToGlobalStorage(fileName) {
+    setGlobalBboxStorage((prev) => {
+      const updatedMap = new Map(prev);
+      updatedMap.set(fileName, []);
+      return updatedMap;
+    });
+  }
+
   return (
     <div className={styles.mainContent}>
-      <Sidebar setCurrentImg={setCurrentImg} currentFileNodeRef={currentFileNodeRef} />
-      <ImageEdit currentImg={currentImg} currentFileNodeRef={currentFileNodeRef} />
-      <BBoxList currentFileNodeRef={currentFileNodeRef} />
+      <Sidebar setCurrentFileNode={setAndRegisterCurrentFileNode} />
+      <ImageEdit
+        currentFileNode={currentFileNode}
+        globalBboxStorage={globalBboxStorage}
+        addBboxToGlobalStorage={addBboxToGlobalStorage}
+        removeBboxFromGlobalStorage={removeBboxFromGlobalStorage}
+      />
+      {/* <BBoxList currentFileNodeRef={currentFileNodeRef} /> */}
     </div>
   );
 }

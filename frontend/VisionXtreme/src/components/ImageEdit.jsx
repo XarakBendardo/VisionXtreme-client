@@ -79,44 +79,61 @@ function normalizeBbox(bbox) {
   return newBbox;
 }
 
-export default function ImageEdit({ currentImg, currentFileNodeRef }) {
-  const [currentImgImg, setCurrentImgImg] = useState(null);
+export default function ImageEdit({
+  currentFileNode,
+  globalBboxStorage,
+  addBboxToGlobalStorage,
+  removeBboxFromGlobalStorage,
+}) {
+  const [currentImg, setCurrentImgImg] = useState(null);
   const [currentBbox, setCurrentBbox] = useState(null);
+  const [currentFileNodeBboxes, setCurrentFileNodeBboxes] = useState([]);
   const canvasRef = useRef(null);
   const currentBboxManipulation = useRef({ type: null, clickedBboxInfo: null });
 
   useEffect(() => {
-    if (!currentImg) {
+    const currentImgSource = currentFileNode.file;
+    if (!currentImgSource) {
       return;
     }
 
     const canvas = canvasRef.current;
 
     const img = new Image();
-    img.src = currentImg;
+    img.src = URL.createObjectURL(currentImgSource);
     img.onload = () => {
       setCurrentImgImg(img);
       canvas.width = img.width;
       canvas.height = img.height;
       currentBboxManipulation.current.type = null;
+      setCurrentBbox(null);
     };
-  }, [currentImg]);
+  }, [currentFileNode]);
 
   useEffect(() => {
-    if (currentFileNodeRef.current === null) {
+    if (!currentFileNode.file) {
       return;
     }
+
+    setCurrentFileNodeBboxes([...globalBboxStorage.get(currentFileNode.file.webkitRelativePath)]);
+  }, [globalBboxStorage, currentFileNode]);
+
+  useEffect(() => {
+    if (currentFileNodeBboxes === null) {
+      return;
+    }
+
     const canvas = canvasRef.current;
     const ctx = canvas.getContext("2d");
 
     ctx.clearRect(0, 0, canvas.width, canvas.height);
-    if (currentImgImg) {
-      ctx.drawImage(currentImgImg, 0, 0, canvas.width, canvas.height);
+    if (currentImg) {
+      ctx.drawImage(currentImg, 0, 0, canvas.width, canvas.height);
     }
 
     ctx.strokeStyle = "red";
     ctx.lineWidth = bboxBorderWidth;
-    for (let bbox of currentFileNodeRef.current.bboxes) {
+    for (let bbox of currentFileNodeBboxes) {
       ctx.strokeRect(bbox.startX, bbox.startY, bbox.rectWidth, bbox.rectHeight);
     }
 
@@ -124,10 +141,10 @@ export default function ImageEdit({ currentImg, currentFileNodeRef }) {
     if (currentBbox !== null) {
       ctx.strokeRect(currentBbox.startX, currentBbox.startY, currentBbox.rectWidth, currentBbox.rectHeight);
     }
-  }, [currentBbox, currentImgImg]);
+  }, [currentBbox, currentFileNodeBboxes, currentImg]);
 
   function handleMouseDown(event) {
-    const clickedBboxInfo = getClickedBboxInfo(currentFileNodeRef.current.bboxes, event);
+    const clickedBboxInfo = getClickedBboxInfo(currentFileNodeBboxes, event);
     if (clickedBboxInfo === null) {
       startNewBboxDrawing(event);
     } else {
@@ -148,9 +165,7 @@ export default function ImageEdit({ currentImg, currentFileNodeRef }) {
   function startClickedBboxResizing(clickedBboxInfo) {
     currentBboxManipulation.current.type = bboxManipulationType.resize;
     currentBboxManipulation.current.clickedBboxInfo = clickedBboxInfo;
-    currentFileNodeRef.current.bboxes = currentFileNodeRef.current.bboxes.filter(
-      (bbox) => bbox !== clickedBboxInfo.bbox
-    );
+    removeBboxFromGlobalStorage(currentFileNode.file.webkitRelativePath, clickedBboxInfo.bbox);
     setCurrentBbox(clickedBboxInfo.bbox);
   }
 
@@ -228,7 +243,7 @@ export default function ImageEdit({ currentImg, currentFileNodeRef }) {
   function addCurrentBboxToCurrentFileNode() {
     const normalizedBbox = normalizeBbox(currentBbox);
     if (normalizedBbox.rectWidth > 0 && normalizedBbox.rectHeight > 0) {
-      currentFileNodeRef.current.bboxes.push(normalizedBbox);
+      addBboxToGlobalStorage(currentFileNode.file.webkitRelativePath, normalizedBbox);
       setCurrentBbox(normalizedBbox);
     } else {
       setCurrentBbox(null);
