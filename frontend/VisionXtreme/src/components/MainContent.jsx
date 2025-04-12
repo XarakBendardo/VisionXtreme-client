@@ -30,6 +30,17 @@ export default function MainContent() {
     });
   }
 
+  function modifyBboxInGlobalStorage(filePath, oldBbox, newBbox) {
+    setGlobalBboxStorage((prev) => {
+      const updatedMap = new Map(prev);
+      updatedMap.set(
+        filePath,
+        [...prev.get(filePath)].map((b) => (b === oldBbox ? newBbox : b))
+      );
+      return updatedMap;
+    });
+  }
+
   function removeBboxFromGlobalStorage(filePath, bbox) {
     setGlobalBboxStorage((prev) => {
       const updatedMap = new Map(prev);
@@ -56,6 +67,7 @@ export default function MainContent() {
         currentFileNode={currentFileNode}
         globalBboxStorage={globalBboxStorage}
         addBboxToGlobalStorage={addBboxToGlobalStorage}
+        modifyBboxInGlobalStorage={modifyBboxInGlobalStorage}
         removeBboxFromGlobalStorage={removeBboxFromGlobalStorage}
       />
     </div>
