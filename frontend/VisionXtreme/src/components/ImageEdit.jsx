@@ -1,84 +1,17 @@
 import { useEffect, useRef, useState } from "react";
 import styles from "../styles/MainPage.module.css";
 import BBoxList from "./BBoxList";
-
-const bboxMousePosition = {
-  outside: "outside",
-  inside: "inside",
-  leftBound: "left",
-  rightBound: "right",
-  topBound: "top",
-  bottomBound: "bottom",
-};
+import {
+  Bbox,
+  bboxMousePosition,
+  getClickedBboxInfo,
+  normalizeBbox,
+  BboxManipulation,
+  ClickedMousePositionBboxInfo,
+  bboxManipulationType,
+} from "../utils/BBox";
 
 const bboxBorderWidth = 2;
-
-const bboxManipulationType = {
-  drawNew: "create",
-  resize: "resize",
-};
-
-function getClickedBboxInfo(bboxes, event) {
-  const [mouseX, mouseY] = [event.nativeEvent.offsetX, event.nativeEvent.offsetY];
-
-  for (const bbox of bboxes) {
-    if (
-      mouseX < bbox.startX ||
-      mouseX > bbox.startX + bbox.rectWidth ||
-      mouseY < bbox.startY ||
-      mouseY > bbox.startY + bbox.rectHeight
-    ) {
-      continue;
-    }
-
-    let bboxMousePositionInfo = {
-      bbox: bbox,
-    };
-
-    const distLeft = Math.abs(mouseX - bbox.startX);
-    const distRight = Math.abs(mouseX - bbox.startX - bbox.rectWidth);
-    const distTop = Math.abs(mouseY - bbox.startY);
-    const distBottom = Math.abs(mouseY - bbox.startY - bbox.rectHeight);
-    const tolerance = 2 * bboxBorderWidth;
-
-    if (distLeft <= tolerance) {
-      bboxMousePositionInfo.xWise = bboxMousePosition.leftBound;
-    } else if (distRight <= tolerance) {
-      bboxMousePositionInfo.xWise = bboxMousePosition.rightBound;
-    } else {
-      bboxMousePositionInfo.xWise = bboxMousePosition.inside;
-    }
-
-    if (distTop <= tolerance) {
-      bboxMousePositionInfo.yWise = bboxMousePosition.topBound;
-    } else if (distBottom <= tolerance) {
-      bboxMousePositionInfo.yWise = bboxMousePosition.bottomBound;
-    } else {
-      bboxMousePositionInfo.yWise = bboxMousePosition.inside;
-    }
-
-    if (
-      bboxMousePositionInfo.xWise !== bboxMousePosition.inside ||
-      bboxMousePositionInfo.yWise !== bboxMousePosition.inside
-    ) {
-      return bboxMousePositionInfo;
-    }
-  }
-  return null;
-}
-
-function normalizeBbox(bbox) {
-  let newBbox = { ...bbox };
-  if (newBbox.rectWidth < 0) {
-    newBbox.startX += newBbox.rectWidth;
-    newBbox.rectWidth = -newBbox.rectWidth;
-  }
-  if (newBbox.rectHeight < 0) {
-    newBbox.startY += newBbox.rectHeight;
-    newBbox.rectHeight = -newBbox.rectHeight;
-  }
-  return newBbox;
-}
 
 export default function ImageEdit({
   currentFileNode,
@@ -90,9 +23,13 @@ export default function ImageEdit({
   const [currentImg, setCurrentImgImg] = useState(null);
   const [currentFileNodeBboxes, setCurrentFileNodeBboxes] = useState([]);
   const canvasRef = useRef(null);
-  const currentBboxManipulation = useRef({ type: null, clickedBboxInfo: null });
+  const currentBboxManipulation = useRef(new BboxManipulation());
 
-  useEffect(() => {
+  useEffect(loadCurrentFileNodeData, [currentFileNode]);
+  useEffect(updateCurrentFileNodeBboxes, [globalBboxStorage, currentFileNode]);
+  useEffect(redrawCanvas, [currentFileNodeBboxes, currentImg]);
+
+  function loadCurrentFileNodeData() {
     const currentImgSource = currentFileNode.file;
     if (!currentImgSource) {
       return;
@@ -108,17 +45,15 @@ export default function ImageEdit({
       canvas.height = img.height;
       currentBboxManipulation.current.type = null;
     };
-  }, [currentFileNode]);
+  }
 
-  useEffect(() => {
-    if (!currentFileNode.file) {
-      return;
+  function updateCurrentFileNodeBboxes() {
+    if (currentFileNode.file) {
+      setCurrentFileNodeBboxes([...globalBboxStorage.get(currentFileNode.filePath)]);
     }
+  }
 
-    setCurrentFileNodeBboxes([...globalBboxStorage.get(currentFileNode.file.webkitRelativePath)]);
-  }, [globalBboxStorage, currentFileNode]);
-
-  useEffect(() => {
+  function redrawCanvas() {
     if (currentFileNodeBboxes === null) {
       return;
     }
@@ -136,10 +71,10 @@ export default function ImageEdit({
     for (let bbox of currentFileNodeBboxes) {
       ctx.strokeRect(bbox.startX, bbox.startY, bbox.rectWidth, bbox.rectHeight);
     }
-  }, [currentFileNodeBboxes, currentImg]);
+  }
 
   function handleMouseDown(event) {
-    const clickedBboxInfo = getClickedBboxInfo(currentFileNodeBboxes, event);
+    const clickedBboxInfo = getClickedBboxInfo(currentFileNodeBboxes, event, 2 * bboxBorderWidth);
     if (clickedBboxInfo === null) {
       startNewBboxDrawing(event);
     } else {
@@ -148,17 +83,15 @@ export default function ImageEdit({
   }
 
   function startNewBboxDrawing(event) {
+    const [mouseX, mouseY] = [event.nativeEvent.offsetX, event.nativeEvent.offsetY];
+    const bbox = new Bbox(mouseX, mouseY);
+
     currentBboxManipulation.current.type = bboxManipulationType.drawNew;
-    currentBboxManipulation.current.clickedBboxInfo = {
-      xWise: bboxMousePosition.rightBound,
-      yWise: bboxMousePosition.bottomBound,
-      bbox: {
-        startX: event.nativeEvent.offsetX,
-        startY: event.nativeEvent.offsetY,
-        rectWidth: 0,
-        rectHeight: 0,
-      },
-    };
+    currentBboxManipulation.current.clickedBboxInfo = new ClickedMousePositionBboxInfo(
+      bbox,
+      bboxMousePosition.rightBound,
+      bboxMousePosition.bottomBound
+    );
   }
 
   function startClickedBboxResizing(clickedBboxInfo) {
@@ -178,15 +111,14 @@ export default function ImageEdit({
   }
 
   function resizeCurrentBbox(event) {
+    // Add the new bbox only after it has a non-zero size. Prevents adding empty bboxes on every click at the canvas.
     if (currentBboxManipulation.current.type === bboxManipulationType.drawNew) {
-      addBboxToGlobalStorage(
-        currentFileNode.file.webkitRelativePath,
-        currentBboxManipulation.current.clickedBboxInfo.bbox
-      );
+      addBboxToGlobalStorage(currentFileNode.filePath, currentBboxManipulation.current.getBbox());
       currentBboxManipulation.current.type = bboxManipulationType.resize;
     }
+
     const clickedBboxInfo = currentBboxManipulation.current.clickedBboxInfo;
-    let bbox = { ...currentBboxManipulation.current.clickedBboxInfo.bbox };
+    let bbox = Bbox.fromOther(clickedBboxInfo.bbox);
     const [mouseX, mouseY] = [event.nativeEvent.offsetX, event.nativeEvent.offsetY];
 
     // X-wise bbox size manipulation
@@ -211,12 +143,8 @@ export default function ImageEdit({
   }
 
   function applyBboxModificationsInGlobalStorage(newBbox) {
-    modifyBboxInGlobalStorage(
-      currentFileNode.file.webkitRelativePath,
-      currentBboxManipulation.current.clickedBboxInfo.bbox,
-      newBbox
-    );
-    currentBboxManipulation.current.clickedBboxInfo.bbox = newBbox;
+    modifyBboxInGlobalStorage(currentFileNode.filePath, currentBboxManipulation.current.getBbox(), newBbox);
+    currentBboxManipulation.current.setBbox(newBbox);
   }
 
   function handleMouseUp() {
@@ -232,12 +160,12 @@ export default function ImageEdit({
   }
 
   function checkCurrentBboxAfterModifications() {
-    const bbox = currentBboxManipulation.current.clickedBboxInfo.bbox;
+    const bbox = currentBboxManipulation.current.getBbox();
     if (bbox.rectWidth === 0 || bbox.rectHeight === 0) {
-      removeBboxFromGlobalStorage(currentFileNode.file.webkitRelativePath, bbox);
-      currentBboxManipulation.current.clickedBboxInfo.bbox = null;
+      removeBboxFromGlobalStorage(currentFileNode.filePath, bbox);
+      currentBboxManipulation.current.setBbox(null);
     } else {
-      const normalizedBbox = normalizeBbox(currentBboxManipulation.current.clickedBboxInfo.bbox);
+      const normalizedBbox = normalizeBbox(currentBboxManipulation.current.getBbox());
       applyBboxModificationsInGlobalStorage(normalizedBbox);
     }
   }

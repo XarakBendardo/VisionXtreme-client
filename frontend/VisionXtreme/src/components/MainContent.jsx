@@ -1,16 +1,11 @@
 import Sidebar from "./Sidebar";
 import styles from "../styles/MainPage.module.css";
 import ImageEdit from "./ImageEdit";
-import BBoxList from "./BBoxList";
+import { FileNode } from "../utils/FileNode";
 import { useState } from "react";
 
 export default function MainContent() {
-  const [currentFileNode, setCurrentFileNode] = useState({
-    type: "",
-    file: null,
-    bboxes: [],
-    children: {},
-  });
+  const [currentFileNode, setCurrentFileNode] = useState(new FileNode(""));
 
   const [globalBboxStorage, setGlobalBboxStorage] = useState(new Map());
 
