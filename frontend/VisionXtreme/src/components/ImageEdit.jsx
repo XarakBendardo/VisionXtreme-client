@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import styles from "../styles/MainPage.module.css";
+import BBoxList from "./BBoxList";
 
 const bboxMousePosition = {
   outside: "outside",
@@ -252,7 +253,10 @@ export default function ImageEdit({
 
   return (
     <div className={styles.imageEdit}>
-      <canvas ref={canvasRef} onMouseDown={handleMouseDown} onMouseMove={handleMouseMove} onMouseUp={handleMouseUp} />
+      <div className={styles.canvasWrapper}>
+        <canvas ref={canvasRef} onMouseDown={handleMouseDown} onMouseMove={handleMouseMove} onMouseUp={handleMouseUp} />
+      </div>
+      <BBoxList currentFileNodeBboxes={currentFileNodeBboxes} />
     </div>
   );
 }

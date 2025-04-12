@@ -1,12 +1,12 @@
 import styles from "../styles/MainPage.module.css";
 
-export default function BBoxList({ currentFileNodeRef }) {
+export default function BBoxList({ currentFileNodeBboxes }) {
   return (
     <div className={styles.BBoxList}>
       <h3>Bouding boxes:</h3>
       <ul>
-        {currentFileNodeRef.current &&
-          currentFileNodeRef.current.bboxes.map((bbox, index) => {
+        {currentFileNodeBboxes &&
+          currentFileNodeBboxes.map((bbox, index) => {
             return <BBoxListElement key={index} bbox={bbox} />;
           })}
       </ul>

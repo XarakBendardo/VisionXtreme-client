@@ -58,7 +58,6 @@ export default function MainContent() {
         addBboxToGlobalStorage={addBboxToGlobalStorage}
         removeBboxFromGlobalStorage={removeBboxFromGlobalStorage}
       />
-      {/* <BBoxList currentFileNodeRef={currentFileNodeRef} /> */}
     </div>
   );
 }
