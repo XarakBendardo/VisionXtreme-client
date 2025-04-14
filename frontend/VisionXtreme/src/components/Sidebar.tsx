@@ -1,13 +1,17 @@
 import { useState } from "react";
 import styles from "../styles/MainPage.module.css";
 import { FileTree } from "./FileTree";
-import buildFileTree from "../utils/FileNode";
+import buildFileTree, { FileNode } from "../utils/FileNode";
 
-export default function Sidebar({ setCurrentFileNode }) {
-  const [fileTreeRoot, setFileTreeRoot] = useState(null);
+type SideBarProps = {
+  setCurrentFileNode: (node: FileNode) => void;
+};
 
-  const handleFileChange = (event) => {
-    const selectedFiles = Array.from(event.target.files);
+export default function Sidebar({ setCurrentFileNode }: SideBarProps) {
+  const [fileTreeRoot, setFileTreeRoot] = useState<Record<string, FileNode> | null>(null);
+
+  const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const selectedFiles = Array.from(event.target.files || []);
     const fileTreeRoot = buildFileTree(selectedFiles);
     setFileTreeRoot(fileTreeRoot);
   };
@@ -16,11 +20,10 @@ export default function Sidebar({ setCurrentFileNode }) {
     <div className={styles.sidebar}>
       <input
         type="file"
-        webkitdirectory="true"
-        directory="true"
         multiple
         onChange={handleFileChange}
         className={styles.fileInput}
+        {...{ webkitdirectory: "", directory: "" }}
       />
       <h3>Uploaded Files:</h3>
       {fileTreeRoot && <FileTree nodes={fileTreeRoot} setCurrentFileNode={setCurrentFileNode} />}

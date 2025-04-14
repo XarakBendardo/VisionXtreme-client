@@ -1,17 +1,22 @@
 export class Bbox {
-  constructor(startX, startY, rectWidth = 0, rectHeight = 0) {
+  startX: number;
+  startY: number;
+  rectWidth: number;
+  rectHeight: number;
+
+  constructor(startX: number, startY: number, rectWidth: number = 0, rectHeight: number = 0) {
     this.startX = startX;
     this.startY = startY;
     this.rectWidth = rectWidth;
     this.rectHeight = rectHeight;
   }
 
-  static fromOther(bbox) {
+  static fromOther(bbox: Bbox): Bbox {
     return new Bbox(bbox.startX, bbox.startY, bbox.rectWidth, bbox.rectHeight);
   }
 }
 
-export function normalizeBbox(bbox) {
+export function normalizeBbox(bbox: Bbox): Bbox {
   let newBbox = { ...bbox };
   if (newBbox.rectWidth < 0) {
     newBbox.startX += newBbox.rectWidth;
@@ -24,26 +29,37 @@ export function normalizeBbox(bbox) {
   return newBbox;
 }
 
-export const bboxMousePosition = {
-  outside: "outside",
-  inside: "inside",
-  leftBound: "left",
-  rightBound: "right",
-  topBound: "top",
-  bottomBound: "bottom",
-};
+export enum bboxMousePosition {
+  outside = "outside",
+  inside = "inside",
+  leftBound = "left",
+  rightBound = "right",
+  topBound = "top",
+  bottomBound = "bottom",
+}
 
-export class ClickedMousePositionBboxInfo {
-  constructor(bbox, xWise, yWise) {
+export class ClickedBboxMousePositionInfo {
+  bbox: Bbox | null;
+  xWise: string;
+  yWise: string;
+
+  constructor(
+    bbox: Bbox | null = null,
+    xWise: string = bboxMousePosition.outside,
+    yWise: string = bboxMousePosition.outside
+  ) {
     this.bbox = bbox;
     this.xWise = xWise;
     this.yWise = yWise;
   }
 }
 
-export function getClickedBboxInfo(bboxes, event, tolerance) {
-  const [mouseX, mouseY] = [event.nativeEvent.offsetX, event.nativeEvent.offsetY];
-
+export function getClickedBboxInfo(
+  bboxes: Bbox[],
+  mouseX: number,
+  mouseY: number,
+  tolerance: number
+): ClickedBboxMousePositionInfo {
   for (const bbox of bboxes) {
     if (
       mouseX < bbox.startX ||
@@ -54,7 +70,7 @@ export function getClickedBboxInfo(bboxes, event, tolerance) {
       continue;
     }
 
-    let bboxMousePositionInfo = new ClickedMousePositionBboxInfo(
+    let bboxMousePositionInfo = new ClickedBboxMousePositionInfo(
       bbox,
       bboxMousePosition.inside,
       bboxMousePosition.inside
@@ -84,27 +100,11 @@ export function getClickedBboxInfo(bboxes, event, tolerance) {
       return bboxMousePositionInfo;
     }
   }
-  return null;
+  return new ClickedBboxMousePositionInfo();
 }
 
-export class BboxManipulation {
-  constructor(type = null, clickedBboxInfo = null) {
-    this.type = type;
-    this.clickedBboxInfo = clickedBboxInfo;
-  }
-
-  getBbox() {
-    return this.clickedBboxInfo ? this.clickedBboxInfo.bbox : null;
-  }
-
-  setBbox(bbox) {
-    if (this.clickedBboxInfo) {
-      this.clickedBboxInfo.bbox = bbox;
-    }
-  }
+export enum bboxManipulationType {
+  none = "none",
+  drawNew = "create",
+  resize = "resize",
 }
-
-export const bboxManipulationType = {
-  drawNew: "create",
-  resize: "resize",
-};

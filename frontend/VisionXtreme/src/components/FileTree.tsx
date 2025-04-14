@@ -1,6 +1,18 @@
 import { useState } from "react";
+import { FileNode } from "../utils/FileNode";
 
-export function FileTree({ nodes, setCurrentFileNode }) {
+type FileTreeProps = {
+  nodes: Record<string, FileNode>;
+  setCurrentFileNode: (node: FileNode) => void;
+};
+
+type TreeNodeProps = {
+  name: string;
+  node: FileNode;
+  setCurrentFileNode: (node: FileNode) => void;
+};
+
+export function FileTree({ nodes, setCurrentFileNode }: FileTreeProps) {
   return (
     <ul>
       {Object.entries(nodes).map(([name, node]) => (
@@ -10,7 +22,7 @@ export function FileTree({ nodes, setCurrentFileNode }) {
   );
 }
 
-function TreeNode({ name, node, setCurrentFileNode }) {
+function TreeNode({ name, node, setCurrentFileNode }: TreeNodeProps) {
   const [isExpanded, setIsExpanded] = useState(false);
 
   function handleDirClick() {

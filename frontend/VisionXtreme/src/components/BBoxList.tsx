@@ -1,6 +1,15 @@
+import { Bbox } from "../utils/BBox";
 import styles from "../styles/MainPage.module.css";
 
-export default function BBoxList({ currentFileNodeBboxes }) {
+type BboxListProps = {
+  currentFileNodeBboxes: Bbox[];
+};
+
+type BboxListElementProps = {
+  bbox: Bbox;
+};
+
+export default function BBoxList({ currentFileNodeBboxes }: BboxListProps) {
   return (
     <div className={styles.BBoxList}>
       <h3>Bouding boxes:</h3>
@@ -14,7 +23,7 @@ export default function BBoxList({ currentFileNodeBboxes }) {
   );
 }
 
-function BBoxListElement({ bbox }) {
+function BBoxListElement({ bbox }: BboxListElementProps) {
   return (
     <li>
       <span>
