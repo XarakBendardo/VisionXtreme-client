@@ -2,13 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import styles from "../styles/MainPage.module.css";
 import BBoxList from "./BBoxList";
 import { FileNode } from "../utils/FileNode";
-import {
-  Bbox,
-  bboxMousePosition,
-  getClickedBboxInfo,
-  normalizeBbox,
-  ClickedBboxMousePositionInfo,
-} from "../utils/BBox";
+import { Bbox, bboxMousePosition, getClickedBboxInfo, normalizeBbox, ClickedBboxInfo } from "../utils/BBox";
 
 type ImageEditProps = {
   currentFileNode: FileNode;
@@ -30,8 +24,7 @@ export default function ImageEdit({
   const [currentImg, setCurrentImg] = useState<HTMLImageElement | null>(null);
   const [currentFileNodeBboxes, setCurrentFileNodeBboxes] = useState<Bbox[]>([]);
   const canvasRef = useRef<HTMLCanvasElement>(null!);
-  const currentBboxInfo = useRef<ClickedBboxMousePositionInfo>(new ClickedBboxMousePositionInfo());
-  const isDrawingNewBbox = useRef<boolean>(false);
+  const currentBboxInfo = useRef<ClickedBboxInfo>(new ClickedBboxInfo());
 
   useEffect(loadCurrentFileNodeData, [currentFileNode]);
   useEffect(updateCurrentFileNodeBboxes, [globalBboxStorage, currentFileNode]);
@@ -92,49 +85,44 @@ export default function ImageEdit({
     const [mouseX, mouseY] = [event.nativeEvent.offsetX, event.nativeEvent.offsetY];
     const bbox = new Bbox(mouseX, mouseY);
 
-    currentBboxInfo.current = new ClickedBboxMousePositionInfo(
-      bbox,
-      bboxMousePosition.rightBound,
-      bboxMousePosition.bottomBound
-    );
-    isDrawingNewBbox.current = true;
+    currentBboxInfo.current = new ClickedBboxInfo(bbox, bboxMousePosition.rightBound, bboxMousePosition.bottomBound);
   }
 
-  function startClickedBboxResizing(clickedBboxInfo: ClickedBboxMousePositionInfo): void {
+  function startClickedBboxResizing(clickedBboxInfo: ClickedBboxInfo): void {
     currentBboxInfo.current = clickedBboxInfo;
   }
 
   function handleMouseMove(event: React.MouseEvent<HTMLCanvasElement>): void {
     const currentBbox = currentBboxInfo.current.bbox;
     if (currentBbox) {
+      // Add the new bbox only after it has a non-zero size. Prevents adding empty bboxes on every click at the canvas.
+      if (currentBboxInfo.current.isNew) {
+        addBboxToGlobalStorage(currentFileNode.filePath, currentBbox);
+        currentBboxInfo.current.isNew = false;
+      }
       const [mouseX, mouseY] = [event.nativeEvent.offsetX, event.nativeEvent.offsetY];
       resizeCurrentBbox(currentBbox, mouseX, mouseY);
     }
   }
 
   function resizeCurrentBbox(currentBbox: Bbox, mouseX: number, mouseY: number): void {
-    // Add the new bbox only after it has a non-zero size. Prevents adding empty bboxes on every click at the canvas.
-    if (isDrawingNewBbox.current) {
-      addBboxToGlobalStorage(currentFileNode.filePath, currentBbox);
-      isDrawingNewBbox.current = false;
-    }
     let bbox = Bbox.fromOther(currentBbox);
 
     // X-wise bbox size manipulation
-    if (currentBboxInfo.current.xWise === bboxMousePosition.leftBound) {
+    if (currentBboxInfo.current.mousePosXWise === bboxMousePosition.leftBound) {
       const offsetX = mouseX - bbox.startX;
       bbox.startX = mouseX;
       bbox.rectWidth -= offsetX;
-    } else if (currentBboxInfo.current.xWise === bboxMousePosition.rightBound) {
+    } else if (currentBboxInfo.current.mousePosXWise === bboxMousePosition.rightBound) {
       bbox.rectWidth = mouseX - bbox.startX;
     }
 
     // Y-wise bbox size manipulation
-    if (currentBboxInfo.current.yWise === bboxMousePosition.topBound) {
+    if (currentBboxInfo.current.mousePosYWise === bboxMousePosition.topBound) {
       const offsetY = mouseY - bbox.startY;
       bbox.startY = mouseY;
       bbox.rectHeight -= offsetY;
-    } else if (currentBboxInfo.current.yWise === bboxMousePosition.bottomBound) {
+    } else if (currentBboxInfo.current.mousePosYWise === bboxMousePosition.bottomBound) {
       bbox.rectHeight = mouseY - bbox.startY;
     }
 
@@ -150,7 +138,7 @@ export default function ImageEdit({
   }
 
   function handleMouseUp() {
-    isDrawingNewBbox.current = false;
+    currentBboxInfo.current.isNew = false;
     if (currentBboxInfo.current.bbox) {
       checkCurrentBboxAfterModifications(currentBboxInfo.current.bbox);
       currentBboxInfo.current.bbox = null;
@@ -171,7 +159,7 @@ export default function ImageEdit({
       checkCurrentBboxAfterModifications(currentBboxInfo.current.bbox);
       currentBboxInfo.current.bbox = null;
     }
-    isDrawingNewBbox.current = false;
+    currentBboxInfo.current.isNew = false;
   }
 
   return (

@@ -44,28 +44,26 @@ export enum bboxMousePosition {
   bottomBound = "bottom",
 }
 
-export class ClickedBboxMousePositionInfo {
+export class ClickedBboxInfo {
   bbox: Bbox | null;
-  xWise: string;
-  yWise: string;
+  mousePosXWise: string;
+  mousePosYWise: string;
+  isNew: boolean;
 
   constructor(
     bbox: Bbox | null = null,
-    xWise: string = bboxMousePosition.outside,
-    yWise: string = bboxMousePosition.outside
+    mousePosXWise: string = bboxMousePosition.outside,
+    mousePosYWise: string = bboxMousePosition.outside,
+    isNew: boolean = true
   ) {
     this.bbox = bbox;
-    this.xWise = xWise;
-    this.yWise = yWise;
+    this.mousePosXWise = mousePosXWise;
+    this.mousePosYWise = mousePosYWise;
+    this.isNew = isNew;
   }
 }
 
-export function getClickedBboxInfo(
-  bboxes: Bbox[],
-  mouseX: number,
-  mouseY: number,
-  tolerance: number
-): ClickedBboxMousePositionInfo {
+export function getClickedBboxInfo(bboxes: Bbox[], mouseX: number, mouseY: number, tolerance: number): ClickedBboxInfo {
   for (const bbox of bboxes) {
     if (
       mouseX < bbox.startX ||
@@ -76,11 +74,7 @@ export function getClickedBboxInfo(
       continue;
     }
 
-    let bboxMousePositionInfo = new ClickedBboxMousePositionInfo(
-      bbox,
-      bboxMousePosition.inside,
-      bboxMousePosition.inside
-    );
+    let bboxMousePositionInfo = new ClickedBboxInfo(bbox, bboxMousePosition.inside, bboxMousePosition.inside, false);
 
     const distLeft = Math.abs(mouseX - bbox.startX);
     const distRight = Math.abs(mouseX - bbox.startX - bbox.rectWidth);
@@ -88,25 +82,25 @@ export function getClickedBboxInfo(
     const distBottom = Math.abs(mouseY - bbox.startY - bbox.rectHeight);
 
     if (distLeft <= tolerance) {
-      bboxMousePositionInfo.xWise = bboxMousePosition.leftBound;
+      bboxMousePositionInfo.mousePosXWise = bboxMousePosition.leftBound;
     } else if (distRight <= tolerance) {
-      bboxMousePositionInfo.xWise = bboxMousePosition.rightBound;
+      bboxMousePositionInfo.mousePosXWise = bboxMousePosition.rightBound;
     }
 
     if (distTop <= tolerance) {
-      bboxMousePositionInfo.yWise = bboxMousePosition.topBound;
+      bboxMousePositionInfo.mousePosYWise = bboxMousePosition.topBound;
     } else if (distBottom <= tolerance) {
-      bboxMousePositionInfo.yWise = bboxMousePosition.bottomBound;
+      bboxMousePositionInfo.mousePosYWise = bboxMousePosition.bottomBound;
     }
 
     if (
-      bboxMousePositionInfo.xWise !== bboxMousePosition.inside ||
-      bboxMousePositionInfo.yWise !== bboxMousePosition.inside
+      bboxMousePositionInfo.mousePosXWise !== bboxMousePosition.inside ||
+      bboxMousePositionInfo.mousePosYWise !== bboxMousePosition.inside
     ) {
       return bboxMousePositionInfo;
     }
   }
-  return new ClickedBboxMousePositionInfo();
+  return new ClickedBboxInfo();
 }
 
 export enum bboxManipulationType {
