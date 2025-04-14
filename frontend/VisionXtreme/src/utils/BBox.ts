@@ -26,6 +26,12 @@ export function normalizeBbox(bbox: Bbox): Bbox {
     newBbox.startY += newBbox.rectHeight;
     newBbox.rectHeight = -newBbox.rectHeight;
   }
+  if (newBbox.startX < 0) {
+    newBbox.startX = 0;
+  }
+  if (newBbox.startY < 0) {
+    newBbox.startY = 0;
+  }
   return newBbox;
 }
 

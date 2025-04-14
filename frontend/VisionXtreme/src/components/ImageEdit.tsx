@@ -8,7 +8,6 @@ import {
   getClickedBboxInfo,
   normalizeBbox,
   ClickedBboxMousePositionInfo,
-  bboxManipulationType,
 } from "../utils/BBox";
 
 type ImageEditProps = {
@@ -25,7 +24,7 @@ export default function ImageEdit({
   currentFileNode,
   globalBboxStorage,
   addBboxToGlobalStorage,
-  modifyBboxInGlobalStorage,
+  modifyBboxInGlobalStorage: replaceBboxInGlobalStorage,
   removeBboxFromGlobalStorage,
 }: ImageEditProps) {
   const [currentImg, setCurrentImg] = useState<HTMLImageElement | null>(null);
@@ -106,24 +105,20 @@ export default function ImageEdit({
   }
 
   function handleMouseMove(event: React.MouseEvent<HTMLCanvasElement>): void {
-    resizeCurrentBbox(event);
+    const currentBbox = currentBboxInfo.current.bbox;
+    if (currentBbox) {
+      const [mouseX, mouseY] = [event.nativeEvent.offsetX, event.nativeEvent.offsetY];
+      resizeCurrentBbox(currentBbox, mouseX, mouseY);
+    }
   }
 
-  function resizeCurrentBbox(event: React.MouseEvent<HTMLCanvasElement>): void {
-    const currentBbox = currentBboxInfo.current.bbox;
-    if (!currentBbox) {
-      return;
-    }
-
+  function resizeCurrentBbox(currentBbox: Bbox, mouseX: number, mouseY: number): void {
     // Add the new bbox only after it has a non-zero size. Prevents adding empty bboxes on every click at the canvas.
-    console.log(isDrawingNewBbox.current);
     if (isDrawingNewBbox.current) {
       addBboxToGlobalStorage(currentFileNode.filePath, currentBbox);
       isDrawingNewBbox.current = false;
     }
-
     let bbox = Bbox.fromOther(currentBbox);
-    const [mouseX, mouseY] = [event.nativeEvent.offsetX, event.nativeEvent.offsetY];
 
     // X-wise bbox size manipulation
     if (currentBboxInfo.current.xWise === bboxMousePosition.leftBound) {
@@ -149,34 +144,46 @@ export default function ImageEdit({
   function applyBboxModificationsInGlobalStorage(newBbox: Bbox) {
     const currentBbox = currentBboxInfo.current.bbox;
     if (currentBbox) {
-      modifyBboxInGlobalStorage(currentFileNode.filePath, currentBbox, newBbox);
+      replaceBboxInGlobalStorage(currentFileNode.filePath, currentBbox, newBbox);
       currentBboxInfo.current.bbox = newBbox;
     }
   }
 
   function handleMouseUp() {
     isDrawingNewBbox.current = false;
-    checkCurrentBboxAfterModifications();
+    if (currentBboxInfo.current.bbox) {
+      checkCurrentBboxAfterModifications(currentBboxInfo.current.bbox);
+      currentBboxInfo.current.bbox = null;
+    }
   }
 
-  function checkCurrentBboxAfterModifications() {
-    const currentBbox = currentBboxInfo.current.bbox;
-    if (!currentBbox) {
-      return;
-    }
-    if (currentBbox.rectWidth === 0 || currentBbox.rectHeight === 0) {
-      removeBboxFromGlobalStorage(currentFileNode.filePath!, currentBbox);
+  function checkCurrentBboxAfterModifications(modifiedBbox: Bbox) {
+    if (modifiedBbox.rectWidth === 0 || modifiedBbox.rectHeight === 0) {
+      removeBboxFromGlobalStorage(currentFileNode.filePath!, modifiedBbox);
     } else {
-      const normalizedBbox = normalizeBbox(currentBbox);
+      const normalizedBbox = normalizeBbox(modifiedBbox);
       applyBboxModificationsInGlobalStorage(normalizedBbox);
     }
-    currentBboxInfo.current.bbox = null;
+  }
+
+  function handleMouseLeave() {
+    if (currentBboxInfo.current.bbox) {
+      checkCurrentBboxAfterModifications(currentBboxInfo.current.bbox);
+      currentBboxInfo.current.bbox = null;
+    }
+    isDrawingNewBbox.current = false;
   }
 
   return (
     <div className={styles.imageEdit}>
       <div className={styles.canvasWrapper}>
-        <canvas ref={canvasRef} onMouseDown={handleMouseDown} onMouseMove={handleMouseMove} onMouseUp={handleMouseUp} />
+        <canvas
+          ref={canvasRef}
+          onMouseDown={handleMouseDown}
+          onMouseMove={handleMouseMove}
+          onMouseUp={handleMouseUp}
+          onMouseLeave={handleMouseLeave}
+        />
       </div>
       <BBoxList currentFileNodeBboxes={currentFileNodeBboxes} />
     </div>
