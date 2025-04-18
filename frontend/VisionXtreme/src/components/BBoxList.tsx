@@ -19,7 +19,7 @@ type BboxListElementProps = {
  * @param currentFileNodeBboxes - Array of Bbox objects to render.
  * @returns A React component displaying a list of bounding box details.
  */
-export default function BBoxList({ currentFileNodeBboxes }: BboxListProps) {
+export default function BboxList({ currentFileNodeBboxes }: BboxListProps) {
   const [selectedBboxes, setSelectedBboxes] = useState<Bbox[]>([]);
 
   function selectBbox(bbox: Bbox) {
@@ -44,7 +44,7 @@ export default function BBoxList({ currentFileNodeBboxes }: BboxListProps) {
       <ul>
         {currentFileNodeBboxes &&
           currentFileNodeBboxes.map((bbox, index) => {
-            return <BBoxListElement key={index} bbox={bbox} selectBbox={selectBbox} unselectBbox={unselectBbox} />;
+            return <BboxListElement key={index} bbox={bbox} selectBbox={selectBbox} unselectBbox={unselectBbox} />;
           })}
       </ul>
     </div>
@@ -58,7 +58,7 @@ export default function BBoxList({ currentFileNodeBboxes }: BboxListProps) {
  * @param bbox - The Bbox object to display.
  * @returns A list item containing the bounding box coordinates and size.
  */
-function BBoxListElement({ bbox, selectBbox, unselectBbox }: BboxListElementProps) {
+function BboxListElement({ bbox, selectBbox, unselectBbox }: BboxListElementProps) {
   function handleClick(event: React.MouseEvent<HTMLInputElement>) {
     if (event.currentTarget.checked) {
       selectBbox(bbox);

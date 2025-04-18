@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import styles from "../styles/MainPage.module.css";
-import BBoxList from "./BBoxList";
+import BboxList from "./BboxList";
 import { FileNode } from "../utils/FileNode";
 import { Bbox, bboxMousePosition, getClickedBboxInfo, normalizeBbox, ClickedBboxInfo } from "../utils/BBox";
+import BboxEdit from "./BboxEdit";
 
 type ImageEditProps = {
   currentFileNode: FileNode;
@@ -196,7 +197,7 @@ export default function ImageEdit({
           onMouseLeave={handleMouseLeave}
         />
       </div>
-      <BBoxList currentFileNodeBboxes={currentFileNodeBboxes} />
+      <BboxEdit currentFileNodeBboxes={currentFileNodeBboxes} />
     </div>
   );
 }

@@ -29,7 +29,7 @@
 
 .imageEdit {
   display: flex;
-  width: 100%;
+  width: 90%;
   height: 100%;
 }
 
@@ -39,12 +39,26 @@
   overflow: scroll;
 }
 
-.BBoxList {
+.bboxEdit {
   width: 30%;
   height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.BBoxList {
+  width: 100%;
+  height: 70%;
+  padding: 0;
+  overflow-y: scroll;
 }
 
 .BBoxList li {
   list-style-type: none;
   padding-left: 0;
+}
+
+.bboxEditOptions {
+  height: 30%;
+  border-top: 2px solid black;
 }
