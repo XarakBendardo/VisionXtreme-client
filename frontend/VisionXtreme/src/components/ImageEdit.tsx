@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import styles from "../styles/MainPage.module.css";
-import BboxList from "./BboxList";
 import { FileNode } from "../utils/FileNode";
 import { Bbox, bboxMousePosition, getClickedBboxInfo, normalizeBbox, ClickedBboxInfo } from "../utils/BBox";
 import BboxEdit from "./BboxEdit";
+import Grid from "@mui/material/Grid";
 
 type ImageEditProps = {
   currentFileNode: FileNode;
@@ -187,8 +187,8 @@ export default function ImageEdit({
   }
 
   return (
-    <div className={styles.imageEdit}>
-      <div className={styles.canvasWrapper}>
+    <Grid container className={styles.imageEdit}>
+      <Grid className={styles.canvasWrapper} size={10}>
         <canvas
           ref={canvasRef}
           onMouseDown={handleMouseDown}
@@ -196,8 +196,10 @@ export default function ImageEdit({
           onMouseUp={handleMouseUp}
           onMouseLeave={handleMouseLeave}
         />
-      </div>
-      <BboxEdit currentFileNodeBboxes={currentFileNodeBboxes} />
-    </div>
+      </Grid>
+      <Grid size={2} className={styles.bboxEdit}>
+        <BboxEdit currentFileNodeBboxes={currentFileNodeBboxes} />
+      </Grid>
+    </Grid>
   );
 }

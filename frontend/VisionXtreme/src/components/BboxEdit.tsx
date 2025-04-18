@@ -9,9 +9,9 @@ type BboxEditProps = {
 
 export default function BboxEdit({ currentFileNodeBboxes }: BboxEditProps) {
   return (
-    <div className={styles.bboxEdit}>
+    <>
       <BboxList currentFileNodeBboxes={currentFileNodeBboxes} />
       <BboxEditOptions />
-    </div>
+    </>
   );
 }

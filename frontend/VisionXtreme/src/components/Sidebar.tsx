@@ -30,7 +30,7 @@ export default function Sidebar({ setCurrentFileNode }: SideBarProps) {
   };
 
   return (
-    <div className={styles.sidebar}>
+    <>
       <input
         type="file"
         multiple
@@ -40,6 +40,6 @@ export default function Sidebar({ setCurrentFileNode }: SideBarProps) {
       />
       <h3>Uploaded Files:</h3>
       {fileTreeRoot && <FileTree nodes={fileTreeRoot} setCurrentFileNode={setCurrentFileNode} />}
-    </div>
+    </>
   );
 }

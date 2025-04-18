@@ -4,6 +4,7 @@ import ImageEdit from "./ImageEdit";
 import { FileNode } from "../utils/FileNode";
 import { useState } from "react";
 import { Bbox } from "../utils/BBox";
+import Grid from "@mui/material/Grid";
 
 /**
  * The main content area of the application, combining a sidebar and an image editing component.
@@ -103,15 +104,19 @@ export default function MainContent() {
   }
 
   return (
-    <div className={styles.mainContent}>
-      <Sidebar setCurrentFileNode={setAndRegisterCurrentFileNode} />
-      <ImageEdit
-        currentFileNode={currentFileNode}
-        globalBboxStorage={globalBboxStorage}
-        addBboxToGlobalStorage={addBboxToGlobalStorage}
-        replaceBboxInGlobalStorage={replaceBboxInGlobalStorage}
-        removeBboxFromGlobalStorage={removeBboxFromGlobalStorage}
-      />
-    </div>
+    <Grid container height={"100%"}>
+      <Grid className={styles.sidebar} size={2}>
+        <Sidebar setCurrentFileNode={setAndRegisterCurrentFileNode} />
+      </Grid>
+      <Grid size={10}>
+        <ImageEdit
+          currentFileNode={currentFileNode}
+          globalBboxStorage={globalBboxStorage}
+          addBboxToGlobalStorage={addBboxToGlobalStorage}
+          replaceBboxInGlobalStorage={replaceBboxInGlobalStorage}
+          removeBboxFromGlobalStorage={removeBboxFromGlobalStorage}
+        />
+      </Grid>
+    </Grid>
   );
 }
