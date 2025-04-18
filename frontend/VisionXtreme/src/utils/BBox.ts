@@ -1,3 +1,6 @@
+/**
+ * Represents a bounding box with position and size.
+ */
 export class Bbox {
   startX: number;
   startY: number;
@@ -11,11 +14,22 @@ export class Bbox {
     this.rectHeight = rectHeight;
   }
 
+  /**
+   * Creates a new Bbox instance from another Bbox. Doesn't modify the original Bbox.
+   * @param bbox - The Bbox to copy.
+   * @returns A new Bbox instance.
+   */
   static fromOther(bbox: Bbox): Bbox {
     return new Bbox(bbox.startX, bbox.startY, bbox.rectWidth, bbox.rectHeight);
   }
 }
 
+/**
+ * Ensures that startX and startY are coordinates od the top-left corner of the Bbox, and rectWidth and rectHeight are positive values.
+ * Doesn't modify the original Bbox.
+ * @param bbox - The Bbox to normalize.
+ * @returns A new normalized Bbox.
+ */
 export function normalizeBbox(bbox: Bbox): Bbox {
   let newBbox = { ...bbox };
   if (newBbox.rectWidth < 0) {
@@ -35,6 +49,9 @@ export function normalizeBbox(bbox: Bbox): Bbox {
   return newBbox;
 }
 
+/**
+ * Represents possible positions of the mouse relative to a bounding box.
+ */
 export enum bboxMousePosition {
   outside = "outside",
   inside = "inside",
@@ -44,6 +61,9 @@ export enum bboxMousePosition {
   bottomBound = "bottom",
 }
 
+/**
+ * Contains information about the Bbox that was clicked and the mouse's position relative to it.
+ */
 export class ClickedBboxInfo {
   bbox: Bbox | null;
   mousePosXWise: string;
@@ -63,6 +83,14 @@ export class ClickedBboxInfo {
   }
 }
 
+/**
+ * Finds the Bbox under the mouse cursor and returns info about its relative position.
+ * @param bboxes - The list of Bboxes to search.
+ * @param mouseX - The X coordinate of the mouse.
+ * @param mouseY - The Y coordinate of the mouse.
+ * @param tolerance - The pixel tolerance to detect if mouse is near an edge.
+ * @returns Information about the clicked Bbox and relative mouse position.
+ */
 export function getClickedBboxInfo(bboxes: Bbox[], mouseX: number, mouseY: number, tolerance: number): ClickedBboxInfo {
   for (const bbox of bboxes) {
     if (
@@ -103,6 +131,9 @@ export function getClickedBboxInfo(bboxes: Bbox[], mouseX: number, mouseY: numbe
   return new ClickedBboxInfo();
 }
 
+/**
+ * Types of manipulation that can be performed on a Bbox.
+ */
 export enum bboxManipulationType {
   none = "none",
   drawNew = "create",

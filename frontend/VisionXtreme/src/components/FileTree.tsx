@@ -12,6 +12,14 @@ type TreeNodeProps = {
   setCurrentFileNode: (node: FileNode) => void;
 };
 
+/**
+ * Renders a recursive file tree based on a structure of FileNode objects.
+ * Allows navigation through folders and selection of individual files.
+ *
+ * @param nodes - The root-level nodes of the file tree.
+ * @param setCurrentFileNode - Callback to update the current file node.
+ * @returns A React component representing the file tree.
+ */
 export function FileTree({ nodes, setCurrentFileNode }: FileTreeProps) {
   return (
     <ul>
@@ -22,6 +30,15 @@ export function FileTree({ nodes, setCurrentFileNode }: FileTreeProps) {
   );
 }
 
+/**
+ * Renders a single node in the file tree.
+ * Directories can be expanded/collapsed, and files can be selected.
+ *
+ * @param name - The name of the node.
+ * @param node - The FileNode object for this node.
+ * @param setCurrentFileNode - Callback to set the current file node when a file is clicked.
+ * @returns A React component representing a single node in the file tree.
+ */
 function TreeNode({ name, node, setCurrentFileNode }: TreeNodeProps) {
   const [isExpanded, setIsExpanded] = useState(false);
 

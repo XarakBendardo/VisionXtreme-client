@@ -8,17 +8,27 @@ type ImageEditProps = {
   currentFileNode: FileNode;
   globalBboxStorage: Map<string, Bbox[]>;
   addBboxToGlobalStorage: (filePath: string, bbox: Bbox) => void;
-  modifyBboxInGlobalStorage: (filePath: string, oldBbox: Bbox, newBbox: Bbox) => void;
+  replaceBboxInGlobalStorage: (filePath: string, oldBbox: Bbox, newBbox: Bbox) => void;
   removeBboxFromGlobalStorage: (filePath: string, bbox: Bbox) => void;
 };
 
 const bboxBorderWidth = 2;
 
+/**
+ * Component for editing bounding boxes over an image.
+ *
+ * @component
+ * @param currentFileNode - The currently selected file node containing the image.
+ * @param globalBboxStorage - The global storage for bounding boxes.
+ * @param addBboxToGlobalStorage - Function to add a bounding box to global storage.
+ * @param modifyBboxInGlobalStorage - Function to replace a bounding box with a new one in global storage.
+ * @param removeBboxFromGlobalStorage - Function to remove a bounding box from global storage.
+ */
 export default function ImageEdit({
   currentFileNode,
   globalBboxStorage,
   addBboxToGlobalStorage,
-  modifyBboxInGlobalStorage: replaceBboxInGlobalStorage,
+  replaceBboxInGlobalStorage,
   removeBboxFromGlobalStorage,
 }: ImageEditProps) {
   const [currentImg, setCurrentImg] = useState<HTMLImageElement | null>(null);
@@ -30,6 +40,7 @@ export default function ImageEdit({
   useEffect(updateCurrentFileNodeBboxes, [globalBboxStorage, currentFileNode]);
   useEffect(redrawCanvas, [currentFileNodeBboxes, currentImg]);
 
+  /** Loads image data and sets canvas dimensions. */
   function loadCurrentFileNodeData(): void {
     if (currentFileNode.type === "dir") {
       return;
@@ -46,14 +57,17 @@ export default function ImageEdit({
     };
   }
 
+  /** Sets current bboxes to bboxes saved in global storage. */
   function updateCurrentFileNodeBboxes(): void {
     if (currentFileNode.type === "dir") {
       return;
     }
+
     const nodeBboxes = globalBboxStorage.get(currentFileNode.filePath) || [];
     setCurrentFileNodeBboxes([...nodeBboxes]);
   }
 
+  /** Clears and redraws the canvas with the image and bounding boxes. */
   function redrawCanvas(): void {
     const canvas = canvasRef.current;
     const ctx = canvas.getContext("2d");
@@ -81,21 +95,25 @@ export default function ImageEdit({
     }
   }
 
+  /** Creates a new ClickedBboxInfo instance and saves it in `currentBboxInfo`.
+   * This function does not add the newly created bbox to global storage to avoid adding bboxes of size 0.*/
   function startNewBboxDrawing(event: React.MouseEvent<HTMLCanvasElement>): void {
     const [mouseX, mouseY] = [event.nativeEvent.offsetX, event.nativeEvent.offsetY];
     const bbox = new Bbox(mouseX, mouseY);
-
     currentBboxInfo.current = new ClickedBboxInfo(bbox, bboxMousePosition.rightBound, bboxMousePosition.bottomBound);
   }
 
+  /** Begins resizing an existing bounding box. */
   function startClickedBboxResizing(clickedBboxInfo: ClickedBboxInfo): void {
     currentBboxInfo.current = clickedBboxInfo;
   }
 
+  /** Handles resizing of the current bbox as mouse moves.
+   * Adds a newly created bbox to global storage on its first resize.
+   */
   function handleMouseMove(event: React.MouseEvent<HTMLCanvasElement>): void {
     const currentBbox = currentBboxInfo.current.bbox;
     if (currentBbox) {
-      // Add the new bbox only after it has a non-zero size. Prevents adding empty bboxes on every click at the canvas.
       if (currentBboxInfo.current.isNew) {
         addBboxToGlobalStorage(currentFileNode.filePath, currentBbox);
         currentBboxInfo.current.isNew = false;
@@ -105,10 +123,10 @@ export default function ImageEdit({
     }
   }
 
+  /** Calculates and applies the new size of the bounding box based on mouse movement. */
   function resizeCurrentBbox(currentBbox: Bbox, mouseX: number, mouseY: number): void {
     let bbox = Bbox.fromOther(currentBbox);
 
-    // X-wise bbox size manipulation
     if (currentBboxInfo.current.mousePosXWise === bboxMousePosition.leftBound) {
       const offsetX = mouseX - bbox.startX;
       bbox.startX = mouseX;
@@ -117,7 +135,6 @@ export default function ImageEdit({
       bbox.rectWidth = mouseX - bbox.startX;
     }
 
-    // Y-wise bbox size manipulation
     if (currentBboxInfo.current.mousePosYWise === bboxMousePosition.topBound) {
       const offsetY = mouseY - bbox.startY;
       bbox.startY = mouseY;
@@ -129,6 +146,9 @@ export default function ImageEdit({
     applyBboxModificationsInGlobalStorage(bbox);
   }
 
+  /** Replaces old version of the bbox (stored in `currentBboxInfo`) with a modified one and
+   * updates `currentBboxInfo` to store the modified bbox.
+   */
   function applyBboxModificationsInGlobalStorage(newBbox: Bbox) {
     const currentBbox = currentBboxInfo.current.bbox;
     if (currentBbox) {
@@ -137,6 +157,7 @@ export default function ImageEdit({
     }
   }
 
+  /** Finalizes the current bbox editing. */
   function handleMouseUp() {
     currentBboxInfo.current.isNew = false;
     if (currentBboxInfo.current.bbox) {
@@ -145,6 +166,7 @@ export default function ImageEdit({
     }
   }
 
+  /** Removes zero-sized bboxes or normalizes valid ones. Applies the modifications in global storage.*/
   function checkCurrentBboxAfterModifications(modifiedBbox: Bbox) {
     if (modifiedBbox.rectWidth === 0 || modifiedBbox.rectHeight === 0) {
       removeBboxFromGlobalStorage(currentFileNode.filePath!, modifiedBbox);
@@ -154,6 +176,7 @@ export default function ImageEdit({
     }
   }
 
+  /** Cancels bbox editing when the mouse leaves the canvas. */
   function handleMouseLeave() {
     if (currentBboxInfo.current.bbox) {
       checkCurrentBboxAfterModifications(currentBboxInfo.current.bbox);
