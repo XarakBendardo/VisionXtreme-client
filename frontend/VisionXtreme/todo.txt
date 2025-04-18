@@ -1,0 +1,3 @@
+- custom exceptions
+- separate class for bbox storage
+- make 2 separate classes for filenodes and dirnodes ?
