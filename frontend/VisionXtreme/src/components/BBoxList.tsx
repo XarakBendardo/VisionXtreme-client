@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Bbox } from "../utils/BBox";
 import styles from "../styles/MainPage.module.css";
 
@@ -7,6 +8,8 @@ type BboxListProps = {
 
 type BboxListElementProps = {
   bbox: Bbox;
+  selectBbox: (bbox: Bbox) => void;
+  unselectBbox: (bbox: Bbox) => void;
 };
 
 /**
@@ -17,13 +20,31 @@ type BboxListElementProps = {
  * @returns A React component displaying a list of bounding box details.
  */
 export default function BBoxList({ currentFileNodeBboxes }: BboxListProps) {
+  const [selectedBboxes, setSelectedBboxes] = useState<Bbox[]>([]);
+
+  function selectBbox(bbox: Bbox) {
+    setSelectedBboxes((prev) => {
+      const updated = prev.includes(bbox) ? prev : [...prev, bbox];
+      console.log(updated);
+      return updated;
+    });
+  }
+
+  function unselectBbox(bbox: Bbox) {
+    setSelectedBboxes((prev) => {
+      const updated = prev.filter((b) => b !== bbox);
+      console.log(updated);
+      return updated;
+    });
+  }
+
   return (
     <div className={styles.BBoxList}>
       <h3>Bounding boxes:</h3>
       <ul>
         {currentFileNodeBboxes &&
           currentFileNodeBboxes.map((bbox, index) => {
-            return <BBoxListElement key={index} bbox={bbox} />;
+            return <BBoxListElement key={index} bbox={bbox} selectBbox={selectBbox} unselectBbox={unselectBbox} />;
           })}
       </ul>
     </div>
@@ -37,9 +58,18 @@ export default function BBoxList({ currentFileNodeBboxes }: BboxListProps) {
  * @param bbox - The Bbox object to display.
  * @returns A list item containing the bounding box coordinates and size.
  */
-function BBoxListElement({ bbox }: BboxListElementProps) {
+function BBoxListElement({ bbox, selectBbox, unselectBbox }: BboxListElementProps) {
+  function handleClick(event: React.MouseEvent<HTMLInputElement>) {
+    if (event.currentTarget.checked) {
+      selectBbox(bbox);
+    } else {
+      unselectBbox(bbox);
+    }
+  }
+
   return (
-    <li>
+    <li className="bboxListElement">
+      <input type="checkbox" onClick={handleClick} />
       <span>
         X: {bbox.startX} <br />
         Y: {bbox.startY} <br />
