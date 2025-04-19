@@ -1,6 +1,5 @@
 import BboxList from "./BboxList";
 import { Bbox } from "../utils/BBox";
-import styles from "../styles/MainPage.module.css";
 import BboxEditOptions from "./BBoxEditOptions";
 
 type BboxEditProps = {

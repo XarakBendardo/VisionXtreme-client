@@ -187,8 +187,8 @@ export default function ImageEdit({
   }
 
   return (
-    <Grid container className={styles.imageEdit}>
-      <Grid className={styles.canvasWrapper} size={10}>
+    <Grid container className={`${styles.flexDisplay} ${styles.fullParentHeight}`}>
+      <Grid className={`${styles.scrollable} ${styles.fullParentHeight}`} size={10}>
         <canvas
           ref={canvasRef}
           onMouseDown={handleMouseDown}
@@ -197,7 +197,7 @@ export default function ImageEdit({
           onMouseLeave={handleMouseLeave}
         />
       </Grid>
-      <Grid size={2} className={styles.bboxEdit}>
+      <Grid size={2} className={`${styles.fullParentHeight} ${styles.flexDisplay} ${styles.flexDirColumn}`}>
         <BboxEdit currentFileNodeBboxes={currentFileNodeBboxes} />
       </Grid>
     </Grid>

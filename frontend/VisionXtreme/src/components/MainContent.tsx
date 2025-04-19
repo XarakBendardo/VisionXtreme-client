@@ -104,11 +104,11 @@ export default function MainContent() {
   }
 
   return (
-    <Grid container height={"100%"} overflow={"hidden"}>
-      <Grid className={styles.sidebar} size={2}>
+    <Grid container className={`${styles.mainContent}`}>
+      <Grid className={`${styles.borderPrimaryRight} ${styles.scrollable}`} size={2}>
         <Sidebar setCurrentFileNode={setAndRegisterCurrentFileNode} />
       </Grid>
-      <Grid size={10} height={"100%"}>
+      <Grid size={10} className={`${styles.fullParentHeight}`}>
         <ImageEdit
           currentFileNode={currentFileNode}
           globalBboxStorage={globalBboxStorage}

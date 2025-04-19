@@ -7,7 +7,7 @@ import styles from "../styles/MainPage.module.css";
  */
 function App() {
   return (
-    <div className={styles.container}>
+    <div className={`${styles.fullParentHeight} ${styles.flexDisplay} ${styles.flexDirColumn}`}>
       <Header />
       <MainContent />
     </div>

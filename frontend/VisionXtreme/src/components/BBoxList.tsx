@@ -39,7 +39,7 @@ export default function BboxList({ currentFileNodeBboxes }: BboxListProps) {
   }
 
   return (
-    <div className={styles.BBoxList}>
+    <div className={`${styles.bboxList} ${styles.scrollableY}`}>
       <h3>Bounding boxes:</h3>
       <ul>
         {currentFileNodeBboxes &&
@@ -68,7 +68,7 @@ function BboxListElement({ bbox, selectBbox, unselectBbox }: BboxListElementProp
   }
 
   return (
-    <li className="bboxListElement">
+    <li className={`${styles.liNoDecorator}`}>
       <input type="checkbox" onClick={handleClick} />
       <span>
         X: {bbox.startX} <br />

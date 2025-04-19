@@ -11,3 +11,13 @@ html {
 text {
   color: white;
 }
+
+#root {
+  height: 100vh;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}

@@ -6,7 +6,7 @@ import styles from "../styles/MainPage.module.css";
  */
 export default function Header() {
   return (
-    <header className={styles.header}>
+    <header className={`${styles.header} ${styles.flexDisplay} ${styles.borderPrimaryBottom}`}>
       <h1>VisionXtreme</h1>
     </header>
   );
