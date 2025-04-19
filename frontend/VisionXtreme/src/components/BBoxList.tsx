@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Box } from "@mui/material";
 import { Bbox } from "../utils/BBox";
 import styles from "../styles/MainPage.module.css";
 
@@ -39,7 +40,7 @@ export default function BboxList({ currentFileNodeBboxes }: BboxListProps) {
   }
 
   return (
-    <div className={`${styles.bboxList} ${styles.scrollableY}`}>
+    <Box className={`${styles.scrollableY}`} height={"70%"}>
       <h3>Bounding boxes:</h3>
       <ul>
         {currentFileNodeBboxes &&
@@ -47,7 +48,7 @@ export default function BboxList({ currentFileNodeBboxes }: BboxListProps) {
             return <BboxListElement key={index} bbox={bbox} selectBbox={selectBbox} unselectBbox={unselectBbox} />;
           })}
       </ul>
-    </div>
+    </Box>
   );
 }
 
@@ -76,6 +77,8 @@ function BboxListElement({ bbox, selectBbox, unselectBbox }: BboxListElementProp
         Width: {bbox.rectWidth} <br />
         Height: {bbox.rectHeight}
       </span>
+      <br />
+      <br />
     </li>
   );
 }

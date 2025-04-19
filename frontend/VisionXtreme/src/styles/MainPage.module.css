@@ -47,18 +47,6 @@
   height: 10%;
 }
 
-.mainContent {
-  height: 90%;
-}
-
-.bboxList {
-  height: 70%;
-}
-
 .liNoDecorator {
   list-style-type: none;
-}
-
-.bboxEditOptions {
-  height: 30%;
 }

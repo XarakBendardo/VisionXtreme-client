@@ -104,7 +104,7 @@ export default function MainContent() {
   }
 
   return (
-    <Grid container className={`${styles.mainContent}`}>
+    <Grid container height={"90%"}>
       <Grid className={`${styles.borderPrimaryRight} ${styles.scrollable}`} size={2}>
         <Sidebar setCurrentFileNode={setAndRegisterCurrentFileNode} />
       </Grid>
