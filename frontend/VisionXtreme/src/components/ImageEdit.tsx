@@ -1,16 +1,15 @@
 import { useEffect, useRef, useState } from "react";
+import Grid from "@mui/material/Grid";
 import styles from "../styles/MainPage.module.css";
 import { FileNode } from "../utils/FileNode";
 import { Bbox, bboxMousePosition, getClickedBboxInfo, normalizeBbox, ClickedBboxInfo } from "../utils/BBox";
 import BboxEdit from "./BboxEdit";
-import Grid from "@mui/material/Grid";
+import { BboxStorageAction } from "../utils/BboxStorage";
 
 type ImageEditProps = {
   currentFileNode: FileNode;
   globalBboxStorage: Map<string, Bbox[]>;
-  addBboxToGlobalStorage: (filePath: string, bbox: Bbox) => void;
-  replaceBboxInGlobalStorage: (filePath: string, oldBbox: Bbox, newBbox: Bbox) => void;
-  removeBboxFromGlobalStorage: (filePath: string, bbox: Bbox) => void;
+  dispatchGlobalBboxStorage: React.ActionDispatch<[action: BboxStorageAction]>;
 };
 
 const bboxBorderWidth = 2;
@@ -25,13 +24,7 @@ const bboxBorderWidth = 2;
  * @param modifyBboxInGlobalStorage - Function to replace a bounding box with a new one in global storage.
  * @param removeBboxFromGlobalStorage - Function to remove a bounding box from global storage.
  */
-export default function ImageEdit({
-  currentFileNode,
-  globalBboxStorage,
-  addBboxToGlobalStorage,
-  replaceBboxInGlobalStorage,
-  removeBboxFromGlobalStorage,
-}: ImageEditProps) {
+export default function ImageEdit({ currentFileNode, globalBboxStorage, dispatchGlobalBboxStorage }: ImageEditProps) {
   const [currentImg, setCurrentImg] = useState<HTMLImageElement | null>(null);
   const [currentFileNodeBboxes, setCurrentFileNodeBboxes] = useState<Bbox[]>([]);
   const canvasRef = useRef<HTMLCanvasElement>(null!);
@@ -116,7 +109,10 @@ export default function ImageEdit({
     const currentBbox = currentBboxInfo.current.bbox;
     if (currentBbox) {
       if (currentBboxInfo.current.isNew) {
-        addBboxToGlobalStorage(currentFileNode.filePath, currentBbox);
+        dispatchGlobalBboxStorage({
+          type: "add_bbox",
+          data: { filePath: currentFileNode.filePath, bbox: currentBbox },
+        });
         currentBboxInfo.current.isNew = false;
       }
       const [mouseX, mouseY] = [event.nativeEvent.offsetX, event.nativeEvent.offsetY];
@@ -153,7 +149,10 @@ export default function ImageEdit({
   function applyBboxModificationsInGlobalStorage(newBbox: Bbox) {
     const currentBbox = currentBboxInfo.current.bbox;
     if (currentBbox) {
-      replaceBboxInGlobalStorage(currentFileNode.filePath, currentBbox, newBbox);
+      dispatchGlobalBboxStorage({
+        type: "replace_bbox",
+        data: { filePath: currentFileNode.filePath, oldBbox: currentBbox, newBbox: newBbox },
+      });
       currentBboxInfo.current.bbox = newBbox;
     }
   }
@@ -170,7 +169,10 @@ export default function ImageEdit({
   /** Removes zero-sized bboxes or normalizes valid ones. Applies the modifications in global storage.*/
   function checkCurrentBboxAfterModifications(modifiedBbox: Bbox) {
     if (modifiedBbox.rectWidth === 0 || modifiedBbox.rectHeight === 0) {
-      removeBboxFromGlobalStorage(currentFileNode.filePath!, modifiedBbox);
+      dispatchGlobalBboxStorage({
+        type: "remove_bbox",
+        data: { filePath: currentFileNode.filePath, bbox: modifiedBbox },
+      });
     } else {
       const normalizedBbox = normalizeBbox(modifiedBbox);
       applyBboxModificationsInGlobalStorage(normalizedBbox);
