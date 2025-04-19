@@ -104,11 +104,11 @@ export default function MainContent() {
   }
 
   return (
-    <Grid container height={"100%"}>
+    <Grid container height={"100%"} overflow={"hidden"}>
       <Grid className={styles.sidebar} size={2}>
         <Sidebar setCurrentFileNode={setAndRegisterCurrentFileNode} />
       </Grid>
-      <Grid size={10}>
+      <Grid size={10} height={"100%"}>
         <ImageEdit
           currentFileNode={currentFileNode}
           globalBboxStorage={globalBboxStorage}
