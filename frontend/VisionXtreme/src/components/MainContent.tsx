@@ -4,7 +4,7 @@ import styles from "../styles/MainPage.module.css";
 import Sidebar from "./Sidebar";
 import ImageEdit from "./ImageEdit";
 import { FileNode } from "../utils/FileNode";
-import { Bbox } from "../utils/BBox";
+import { Bbox } from "../utils/Bbox";
 import { bboxGlobalStorageReducer } from "../utils/BboxStorage";
 
 /**

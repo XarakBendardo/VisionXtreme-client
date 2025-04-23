@@ -1,4 +1,4 @@
-import { Bbox } from "./BBox";
+import { Bbox } from "./Bbox";
 
 export type BboxStorage = Map<string, Bbox[]>;
 

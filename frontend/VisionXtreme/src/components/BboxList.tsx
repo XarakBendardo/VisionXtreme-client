@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Box } from "@mui/material";
 import { v4 as uuidv4 } from "uuid";
-import { Bbox } from "../utils/BBox";
+import { Bbox } from "../utils/Bbox";
 import { SelectedBboxesAction } from "./BboxEdit";
 import styles from "../styles/MainPage.module.css";
 

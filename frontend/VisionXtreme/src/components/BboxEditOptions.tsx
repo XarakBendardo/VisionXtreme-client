@@ -1,5 +1,5 @@
 import { Box } from "@mui/material";
-import { Bbox } from "../utils/BBox";
+import { Bbox } from "../utils/Bbox";
 import { BboxStorageAction } from "../utils/BboxStorage";
 import { SelectedBboxesAction } from "./BboxEdit";
 import styles from "../styles/MainPage.module.css";
