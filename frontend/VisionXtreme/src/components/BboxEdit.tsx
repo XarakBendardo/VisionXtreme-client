@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useReducer, useState } from "react";
 import BboxList from "./BboxList";
 import { Bbox } from "../utils/BBox";
 import BboxEditOptions from "./BBoxEditOptions";
@@ -10,24 +10,49 @@ type BboxEditProps = {
   dispatchGlobalBboxStorage: React.ActionDispatch<[action: BboxStorageAction]>;
 };
 
+export type SelectedBboxesAction =
+  | { type: "select"; bbox: Bbox }
+  | { type: "unselect"; bbox: Bbox }
+  | { type: "select_all" }
+  | { type: "unselect_all" };
+
 export default function BboxEdit({
   currentFileNodeFilePath,
   currentFileNodeBboxes,
   dispatchGlobalBboxStorage,
 }: BboxEditProps) {
-  const [selectedBboxes, setSelectedBboxes] = useState<Bbox[]>([]);
+  const [selectedBboxes, dispatchSelectedBboxes] = useReducer(selectedBboxesReducer, []);
 
   useEffect(() => {
-    setSelectedBboxes([]);
+    dispatchSelectedBboxes({ type: "unselect_all" });
   }, [currentFileNodeFilePath]);
+
+  function selectedBboxesReducer(prev: Bbox[], action: SelectedBboxesAction): Bbox[] {
+    switch (action.type) {
+      case "select":
+        return [...prev, action.bbox];
+      case "unselect":
+        return prev.filter((bbox) => bbox !== action.bbox);
+      case "select_all":
+        return [...currentFileNodeBboxes];
+      case "unselect_all":
+        return [];
+      default:
+        return prev;
+    }
+  }
 
   return (
     <>
-      <BboxList currentFileNodeBboxes={currentFileNodeBboxes} setSelectedBboxes={setSelectedBboxes} />
+      <BboxList
+        currentFileNodeBboxes={currentFileNodeBboxes}
+        selectedBboxes={selectedBboxes}
+        dispatchSelectedBboxes={dispatchSelectedBboxes}
+      />
       <BboxEditOptions
         currentFileNodeFilePath={currentFileNodeFilePath}
         selectedBboxes={selectedBboxes}
-        setSelectedBboxes={setSelectedBboxes}
+        dispatchSelectedBboxes={dispatchSelectedBboxes}
         dispatchGlobalBboxStorage={dispatchGlobalBboxStorage}
       />
     </>

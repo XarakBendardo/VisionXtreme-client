@@ -60,7 +60,8 @@ export function bboxGlobalStorageReducer(prev: BboxStorage, action: BboxStorageA
       break;
 
     case "remove_all":
-      return new Map<string, Bbox[]>();
+      updatedMap.set(filePath, []);
+      break;
   }
   return updatedMap;
 }

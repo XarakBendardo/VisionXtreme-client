@@ -2,18 +2,19 @@ import { useEffect, useState } from "react";
 import { Box } from "@mui/material";
 import { v4 as uuidv4 } from "uuid";
 import { Bbox } from "../utils/BBox";
-import { BboxStorageAction } from "../utils/BboxStorage";
+import { SelectedBboxesAction } from "./BboxEdit";
 import styles from "../styles/MainPage.module.css";
 
 type BboxListProps = {
   currentFileNodeBboxes: Bbox[];
-  setSelectedBboxes: React.Dispatch<React.SetStateAction<Bbox[]>>;
+  selectedBboxes: Bbox[];
+  dispatchSelectedBboxes: React.ActionDispatch<[action: SelectedBboxesAction]>;
 };
 
 type BboxListElementProps = {
   bbox: Bbox;
-  selectBbox: (bbox: Bbox) => void;
-  unselectBbox: (bbox: Bbox) => void;
+  checked: boolean;
+  dispatchSelectedBboxes: React.ActionDispatch<[action: SelectedBboxesAction]>;
 };
 
 /**
@@ -23,7 +24,7 @@ type BboxListElementProps = {
  * @param currentFileNodeBboxes - Array of Bbox objects to render.
  * @returns A React component displaying a list of bounding box details.
  */
-export default function BboxList({ currentFileNodeBboxes, setSelectedBboxes }: BboxListProps) {
+export default function BboxList({ currentFileNodeBboxes, selectedBboxes, dispatchSelectedBboxes }: BboxListProps) {
   const [bboxesWithIds, setBboxesWithIds] = useState<{ id: string; bbox: Bbox }[]>([]);
 
   useEffect(() => {
@@ -37,22 +38,6 @@ export default function BboxList({ currentFileNodeBboxes, setSelectedBboxes }: B
     );
   }, [currentFileNodeBboxes]);
 
-  function selectBbox(bbox: Bbox) {
-    setSelectedBboxes((prev: Bbox[]) => {
-      const updated = prev.includes(bbox) ? prev : [...prev, bbox];
-      console.log(updated);
-      return updated;
-    });
-  }
-
-  function unselectBbox(bbox: Bbox) {
-    setSelectedBboxes((prev) => {
-      const updated = prev.filter((b) => b !== bbox);
-      console.log(updated);
-      return updated;
-    });
-  }
-
   return (
     <Box className={`${styles.scrollableY}`} height={"70%"}>
       <h3>Bounding boxes:</h3>
@@ -63,8 +48,8 @@ export default function BboxList({ currentFileNodeBboxes, setSelectedBboxes }: B
               <BboxListElement
                 key={bboxWithId.id}
                 bbox={bboxWithId.bbox}
-                selectBbox={selectBbox}
-                unselectBbox={unselectBbox}
+                checked={selectedBboxes.includes(bboxWithId.bbox)}
+                dispatchSelectedBboxes={dispatchSelectedBboxes}
               />
             );
           })}
@@ -80,19 +65,18 @@ export default function BboxList({ currentFileNodeBboxes, setSelectedBboxes }: B
  * @param bbox - The Bbox object to display.
  * @returns A list item containing the bounding box coordinates and size.
  */
-function BboxListElement({ bbox, selectBbox, unselectBbox }: BboxListElementProps) {
-  function handleClick(event: React.MouseEvent<HTMLInputElement>) {
+function BboxListElement({ bbox, checked, dispatchSelectedBboxes }: BboxListElementProps) {
+  function onChange(event: React.ChangeEvent<HTMLInputElement>) {
     if (event.currentTarget.checked) {
-      selectBbox(bbox);
-      console.log(bbox);
+      dispatchSelectedBboxes({ type: "select", bbox: bbox });
     } else {
-      unselectBbox(bbox);
+      dispatchSelectedBboxes({ type: "unselect", bbox: bbox });
     }
   }
 
   return (
     <li className={`${styles.liNoDecorator}`}>
-      <input type="checkbox" onClick={handleClick} />
+      <input type="checkbox" checked={checked} onChange={onChange} />
       <span>
         X: {bbox.startX} <br />
         Y: {bbox.startY} <br />
