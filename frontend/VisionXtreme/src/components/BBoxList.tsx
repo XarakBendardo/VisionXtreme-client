@@ -1,10 +1,12 @@
 import { useState } from "react";
 import { Box } from "@mui/material";
 import { Bbox } from "../utils/BBox";
+import { BboxStorageAction } from "../utils/BboxStorage";
 import styles from "../styles/MainPage.module.css";
 
 type BboxListProps = {
   currentFileNodeBboxes: Bbox[];
+  setSelectedBboxes: React.Dispatch<React.SetStateAction<Bbox[]>>;
 };
 
 type BboxListElementProps = {
@@ -20,11 +22,9 @@ type BboxListElementProps = {
  * @param currentFileNodeBboxes - Array of Bbox objects to render.
  * @returns A React component displaying a list of bounding box details.
  */
-export default function BboxList({ currentFileNodeBboxes }: BboxListProps) {
-  const [selectedBboxes, setSelectedBboxes] = useState<Bbox[]>([]);
-
+export default function BboxList({ currentFileNodeBboxes, setSelectedBboxes }: BboxListProps) {
   function selectBbox(bbox: Bbox) {
-    setSelectedBboxes((prev) => {
+    setSelectedBboxes((prev: Bbox[]) => {
       const updated = prev.includes(bbox) ? prev : [...prev, bbox];
       console.log(updated);
       return updated;

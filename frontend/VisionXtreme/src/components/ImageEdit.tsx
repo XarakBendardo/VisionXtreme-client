@@ -200,7 +200,11 @@ export default function ImageEdit({ currentFileNode, globalBboxStorage, dispatch
         />
       </Grid>
       <Grid size={2} className={`${styles.fullParentHeight} ${styles.flexDisplay} ${styles.flexDirColumn}`}>
-        <BboxEdit currentFileNodeBboxes={currentFileNodeBboxes} />
+        <BboxEdit
+          currentFileNodeFilePath={currentFileNode.type === "file" ? currentFileNode.filePath : ""}
+          currentFileNodeBboxes={currentFileNodeBboxes}
+          dispatchGlobalBboxStorage={dispatchGlobalBboxStorage}
+        />
       </Grid>
     </Grid>
   );
