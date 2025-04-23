@@ -1,7 +1,7 @@
 import { useEffect, useReducer, useState } from "react";
 import BboxList from "./BboxList";
-import { Bbox } from "../utils/BBox";
-import BboxEditOptions from "./BBoxEditOptions";
+import { Bbox } from "../utils/Bbox";
+import BboxEditOptions from "./BboxEditOptions";
 import { BboxStorageAction } from "../utils/BboxStorage";
 
 type BboxEditProps = {

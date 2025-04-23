@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import Grid from "@mui/material/Grid";
 import styles from "../styles/MainPage.module.css";
 import { FileNode } from "../utils/FileNode";
-import { Bbox, bboxMousePosition, getClickedBboxInfo, normalizeBbox, ClickedBboxInfo } from "../utils/BBox";
+import { Bbox, bboxMousePosition, getClickedBboxInfo, normalizeBbox, ClickedBboxInfo } from "../utils/Bbox";
 import BboxEdit from "./BboxEdit";
 import { BboxStorageAction } from "../utils/BboxStorage";
 
