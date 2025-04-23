@@ -1,5 +1,6 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Box } from "@mui/material";
+import { v4 as uuidv4 } from "uuid";
 import { Bbox } from "../utils/BBox";
 import { BboxStorageAction } from "../utils/BboxStorage";
 import styles from "../styles/MainPage.module.css";
@@ -23,6 +24,19 @@ type BboxListElementProps = {
  * @returns A React component displaying a list of bounding box details.
  */
 export default function BboxList({ currentFileNodeBboxes, setSelectedBboxes }: BboxListProps) {
+  const [bboxesWithIds, setBboxesWithIds] = useState<{ id: string; bbox: Bbox }[]>([]);
+
+  useEffect(() => {
+    setBboxesWithIds(
+      currentFileNodeBboxes.map((bbox) => {
+        return {
+          id: uuidv4(),
+          bbox: bbox,
+        };
+      })
+    );
+  }, [currentFileNodeBboxes]);
+
   function selectBbox(bbox: Bbox) {
     setSelectedBboxes((prev: Bbox[]) => {
       const updated = prev.includes(bbox) ? prev : [...prev, bbox];
@@ -43,9 +57,16 @@ export default function BboxList({ currentFileNodeBboxes, setSelectedBboxes }: B
     <Box className={`${styles.scrollableY}`} height={"70%"}>
       <h3>Bounding boxes:</h3>
       <ul>
-        {currentFileNodeBboxes &&
-          currentFileNodeBboxes.map((bbox, index) => {
-            return <BboxListElement key={index} bbox={bbox} selectBbox={selectBbox} unselectBbox={unselectBbox} />;
+        {bboxesWithIds &&
+          bboxesWithIds.map((bboxWithId, index) => {
+            return (
+              <BboxListElement
+                key={bboxWithId.id}
+                bbox={bboxWithId.bbox}
+                selectBbox={selectBbox}
+                unselectBbox={unselectBbox}
+              />
+            );
           })}
       </ul>
     </Box>
@@ -63,6 +84,7 @@ function BboxListElement({ bbox, selectBbox, unselectBbox }: BboxListElementProp
   function handleClick(event: React.MouseEvent<HTMLInputElement>) {
     if (event.currentTarget.checked) {
       selectBbox(bbox);
+      console.log(bbox);
     } else {
       unselectBbox(bbox);
     }
