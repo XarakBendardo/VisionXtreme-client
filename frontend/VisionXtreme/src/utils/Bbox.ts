@@ -1,27 +1,11 @@
 /**
  * Represents a bounding box with position and size.
  */
-export class Bbox {
+export interface Bbox {
   startX: number;
   startY: number;
   rectWidth: number;
   rectHeight: number;
-
-  constructor(startX: number, startY: number, rectWidth: number = 0, rectHeight: number = 0) {
-    this.startX = startX;
-    this.startY = startY;
-    this.rectWidth = rectWidth;
-    this.rectHeight = rectHeight;
-  }
-
-  /**
-   * Creates a new Bbox instance from another Bbox. Doesn't modify the original Bbox.
-   * @param bbox - The Bbox to copy.
-   * @returns A new Bbox instance.
-   */
-  static fromOther(bbox: Bbox): Bbox {
-    return new Bbox(bbox.startX, bbox.startY, bbox.rectWidth, bbox.rectHeight);
-  }
 }
 
 /**

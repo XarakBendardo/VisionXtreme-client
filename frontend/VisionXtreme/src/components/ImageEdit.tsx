@@ -1,16 +1,11 @@
 import { useEffect, useRef, useState } from "react";
+import { useDispatch, useSelector } from "react-redux";
 import Grid from "@mui/material/Grid";
 import styles from "../styles/MainPage.module.css";
-import { FileNode } from "../utils/FileNode";
 import { Bbox, bboxMousePosition, getClickedBboxInfo, normalizeBbox, ClickedBboxInfo } from "../utils/Bbox";
 import BboxEdit from "./BboxEdit";
-import { BboxStorageAction } from "../utils/BboxStorage";
-
-type ImageEditProps = {
-  currentFileNode: FileNode;
-  globalBboxStorage: Map<string, Bbox[]>;
-  dispatchGlobalBboxStorage: React.ActionDispatch<[action: BboxStorageAction]>;
-};
+import { RootState } from "../store/store";
+import { addBbox, replaceBbox, removeBbox } from "../store/bbox_storage/bboxStorageSlice";
 
 const bboxBorderWidth = 2;
 
@@ -24,11 +19,16 @@ const bboxBorderWidth = 2;
  * @param modifyBboxInGlobalStorage - Function to replace a bounding box with a new one in global storage.
  * @param removeBboxFromGlobalStorage - Function to remove a bounding box from global storage.
  */
-export default function ImageEdit({ currentFileNode, globalBboxStorage, dispatchGlobalBboxStorage }: ImageEditProps) {
+export default function ImageEdit() {
+  console.log("ImageEdit component rendered");
   const [currentImg, setCurrentImg] = useState<HTMLImageElement | null>(null);
   const [currentFileNodeBboxes, setCurrentFileNodeBboxes] = useState<Bbox[]>([]);
   const canvasRef = useRef<HTMLCanvasElement>(null!);
   const currentBboxInfo = useRef<ClickedBboxInfo>(new ClickedBboxInfo());
+
+  const dispatch = useDispatch();
+  const currentFileNode = useSelector((state: RootState) => state.currentFileNode);
+  const globalBboxStorage = useSelector((state: RootState) => state.bboxStorage.storage);
 
   useEffect(loadCurrentFileNodeData, [currentFileNode]);
   useEffect(updateCurrentFileNodeBboxes, [globalBboxStorage, currentFileNode]);
@@ -36,14 +36,13 @@ export default function ImageEdit({ currentFileNode, globalBboxStorage, dispatch
 
   /** Loads image data and sets canvas dimensions. */
   function loadCurrentFileNodeData(): void {
-    if (currentFileNode.type === "dir") {
+    if (currentFileNode.fileURL === "") {
       return;
     }
 
     const canvas = canvasRef.current;
-    const currentImgSource = currentFileNode.file;
     const img = new Image();
-    img.src = URL.createObjectURL(currentImgSource);
+    img.src = currentFileNode.fileURL;
     img.onload = () => {
       setCurrentImg(img);
       canvas.width = img.width;
@@ -53,11 +52,11 @@ export default function ImageEdit({ currentFileNode, globalBboxStorage, dispatch
 
   /** Sets current bboxes to bboxes saved in global storage. */
   function updateCurrentFileNodeBboxes(): void {
-    if (currentFileNode.type === "dir") {
+    if (currentFileNode.fileURL === "") {
       return;
     }
 
-    const nodeBboxes = globalBboxStorage.get(currentFileNode.filePath) || [];
+    const nodeBboxes = globalBboxStorage[currentFileNode.filePath] || [];
     setCurrentFileNodeBboxes([...nodeBboxes]);
   }
 
@@ -93,7 +92,12 @@ export default function ImageEdit({ currentFileNode, globalBboxStorage, dispatch
    * This function does not add the newly created bbox to global storage to avoid adding bboxes of size 0.*/
   function startNewBboxDrawing(event: React.MouseEvent<HTMLCanvasElement>): void {
     const [mouseX, mouseY] = [event.nativeEvent.offsetX, event.nativeEvent.offsetY];
-    const bbox = new Bbox(mouseX, mouseY);
+    const bbox = {
+      startX: mouseX,
+      startY: mouseY,
+      rectWidth: 0,
+      rectHeight: 0,
+    };
     currentBboxInfo.current = new ClickedBboxInfo(bbox, bboxMousePosition.rightBound, bboxMousePosition.bottomBound);
   }
 
@@ -109,10 +113,7 @@ export default function ImageEdit({ currentFileNode, globalBboxStorage, dispatch
     const currentBbox = currentBboxInfo.current.bbox;
     if (currentBbox) {
       if (currentBboxInfo.current.isNew) {
-        dispatchGlobalBboxStorage({
-          type: "add_bbox",
-          data: { filePath: currentFileNode.filePath, bbox: currentBbox },
-        });
+        dispatch(addBbox({ filePath: currentFileNode.filePath, bbox: currentBbox }));
         currentBboxInfo.current.isNew = false;
       }
       const [mouseX, mouseY] = [event.nativeEvent.offsetX, event.nativeEvent.offsetY];
@@ -122,7 +123,9 @@ export default function ImageEdit({ currentFileNode, globalBboxStorage, dispatch
 
   /** Calculates and applies the new size of the bounding box based on mouse movement. */
   function resizeCurrentBbox(currentBbox: Bbox, mouseX: number, mouseY: number): void {
-    let bbox = Bbox.fromOther(currentBbox);
+    let bbox = {
+      ...currentBbox,
+    };
 
     if (currentBboxInfo.current.mousePosXWise === bboxMousePosition.leftBound) {
       const offsetX = mouseX - bbox.startX;
@@ -149,10 +152,7 @@ export default function ImageEdit({ currentFileNode, globalBboxStorage, dispatch
   function applyBboxModificationsInGlobalStorage(newBbox: Bbox) {
     const currentBbox = currentBboxInfo.current.bbox;
     if (currentBbox) {
-      dispatchGlobalBboxStorage({
-        type: "replace_bbox",
-        data: { filePath: currentFileNode.filePath, oldBbox: currentBbox, newBbox: newBbox },
-      });
+      dispatch(replaceBbox({ filePath: currentFileNode.filePath, oldBbox: currentBbox, newBbox: newBbox }));
       currentBboxInfo.current.bbox = newBbox;
     }
   }
@@ -169,10 +169,7 @@ export default function ImageEdit({ currentFileNode, globalBboxStorage, dispatch
   /** Removes zero-sized bboxes or normalizes valid ones. Applies the modifications in global storage.*/
   function checkCurrentBboxAfterModifications(modifiedBbox: Bbox) {
     if (modifiedBbox.rectWidth === 0 || modifiedBbox.rectHeight === 0) {
-      dispatchGlobalBboxStorage({
-        type: "remove_bbox",
-        data: { filePath: currentFileNode.filePath, bbox: modifiedBbox },
-      });
+      dispatch(removeBbox({ filePath: currentFileNode.filePath, bbox: modifiedBbox }));
     } else {
       const normalizedBbox = normalizeBbox(modifiedBbox);
       applyBboxModificationsInGlobalStorage(normalizedBbox);
@@ -200,11 +197,7 @@ export default function ImageEdit({ currentFileNode, globalBboxStorage, dispatch
         />
       </Grid>
       <Grid size={2} className={`${styles.fullParentHeight} ${styles.flexDisplay} ${styles.flexDirColumn}`}>
-        <BboxEdit
-          currentFileNodeFilePath={currentFileNode.type === "file" ? currentFileNode.filePath : ""}
-          currentFileNodeBboxes={currentFileNodeBboxes}
-          dispatchGlobalBboxStorage={dispatchGlobalBboxStorage}
-        />
+        <BboxEdit />
       </Grid>
     </Grid>
   );

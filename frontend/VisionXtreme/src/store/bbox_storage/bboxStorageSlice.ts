@@ -2,11 +2,11 @@ import { createSlice, PayloadAction } from "@reduxjs/toolkit";
 import { Bbox } from "../../utils/Bbox";
 
 interface BBoxStorageState {
-  storage: Map<string, Bbox[]>;
+  storage: Record<string, Bbox[]>;
 }
 
 const initialState: BBoxStorageState = {
-  storage: new Map<string, Bbox[]>(),
+  storage: {},
 };
 
 const bboxStorageSlice = createSlice({
@@ -15,49 +15,48 @@ const bboxStorageSlice = createSlice({
   reducers: {
     addFile: (state, action: PayloadAction<{ filePath: string }>) => {
       const { filePath } = action.payload;
-      if (!state.storage.has(filePath)) {
-        state.storage.set(filePath, []);
+      if (!(filePath in state.storage)) {
+        state.storage[filePath] = [];
       }
     },
 
     addBbox: (state, action: PayloadAction<{ filePath: string; bbox: Bbox }>) => {
       const { filePath, bbox } = action.payload;
-      const bboxes = state.storage.get(filePath);
-      if (bboxes) {
-        bboxes.push(bbox);
+      if (filePath in state.storage) {
+        state.storage[filePath].push(bbox);
       }
     },
 
     replaceBbox: (state, action: PayloadAction<{ filePath: string; oldBbox: Bbox; newBbox: Bbox }>) => {
       const { filePath, oldBbox, newBbox } = action.payload;
-      const bboxes = state.storage.get(filePath);
-      if (bboxes) {
-        state.storage.set(
-          filePath,
-          bboxes.map((b) => (b === oldBbox ? newBbox : b))
-        );
+      if (filePath in state.storage) {
+        state.storage[filePath] = state.storage[filePath].map((b) => (b === oldBbox ? newBbox : b));
       }
     },
 
     removeBbox: (state, action: PayloadAction<{ filePath: string; bbox: Bbox }>) => {
       const { filePath, bbox } = action.payload;
-      const bboxes = state.storage.get(filePath);
-      if (bboxes) {
-        state.storage.set(
-          filePath,
-          bboxes.filter((b) => b !== bbox)
-        );
+      if (filePath in state.storage) {
+        state.storage[filePath] = state.storage[filePath].filter((b) => b !== bbox);
+      }
+    },
+
+    removeBboxes(state, action: PayloadAction<{ filePath: string; bboxes: Bbox[] }>) {
+      const { filePath, bboxes } = action.payload;
+      if (filePath in state.storage) {
+        state.storage[filePath] = state.storage[filePath].filter((b) => !bboxes.includes(b));
       }
     },
 
     removeAllFileNodeBboxes: (state, action: PayloadAction<{ filePath: string }>) => {
       const { filePath } = action.payload;
-      if (state.storage.has(filePath)) {
-        state.storage.set(filePath, []);
+      if (filePath in state.storage) {
+        state.storage[filePath] = [];
       }
     },
   },
 });
 
-export const { addFile, addBbox, replaceBbox, removeBbox, removeAllFileNodeBboxes } = bboxStorageSlice.actions;
+export const { addFile, addBbox, replaceBbox, removeBbox, removeBboxes, removeAllFileNodeBboxes } =
+  bboxStorageSlice.actions;
 export default bboxStorageSlice.reducer;

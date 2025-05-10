@@ -1,14 +1,9 @@
 import { useEffect, useReducer, useState } from "react";
+import { useSelector } from "react-redux";
 import BboxList from "./BboxList";
 import { Bbox } from "../utils/Bbox";
 import BboxEditOptions from "./BboxEditOptions";
-import { BboxStorageAction } from "../utils/BboxStorage";
-
-type BboxEditProps = {
-  currentFileNodeFilePath: string;
-  currentFileNodeBboxes: Bbox[];
-  dispatchGlobalBboxStorage: React.ActionDispatch<[action: BboxStorageAction]>;
-};
+import { RootState } from "../store/store";
 
 export type SelectedBboxesAction =
   | { type: "select"; bbox: Bbox }
@@ -16,16 +11,14 @@ export type SelectedBboxesAction =
   | { type: "select_all" }
   | { type: "unselect_all" };
 
-export default function BboxEdit({
-  currentFileNodeFilePath,
-  currentFileNodeBboxes,
-  dispatchGlobalBboxStorage,
-}: BboxEditProps) {
+export default function BboxEdit() {
   const [selectedBboxes, dispatchSelectedBboxes] = useReducer(selectedBboxesReducer, []);
+
+  const currentFileNode = useSelector((state: RootState) => state.currentFileNode);
 
   useEffect(() => {
     dispatchSelectedBboxes({ type: "unselect_all" });
-  }, [currentFileNodeFilePath]);
+  }, [currentFileNode]);
 
   function selectedBboxesReducer(prev: Bbox[], action: SelectedBboxesAction): Bbox[] {
     switch (action.type) {
@@ -34,7 +27,7 @@ export default function BboxEdit({
       case "unselect":
         return prev.filter((bbox) => bbox !== action.bbox);
       case "select_all":
-        return [...currentFileNodeBboxes];
+        return [...currentFileNode.bboxes];
       case "unselect_all":
         return [];
       default:
@@ -44,17 +37,8 @@ export default function BboxEdit({
 
   return (
     <>
-      <BboxList
-        currentFileNodeBboxes={currentFileNodeBboxes}
-        selectedBboxes={selectedBboxes}
-        dispatchSelectedBboxes={dispatchSelectedBboxes}
-      />
-      <BboxEditOptions
-        currentFileNodeFilePath={currentFileNodeFilePath}
-        selectedBboxes={selectedBboxes}
-        dispatchSelectedBboxes={dispatchSelectedBboxes}
-        dispatchGlobalBboxStorage={dispatchGlobalBboxStorage}
-      />
+      <BboxList selectedBboxes={selectedBboxes} dispatchSelectedBboxes={dispatchSelectedBboxes} />
+      <BboxEditOptions selectedBboxes={selectedBboxes} dispatchSelectedBboxes={dispatchSelectedBboxes} />
     </>
   );
 }

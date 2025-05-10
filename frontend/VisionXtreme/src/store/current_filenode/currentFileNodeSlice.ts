@@ -1,12 +1,18 @@
 import { createSlice, PayloadAction } from "@reduxjs/toolkit";
+import { FileNode } from "../../utils/FileNode";
+import { Bbox } from "../../utils/Bbox";
 
 interface CurrentFileNodeState {
+  //   type: string;
   filePath: string;
-  bboxes: string[];
+  fileURL: string;
+  bboxes: Bbox[];
 }
 
 const initialState: CurrentFileNodeState = {
+  //   type: "dir",
   filePath: "",
+  fileURL: "",
   bboxes: [],
 };
 
@@ -14,10 +20,10 @@ const currentFileNodeSlice = createSlice({
   name: "currentFileNode",
   initialState,
   reducers: {
-    setCurrentFileNode: (state, action: PayloadAction<{ filePath: string; bboxes: string[] }>) => {
-      const { filePath, bboxes } = action.payload;
-      state.filePath = filePath;
-      state.bboxes = bboxes;
+    setCurrentFileNode: (state, action: PayloadAction<{ filePath: string; fileURL: string; bboxes: Bbox[] }>) => {
+      state.filePath = action.payload.filePath;
+      state.fileURL = action.payload.fileURL;
+      state.bboxes = action.payload.bboxes;
     },
   },
 });

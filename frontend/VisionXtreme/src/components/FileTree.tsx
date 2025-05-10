@@ -1,15 +1,16 @@
 import { useState } from "react";
+import { useDispatch } from "react-redux";
 import { FileNode } from "../utils/FileNode";
+import { setCurrentFileNode } from "../store/current_filenode/currentFileNodeSlice";
+import { store } from "../store/store";
 
 type FileTreeProps = {
   nodes: Record<string, FileNode>;
-  setCurrentFileNode: (node: FileNode) => void;
 };
 
 type TreeNodeProps = {
   name: string;
   node: FileNode;
-  setCurrentFileNode: (node: FileNode) => void;
 };
 
 /**
@@ -20,11 +21,11 @@ type TreeNodeProps = {
  * @param setCurrentFileNode - Callback to update the current file node.
  * @returns A React component representing the file tree.
  */
-export function FileTree({ nodes, setCurrentFileNode }: FileTreeProps) {
+export function FileTree({ nodes }: FileTreeProps) {
   return (
     <ul>
       {Object.entries(nodes).map(([name, node]) => (
-        <TreeNode key={name} name={name} node={node} setCurrentFileNode={setCurrentFileNode} />
+        <TreeNode key={name} name={name} node={node} />
       ))}
     </ul>
   );
@@ -39,17 +40,17 @@ export function FileTree({ nodes, setCurrentFileNode }: FileTreeProps) {
  * @param setCurrentFileNode - Callback to set the current file node when a file is clicked.
  * @returns A React component representing a single node in the file tree.
  */
-function TreeNode({ name, node, setCurrentFileNode }: TreeNodeProps) {
+function TreeNode({ name, node }: TreeNodeProps) {
   const [isExpanded, setIsExpanded] = useState(false);
+  const dispatch = useDispatch();
 
   function handleDirClick() {
     setIsExpanded(!isExpanded);
   }
 
   function handleFileClick() {
-    if (node.file) {
-      setCurrentFileNode(node);
-    }
+    const bboxes = store.getState().bboxStorage.storage[node.filePath] || [];
+    dispatch(setCurrentFileNode({ filePath: node.filePath, fileURL: node.fileURL, bboxes: bboxes }));
   }
 
   return (
@@ -63,7 +64,7 @@ function TreeNode({ name, node, setCurrentFileNode }: TreeNodeProps) {
           <span onClick={handleDirClick} style={{ cursor: "pointer" }}>
             {isExpanded ? "📂" : "📁"} {name}
           </span>
-          {isExpanded && <FileTree nodes={node.children} setCurrentFileNode={setCurrentFileNode} />}
+          {isExpanded && <FileTree nodes={node.children} />}
         </>
       )}
     </li>

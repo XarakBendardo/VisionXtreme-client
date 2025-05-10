@@ -1,35 +1,27 @@
 import { Box } from "@mui/material";
+import { useDispatch, useSelector } from "react-redux";
 import { Bbox } from "../utils/Bbox";
-import { BboxStorageAction } from "../utils/BboxStorage";
 import { SelectedBboxesAction } from "./BboxEdit";
+import { RootState } from "../store/store";
+import { removeAllFileNodeBboxes, removeBboxes } from "../store/bbox_storage/bboxStorageSlice";
 import styles from "../styles/MainPage.module.css";
 
 type BboxEditOptionsProps = {
-  currentFileNodeFilePath: string;
   selectedBboxes: Bbox[];
   dispatchSelectedBboxes: React.ActionDispatch<[action: SelectedBboxesAction]>;
-  dispatchGlobalBboxStorage: React.ActionDispatch<[action: BboxStorageAction]>;
 };
 
-export default function BboxEditOptions({
-  currentFileNodeFilePath,
-  selectedBboxes,
-  dispatchSelectedBboxes,
-  dispatchGlobalBboxStorage,
-}: BboxEditOptionsProps) {
+export default function BboxEditOptions({ selectedBboxes, dispatchSelectedBboxes }: BboxEditOptionsProps) {
+  const dispatch = useDispatch();
+  const currentFileNodeFilePath = useSelector((state: RootState) => state.currentFileNode.filePath);
+
   function deleteSelectedBboxes() {
-    dispatchGlobalBboxStorage({
-      type: "remove_bboxes",
-      data: { filePath: currentFileNodeFilePath, bboxes: selectedBboxes },
-    });
+    dispatch(removeBboxes({ filePath: currentFileNodeFilePath, bboxes: selectedBboxes }));
     dispatchSelectedBboxes({ type: "unselect_all" });
   }
 
   function deleteAllFileNodeBboxes() {
-    dispatchGlobalBboxStorage({
-      type: "remove_all",
-      data: { filePath: currentFileNodeFilePath },
-    });
+    dispatch(removeAllFileNodeBboxes({ filePath: currentFileNodeFilePath }));
     dispatchSelectedBboxes({ type: "unselect_all" });
   }
 

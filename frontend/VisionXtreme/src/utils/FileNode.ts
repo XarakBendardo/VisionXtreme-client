@@ -2,11 +2,13 @@
  * Represents a node in a file tree. A node can either be a file or a directory.
  */
 export class FileNode {
-  private _file: File | null;
+  private _filePath: string;
+  private _fileURL: string;
   private _children: { [key: string]: FileNode };
 
-  constructor(file: File | null = null) {
-    this._file = file;
+  constructor(filePath: string = "", fileURL: string = "") {
+    this._filePath = filePath;
+    this._fileURL = fileURL;
     this._children = {};
   }
 
@@ -14,7 +16,7 @@ export class FileNode {
    * `"file"` or `"dir"`.
    */
   get type(): string {
-    return this._file ? "file" : "dir";
+    return this.filePath === "" ? "dir" : "file";
   }
 
   /**
@@ -22,21 +24,15 @@ export class FileNode {
    * @throws Error if the node does not represent a file.
    */
   get filePath(): string {
-    if (!this._file) {
-      throw new Error("File is not defined in directory FileNode.");
-    }
-    return this._file.webkitRelativePath;
+    return this._filePath;
   }
 
   /**
    * Gets the file object.
    * @throws Error if the node does not represent a file.
    */
-  get file(): File {
-    if (!this._file) {
-      throw new Error("File is not defined in directory FileNode.");
-    }
-    return this._file;
+  get fileURL(): string {
+    return this._fileURL;
   }
 
   /**
@@ -62,8 +58,17 @@ export default function buildFileTree(files: File[]): Record<string, FileNode> {
 
     pathParts.forEach((part, index) => {
       if (!currentLevel[part]) {
-        const nodeFile = index === pathParts.length - 1 ? file : null;
-        currentLevel[part] = new FileNode(nodeFile);
+        let filePath: string;
+        let fileURL: string;
+        const isFile = index === pathParts.length - 1;
+        if (isFile) {
+          filePath = file.webkitRelativePath;
+          fileURL = URL.createObjectURL(file);
+        } else {
+          filePath = "";
+          fileURL = "";
+        }
+        currentLevel[part] = new FileNode(filePath, fileURL);
       }
       currentLevel = currentLevel[part].children;
     });

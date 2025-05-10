@@ -1,12 +1,13 @@
 import { useEffect, useState } from "react";
 import { Box } from "@mui/material";
+import { useSelector } from "react-redux";
+import { RootState } from "../store/store";
 import { v4 as uuidv4 } from "uuid";
 import { Bbox } from "../utils/Bbox";
 import { SelectedBboxesAction } from "./BboxEdit";
 import styles from "../styles/MainPage.module.css";
 
 type BboxListProps = {
-  currentFileNodeBboxes: Bbox[];
   selectedBboxes: Bbox[];
   dispatchSelectedBboxes: React.ActionDispatch<[action: SelectedBboxesAction]>;
 };
@@ -24,8 +25,9 @@ type BboxListElementProps = {
  * @param currentFileNodeBboxes - Array of Bbox objects to render.
  * @returns A React component displaying a list of bounding box details.
  */
-export default function BboxList({ currentFileNodeBboxes, selectedBboxes, dispatchSelectedBboxes }: BboxListProps) {
+export default function BboxList({ selectedBboxes, dispatchSelectedBboxes }: BboxListProps) {
   const [bboxesWithIds, setBboxesWithIds] = useState<{ id: string; bbox: Bbox }[]>([]);
+  const currentFileNodeBboxes = useSelector((state: RootState) => state.currentFileNode.bboxes);
 
   useEffect(() => {
     setBboxesWithIds(

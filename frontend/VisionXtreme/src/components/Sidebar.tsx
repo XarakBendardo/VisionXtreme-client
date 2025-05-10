@@ -3,10 +3,6 @@ import styles from "../styles/MainPage.module.css";
 import { FileTree } from "./FileTree";
 import buildFileTree, { FileNode } from "../utils/FileNode";
 
-type SideBarProps = {
-  setCurrentFileNode: (node: FileNode) => void;
-};
-
 /**
  * Sidebar component for uploading and displaying a tree of files.
  * Allows users to select a directory of files which are then displayed in a hierarchical view.
@@ -14,7 +10,7 @@ type SideBarProps = {
  * @component
  * @param props - Props containing the function to update the selected FileNode.
  */
-export default function Sidebar({ setCurrentFileNode }: SideBarProps) {
+export default function Sidebar() {
   const [fileTreeRoot, setFileTreeRoot] = useState<Record<string, FileNode> | null>(null);
 
   /**
@@ -36,10 +32,10 @@ export default function Sidebar({ setCurrentFileNode }: SideBarProps) {
         multiple
         onChange={handleFileChange}
         className={styles.fileInput}
-        {...{ webkitdirectory: "", directory: "" }} // Enables directory selection
+        {...{ webkitdirectory: "", directory: "" }}
       />
       <h3>Uploaded Files:</h3>
-      {fileTreeRoot && <FileTree nodes={fileTreeRoot} setCurrentFileNode={setCurrentFileNode} />}
+      {fileTreeRoot && <FileTree nodes={fileTreeRoot} />}
     </>
   );
 }
