@@ -1,5 +1,5 @@
 import { createSlice, PayloadAction } from "@reduxjs/toolkit";
-import { Bbox } from "../../utils/Bbox";
+import { Bbox, bboxEquals } from "../../utils/Bbox";
 
 interface BBoxStorageState {
   storage: Record<string, Bbox[]>;
@@ -30,14 +30,14 @@ const bboxStorageSlice = createSlice({
     replaceBbox: (state, action: PayloadAction<{ filePath: string; oldBbox: Bbox; newBbox: Bbox }>) => {
       const { filePath, oldBbox, newBbox } = action.payload;
       if (filePath in state.storage) {
-        state.storage[filePath] = state.storage[filePath].map((b) => (b === oldBbox ? newBbox : b));
+        state.storage[filePath] = state.storage[filePath].map((b) => (bboxEquals(b, oldBbox) ? newBbox : b));
       }
     },
 
     removeBbox: (state, action: PayloadAction<{ filePath: string; bbox: Bbox }>) => {
       const { filePath, bbox } = action.payload;
       if (filePath in state.storage) {
-        state.storage[filePath] = state.storage[filePath].filter((b) => b !== bbox);
+        state.storage[filePath] = state.storage[filePath].filter((b) => !bboxEquals(b, bbox));
       }
     },
 

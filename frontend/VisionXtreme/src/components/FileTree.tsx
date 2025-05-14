@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useDispatch } from "react-redux";
 import { FileNode } from "../utils/FileNode";
 import { setCurrentFileNode } from "../store/current_filenode/currentFileNodeSlice";
+import { addFile } from "../store/bbox_storage/bboxStorageSlice";
 import { store } from "../store/store";
 
 type FileTreeProps = {
@@ -18,7 +19,6 @@ type TreeNodeProps = {
  * Allows navigation through folders and selection of individual files.
  *
  * @param nodes - The root-level nodes of the file tree.
- * @param setCurrentFileNode - Callback to update the current file node.
  * @returns A React component representing the file tree.
  */
 export function FileTree({ nodes }: FileTreeProps) {
@@ -37,7 +37,6 @@ export function FileTree({ nodes }: FileTreeProps) {
  *
  * @param name - The name of the node.
  * @param node - The FileNode object for this node.
- * @param setCurrentFileNode - Callback to set the current file node when a file is clicked.
  * @returns A React component representing a single node in the file tree.
  */
 function TreeNode({ name, node }: TreeNodeProps) {
@@ -49,6 +48,7 @@ function TreeNode({ name, node }: TreeNodeProps) {
   }
 
   function handleFileClick() {
+    dispatch(addFile({ filePath: node.filePath }));
     const bboxes = store.getState().bboxStorage.storage[node.filePath] || [];
     dispatch(setCurrentFileNode({ filePath: node.filePath, fileURL: node.fileURL, bboxes: bboxes }));
   }

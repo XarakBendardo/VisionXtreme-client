@@ -12,33 +12,10 @@ export type SelectedBboxesAction =
   | { type: "unselect_all" };
 
 export default function BboxEdit() {
-  const [selectedBboxes, dispatchSelectedBboxes] = useReducer(selectedBboxesReducer, []);
-
-  const currentFileNode = useSelector((state: RootState) => state.currentFileNode);
-
-  useEffect(() => {
-    dispatchSelectedBboxes({ type: "unselect_all" });
-  }, [currentFileNode]);
-
-  function selectedBboxesReducer(prev: Bbox[], action: SelectedBboxesAction): Bbox[] {
-    switch (action.type) {
-      case "select":
-        return [...prev, action.bbox];
-      case "unselect":
-        return prev.filter((bbox) => bbox !== action.bbox);
-      case "select_all":
-        return [...currentFileNode.bboxes];
-      case "unselect_all":
-        return [];
-      default:
-        return prev;
-    }
-  }
-
   return (
     <>
-      <BboxList selectedBboxes={selectedBboxes} dispatchSelectedBboxes={dispatchSelectedBboxes} />
-      <BboxEditOptions selectedBboxes={selectedBboxes} dispatchSelectedBboxes={dispatchSelectedBboxes} />
+      <BboxList />
+      <BboxEditOptions />
     </>
   );
 }

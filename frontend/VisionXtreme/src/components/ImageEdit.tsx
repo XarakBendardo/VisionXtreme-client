@@ -5,7 +5,13 @@ import styles from "../styles/MainPage.module.css";
 import { Bbox, bboxMousePosition, getClickedBboxInfo, normalizeBbox, ClickedBboxInfo } from "../utils/Bbox";
 import BboxEdit from "./BboxEdit";
 import { RootState } from "../store/store";
-import { addBbox, replaceBbox, removeBbox } from "../store/bbox_storage/bboxStorageSlice";
+import { addBbox as addBboxToGlobalStorage, replaceBbox, removeBbox } from "../store/bbox_storage/bboxStorageSlice";
+import {
+  addBboxToCurrentFileNode,
+  replaceBboxInCurrentFileNode,
+  removeBboxFromCurrentFileNode,
+} from "../store/current_filenode/currentFileNodeSlice";
+import { remove } from "lodash";
 
 const bboxBorderWidth = 2;
 
@@ -22,16 +28,15 @@ const bboxBorderWidth = 2;
 export default function ImageEdit() {
   console.log("ImageEdit component rendered");
   const [currentImg, setCurrentImg] = useState<HTMLImageElement | null>(null);
-  const [currentFileNodeBboxes, setCurrentFileNodeBboxes] = useState<Bbox[]>([]);
   const canvasRef = useRef<HTMLCanvasElement>(null!);
   const currentBboxInfo = useRef<ClickedBboxInfo>(new ClickedBboxInfo());
 
   const dispatch = useDispatch();
   const currentFileNode = useSelector((state: RootState) => state.currentFileNode);
+  const currentFileNodeBboxes = useSelector((state: RootState) => state.currentFileNode.bboxes);
   const globalBboxStorage = useSelector((state: RootState) => state.bboxStorage.storage);
 
-  useEffect(loadCurrentFileNodeData, [currentFileNode]);
-  useEffect(updateCurrentFileNodeBboxes, [globalBboxStorage, currentFileNode]);
+  useEffect(loadCurrentFileNodeData, [currentFileNode.fileURL]);
   useEffect(redrawCanvas, [currentFileNodeBboxes, currentImg]);
 
   /** Loads image data and sets canvas dimensions. */
@@ -48,16 +53,6 @@ export default function ImageEdit() {
       canvas.width = img.width;
       canvas.height = img.height;
     };
-  }
-
-  /** Sets current bboxes to bboxes saved in global storage. */
-  function updateCurrentFileNodeBboxes(): void {
-    if (currentFileNode.fileURL === "") {
-      return;
-    }
-
-    const nodeBboxes = globalBboxStorage[currentFileNode.filePath] || [];
-    setCurrentFileNodeBboxes([...nodeBboxes]);
   }
 
   /** Clears and redraws the canvas with the image and bounding boxes. */
@@ -113,7 +108,7 @@ export default function ImageEdit() {
     const currentBbox = currentBboxInfo.current.bbox;
     if (currentBbox) {
       if (currentBboxInfo.current.isNew) {
-        dispatch(addBbox({ filePath: currentFileNode.filePath, bbox: currentBbox }));
+        dispatch(addBboxToCurrentFileNode({ bbox: currentBbox }));
         currentBboxInfo.current.isNew = false;
       }
       const [mouseX, mouseY] = [event.nativeEvent.offsetX, event.nativeEvent.offsetY];
@@ -123,43 +118,32 @@ export default function ImageEdit() {
 
   /** Calculates and applies the new size of the bounding box based on mouse movement. */
   function resizeCurrentBbox(currentBbox: Bbox, mouseX: number, mouseY: number): void {
-    let bbox = {
+    let newBbox = {
       ...currentBbox,
     };
 
     if (currentBboxInfo.current.mousePosXWise === bboxMousePosition.leftBound) {
-      const offsetX = mouseX - bbox.startX;
-      bbox.startX = mouseX;
-      bbox.rectWidth -= offsetX;
+      const offsetX = mouseX - newBbox.startX;
+      newBbox.startX = mouseX;
+      newBbox.rectWidth -= offsetX;
     } else if (currentBboxInfo.current.mousePosXWise === bboxMousePosition.rightBound) {
-      bbox.rectWidth = mouseX - bbox.startX;
+      newBbox.rectWidth = mouseX - newBbox.startX;
     }
 
     if (currentBboxInfo.current.mousePosYWise === bboxMousePosition.topBound) {
-      const offsetY = mouseY - bbox.startY;
-      bbox.startY = mouseY;
-      bbox.rectHeight -= offsetY;
+      const offsetY = mouseY - newBbox.startY;
+      newBbox.startY = mouseY;
+      newBbox.rectHeight -= offsetY;
     } else if (currentBboxInfo.current.mousePosYWise === bboxMousePosition.bottomBound) {
-      bbox.rectHeight = mouseY - bbox.startY;
+      newBbox.rectHeight = mouseY - newBbox.startY;
     }
 
-    applyBboxModificationsInGlobalStorage(bbox);
-  }
-
-  /** Replaces old version of the bbox (stored in `currentBboxInfo`) with a modified one and
-   * updates `currentBboxInfo` to store the modified bbox.
-   */
-  function applyBboxModificationsInGlobalStorage(newBbox: Bbox) {
-    const currentBbox = currentBboxInfo.current.bbox;
-    if (currentBbox) {
-      dispatch(replaceBbox({ filePath: currentFileNode.filePath, oldBbox: currentBbox, newBbox: newBbox }));
-      currentBboxInfo.current.bbox = newBbox;
-    }
+    dispatch(replaceBboxInCurrentFileNode({ oldBbox: currentBbox, newBbox: newBbox }));
+    currentBboxInfo.current.bbox = newBbox;
   }
 
   /** Finalizes the current bbox editing. */
   function handleMouseUp() {
-    currentBboxInfo.current.isNew = false;
     if (currentBboxInfo.current.bbox) {
       checkCurrentBboxAfterModifications(currentBboxInfo.current.bbox);
       currentBboxInfo.current.bbox = null;
@@ -169,10 +153,10 @@ export default function ImageEdit() {
   /** Removes zero-sized bboxes or normalizes valid ones. Applies the modifications in global storage.*/
   function checkCurrentBboxAfterModifications(modifiedBbox: Bbox) {
     if (modifiedBbox.rectWidth === 0 || modifiedBbox.rectHeight === 0) {
-      dispatch(removeBbox({ filePath: currentFileNode.filePath, bbox: modifiedBbox }));
+      dispatch(removeBboxFromCurrentFileNode({ bbox: modifiedBbox }));
     } else {
       const normalizedBbox = normalizeBbox(modifiedBbox);
-      applyBboxModificationsInGlobalStorage(normalizedBbox);
+      dispatch(replaceBboxInCurrentFileNode({ oldBbox: modifiedBbox, newBbox: normalizedBbox }));
     }
   }
 

@@ -8,6 +8,15 @@ export interface Bbox {
   rectHeight: number;
 }
 
+export function bboxEquals(bbox1: Bbox, bbox2: Bbox): boolean {
+  return (
+    bbox1.startX === bbox2.startX &&
+    bbox1.startY === bbox2.startY &&
+    bbox1.rectWidth === bbox2.rectWidth &&
+    bbox1.rectHeight === bbox2.rectHeight
+  );
+}
+
 /**
  * Ensures that startX and startY are coordinates od the top-left corner of the Bbox, and rectWidth and rectHeight are positive values.
  * Doesn't modify the original Bbox.
