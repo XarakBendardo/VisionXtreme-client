@@ -1,12 +1,10 @@
 import { createSlice, PayloadAction } from "@reduxjs/toolkit";
 import { Bbox, bboxEquals } from "../../utils/Bbox";
-import { replaceBbox } from "../bbox_storage/bboxStorageSlice";
 
 interface CurrentFileNodeState {
   filePath: string;
   fileURL: string;
   bboxes: Bbox[];
-  // currentlyResizedBbox?: Bbox;
   selectedBboxes: Bbox[];
 }
 
@@ -14,7 +12,6 @@ const initialState: CurrentFileNodeState = {
   filePath: "",
   fileURL: "",
   bboxes: [],
-  // currentlyResizedBbox: undefined,
   selectedBboxes: [],
 };
 
@@ -26,7 +23,6 @@ const currentFileNodeSlice = createSlice({
       state.filePath = action.payload.filePath;
       state.fileURL = action.payload.fileURL;
       state.bboxes = action.payload.bboxes;
-      // state.currentlyResizedBbox = undefined;
       state.selectedBboxes = [];
     },
 
