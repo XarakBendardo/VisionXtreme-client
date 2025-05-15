@@ -1,8 +1,7 @@
 import { useState } from "react";
 import { useDispatch } from "react-redux";
 import { FileNode } from "../utils/FileNode";
-import { setCurrentFileNode } from "../store/current_filenode/currentFileNodeSlice";
-import { addFile } from "../store/bbox_storage/bboxStorageSlice";
+import { bboxStorageActions } from "../store/bbox_storage/bboxStorageSlice";
 import { store } from "../store/store";
 
 type FileTreeProps = {
@@ -48,9 +47,9 @@ function TreeNode({ name, node }: TreeNodeProps) {
   }
 
   function handleFileClick() {
-    dispatch(addFile({ filePath: node.filePath }));
+    dispatch(bboxStorageActions.addFile({ filePath: node.filePath }));
     const bboxes = store.getState().bboxStorage.storage[node.filePath] || [];
-    dispatch(setCurrentFileNode({ filePath: node.filePath, fileURL: node.fileURL, bboxes: bboxes }));
+    dispatch(bboxStorageActions.setCurrentFileNode({ filePath: node.filePath, fileURL: node.fileURL, bboxes: bboxes }));
   }
 
   return (

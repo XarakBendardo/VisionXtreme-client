@@ -3,7 +3,7 @@ import { Box } from "@mui/material";
 import { useSelector, useDispatch } from "react-redux";
 import { RootState } from "../store/store";
 import { Bbox } from "../utils/Bbox";
-import { selectBbox, unselectBbox } from "../store/current_filenode/currentFileNodeSlice";
+import { bboxStorageActions } from "../store/bbox_storage/bboxStorageSlice";
 import styles from "../styles/MainPage.module.css";
 
 type BboxListElementProps = {
@@ -16,8 +16,8 @@ function generateId(bbox: Bbox): string {
 }
 
 export default function BboxList() {
-  const currentFileNodeBboxes = useSelector((state: RootState) => state.currentFileNode.bboxes);
-  const selectedBboxes = useSelector((state: RootState) => state.currentFileNode.selectedBboxes);
+  const currentFileNodeBboxes = useSelector((state: RootState) => state.bboxStorage.currentFileNode.bboxes);
+  const selectedBboxes = useSelector((state: RootState) => state.bboxStorage.currentFileNode.selectedBboxes);
 
   const bboxesWithIds = currentFileNodeBboxes.map((bbox) => ({ id: generateId(bbox), bbox: bbox }));
 
@@ -45,9 +45,9 @@ const BboxListElement = memo(({ bbox, checked }: BboxListElementProps) => {
 
   function onChange(event: React.ChangeEvent<HTMLInputElement>) {
     if (event.currentTarget.checked) {
-      dispatch(selectBbox({ bbox: bbox }));
+      dispatch(bboxStorageActions.selectBbox({ bbox: bbox }));
     } else {
-      dispatch(unselectBbox({ bbox: bbox }));
+      dispatch(bboxStorageActions.unselectBbox({ bbox: bbox }));
     }
   }
 

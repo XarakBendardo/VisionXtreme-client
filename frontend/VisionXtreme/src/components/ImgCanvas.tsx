@@ -1,13 +1,8 @@
 import React, { useEffect, useRef, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { RootState } from "../store/store";
-import {
-  addBboxToCurrentFileNode,
-  removeBboxFromCurrentFileNode,
-  replaceBboxInCurrentFileNode,
-} from "../store/current_filenode/currentFileNodeSlice";
+import { bboxStorageActions } from "../store/bbox_storage/bboxStorageSlice";
 import { Bbox, ClickedBboxInfo, bboxMousePosition, getClickedBboxInfo, normalizeBbox } from "../utils/Bbox";
-import { setFileNodeBboxes } from "../store/bbox_storage/bboxStorageSlice";
 
 const bboxBorderWidth = 2;
 
@@ -17,8 +12,8 @@ export default function ImgCanvas() {
   const currentBboxInfo = useRef<ClickedBboxInfo>(new ClickedBboxInfo());
 
   const dispatch = useDispatch();
-  const currentFileNode = useSelector((state: RootState) => state.currentFileNode);
-  const currentFileNodeBboxes = useSelector((state: RootState) => state.currentFileNode.bboxes);
+  const currentFileNode = useSelector((state: RootState) => state.bboxStorage.currentFileNode);
+  const currentFileNodeBboxes = useSelector((state: RootState) => state.bboxStorage.currentFileNode.bboxes);
 
   useEffect(loadCurrentFileNodeData, [currentFileNode.fileURL]);
   useEffect(redrawCanvas, [currentImg, currentFileNodeBboxes]);
@@ -84,7 +79,7 @@ export default function ImgCanvas() {
     const currentBbox = currentBboxInfo.current.bbox;
     if (currentBbox) {
       if (currentBboxInfo.current.isNew) {
-        dispatch(addBboxToCurrentFileNode({ bbox: currentBbox }));
+        dispatch(bboxStorageActions.addBboxToCurrentFileNode({ bbox: currentBbox }));
         currentBboxInfo.current.isNew = false;
       }
       const [mouseX, mouseY] = [event.nativeEvent.offsetX, event.nativeEvent.offsetY];
@@ -113,7 +108,7 @@ export default function ImgCanvas() {
       newBbox.rectHeight = mouseY - newBbox.startY;
     }
 
-    dispatch(replaceBboxInCurrentFileNode({ oldBbox: currentBbox, newBbox: newBbox }));
+    dispatch(bboxStorageActions.replaceBboxInCurrentFileNode({ oldBbox: currentBbox, newBbox: newBbox }));
     currentBboxInfo.current.bbox = newBbox;
   }
 
@@ -126,12 +121,11 @@ export default function ImgCanvas() {
 
   function checkCurrentBboxAfterModifications(modifiedBbox: Bbox) {
     if (modifiedBbox.rectWidth === 0 || modifiedBbox.rectHeight === 0) {
-      dispatch(removeBboxFromCurrentFileNode({ bbox: modifiedBbox }));
+      dispatch(bboxStorageActions.removeBboxFromCurrentFileNode({ bbox: modifiedBbox }));
     } else {
       const normalizedBbox = normalizeBbox(modifiedBbox);
-      dispatch(replaceBboxInCurrentFileNode({ oldBbox: modifiedBbox, newBbox: normalizedBbox }));
+      dispatch(bboxStorageActions.replaceBboxInCurrentFileNode({ oldBbox: modifiedBbox, newBbox: normalizedBbox }));
     }
-    dispatch(setFileNodeBboxes({ filePath: currentFileNode.filePath, bboxes: currentFileNode.bboxes }));
   }
 
   function handleMouseLeave() {
