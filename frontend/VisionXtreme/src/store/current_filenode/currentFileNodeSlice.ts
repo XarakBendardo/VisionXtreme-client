@@ -1,5 +1,6 @@
 import { createSlice, PayloadAction } from "@reduxjs/toolkit";
 import { Bbox, bboxEquals } from "../../utils/Bbox";
+import { remove } from "lodash";
 
 interface CurrentFileNodeState {
   filePath: string;
@@ -54,6 +55,18 @@ const currentFileNodeSlice = createSlice({
     unselectAllBboxes: (state) => {
       state.selectedBboxes = [];
     },
+
+    removeSelectedBboxes: (state) => {
+      state.bboxes = state.bboxes.filter(
+        (bbox) => !state.selectedBboxes.some((bboxToRemove) => bboxEquals(bbox, bboxToRemove))
+      );
+      state.selectedBboxes = [];
+    },
+
+    removeAllCurrentFileNodeBboxes: (state) => {
+      state.bboxes = [];
+      state.selectedBboxes = [];
+    },
   },
 });
 
@@ -66,5 +79,7 @@ export const {
   unselectBbox,
   selectAllBboxes,
   unselectAllBboxes,
+  removeSelectedBboxes,
+  removeAllCurrentFileNodeBboxes,
 } = currentFileNodeSlice.actions;
 export const currentFileNodeReducer = currentFileNodeSlice.reducer;
