@@ -6,6 +6,9 @@ export interface Bbox {
   startY: number;
   rectWidth: number;
   rectHeight: number;
+  labelIndex: number;
+  color: string;
+  borderWidth: number;
 }
 
 export function bboxEquals(bbox1: Bbox, bbox2: Bbox): boolean {
@@ -15,6 +18,11 @@ export function bboxEquals(bbox1: Bbox, bbox2: Bbox): boolean {
     bbox1.rectWidth === bbox2.rectWidth &&
     bbox1.rectHeight === bbox2.rectHeight
   );
+}
+
+export enum BboxBorderWidth {
+  default = 2,
+  bolded = 4,
 }
 
 /**
@@ -84,13 +92,14 @@ export class ClickedBboxInfo {
  * @param tolerance - The pixel tolerance to detect if mouse is near an edge.
  * @returns Information about the clicked Bbox and relative mouse position.
  */
-export function getClickedBboxInfo(bboxes: Bbox[], mouseX: number, mouseY: number, tolerance: number): ClickedBboxInfo {
+export function getClickedBboxInfo(bboxes: Bbox[], mouseX: number, mouseY: number): ClickedBboxInfo {
   for (const bbox of bboxes) {
+    const tolerance = bbox.borderWidth + 2;
     if (
-      mouseX < bbox.startX ||
-      mouseX > bbox.startX + bbox.rectWidth ||
-      mouseY < bbox.startY ||
-      mouseY > bbox.startY + bbox.rectHeight
+      mouseX < bbox.startX - tolerance ||
+      mouseX > bbox.startX + bbox.rectWidth + tolerance ||
+      mouseY < bbox.startY - tolerance ||
+      mouseY > bbox.startY + bbox.rectHeight + tolerance
     ) {
       continue;
     }

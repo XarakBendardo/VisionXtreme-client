@@ -2,9 +2,14 @@ import React, { useEffect, useRef, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { RootState } from "../store/store";
 import { bboxStorageActions } from "../store/bbox_storage/bboxStorageSlice";
-import { Bbox, ClickedBboxInfo, bboxMousePosition, getClickedBboxInfo, normalizeBbox } from "../utils/Bbox";
-
-const bboxBorderWidth = 2;
+import {
+  Bbox,
+  BboxBorderWidth,
+  ClickedBboxInfo,
+  bboxMousePosition,
+  getClickedBboxInfo,
+  normalizeBbox,
+} from "../utils/Bbox";
 
 export default function ImgCanvas() {
   const [currentImg, setCurrentImg] = useState<HTMLImageElement | null>(null);
@@ -42,9 +47,9 @@ export default function ImgCanvas() {
         ctx.drawImage(currentImg, 0, 0, canvas.width, canvas.height);
       }
 
-      ctx.strokeStyle = "red";
-      ctx.lineWidth = bboxBorderWidth;
       for (let bbox of currentFileNodeBboxes) {
+        ctx.strokeStyle = "red";
+        ctx.lineWidth = bbox.borderWidth;
         ctx.strokeRect(bbox.startX, bbox.startY, bbox.rectWidth, bbox.rectHeight);
       }
     }
@@ -52,7 +57,7 @@ export default function ImgCanvas() {
 
   function handleMouseDown(event: React.MouseEvent<HTMLCanvasElement>): void {
     const [mouseX, mouseY] = [event.nativeEvent.offsetX, event.nativeEvent.offsetY];
-    const clickedBboxInfo = getClickedBboxInfo(currentFileNodeBboxes, mouseX, mouseY, 2 * bboxBorderWidth);
+    const clickedBboxInfo = getClickedBboxInfo(currentFileNodeBboxes, mouseX, mouseY);
     if (clickedBboxInfo.bbox === null) {
       startNewBboxDrawing(event);
     } else {
@@ -67,6 +72,9 @@ export default function ImgCanvas() {
       startY: mouseY,
       rectWidth: 0,
       rectHeight: 0,
+      borderWidth: BboxBorderWidth.bolded,
+      labelIndex: -1,
+      color: "red",
     };
     currentBboxInfo.current = new ClickedBboxInfo(bbox, bboxMousePosition.rightBound, bboxMousePosition.bottomBound);
   }
