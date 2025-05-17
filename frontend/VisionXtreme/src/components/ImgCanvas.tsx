@@ -49,7 +49,7 @@ export default function ImgCanvas() {
 
       for (let bbox of currentFileNodeBboxes) {
         ctx.strokeStyle = "red";
-        ctx.lineWidth = bbox.borderWidth;
+        ctx.lineWidth = bbox.isSelected ? BboxBorderWidth.bolded : BboxBorderWidth.default;
         ctx.strokeRect(bbox.startX, bbox.startY, bbox.rectWidth, bbox.rectHeight);
       }
     }
@@ -75,12 +75,22 @@ export default function ImgCanvas() {
       borderWidth: BboxBorderWidth.bolded,
       labelIndex: -1,
       color: "red",
+      isSelected: true,
     };
     currentBboxInfo.current = new ClickedBboxInfo(bbox, bboxMousePosition.rightBound, bboxMousePosition.bottomBound);
   }
 
   function startClickedBboxResizing(clickedBboxInfo: ClickedBboxInfo): void {
+    // @TODO change that garbage
+    clickedBboxInfo = {
+      ...clickedBboxInfo,
+      bbox: {
+        ...clickedBboxInfo.bbox!,
+        isSelected: true,
+      },
+    };
     currentBboxInfo.current = clickedBboxInfo;
+    dispatch(bboxStorageActions.selectBbox({ bbox: currentBboxInfo.current.bbox! }));
   }
 
   function handleMouseMove(event: React.MouseEvent<HTMLCanvasElement>): void {
@@ -115,7 +125,6 @@ export default function ImgCanvas() {
     } else if (currentBboxInfo.current.mousePosYWise === bboxMousePosition.bottomBound) {
       newBbox.rectHeight = mouseY - newBbox.startY;
     }
-
     dispatch(bboxStorageActions.replaceBboxInCurrentFileNode({ oldBbox: currentBbox, newBbox: newBbox }));
     currentBboxInfo.current.bbox = newBbox;
   }

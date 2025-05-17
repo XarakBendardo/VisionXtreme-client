@@ -5,7 +5,6 @@ interface CurrentFileNodeState {
   filePath: string;
   fileURL: string;
   bboxes: Bbox[];
-  selectedBboxes: Bbox[];
 }
 
 interface BBoxStorageState {
@@ -19,7 +18,6 @@ const initialState: BBoxStorageState = {
     filePath: "",
     fileURL: "",
     bboxes: [],
-    selectedBboxes: [],
   },
 };
 
@@ -38,7 +36,6 @@ const bboxStorageSlice = createSlice({
       state.currentFileNode.filePath = action.payload.filePath;
       state.currentFileNode.fileURL = action.payload.fileURL;
       state.currentFileNode.bboxes = action.payload.bboxes;
-      state.currentFileNode.selectedBboxes = [];
     },
 
     addBboxToCurrentFileNode: (state, action: PayloadAction<{ bbox: Bbox }>) => {
@@ -60,34 +57,32 @@ const bboxStorageSlice = createSlice({
     },
 
     selectBbox: (state, action: PayloadAction<{ bbox: Bbox }>) => {
-      state.currentFileNode.selectedBboxes.push(action.payload.bbox);
+      state.currentFileNode.bboxes = state.currentFileNode.bboxes.map((bbox) =>
+        bboxEquals(bbox, action.payload.bbox) ? { ...bbox, isSelected: true } : bbox
+      );
     },
 
     unselectBbox: (state, action: PayloadAction<{ bbox: Bbox }>) => {
-      state.currentFileNode.selectedBboxes = state.currentFileNode.selectedBboxes.filter(
-        (bbox) => !bboxEquals(bbox, action.payload.bbox)
+      state.currentFileNode.bboxes = state.currentFileNode.bboxes.map((bbox) =>
+        bboxEquals(bbox, action.payload.bbox) ? { ...bbox, isSelected: false } : bbox
       );
     },
 
     selectAllBboxes: (state) => {
-      state.currentFileNode.selectedBboxes = [...state.currentFileNode.bboxes];
+      state.currentFileNode.bboxes = state.currentFileNode.bboxes.map((bbox) => ({ ...bbox, isSelected: true }));
     },
 
     unselectAllBboxes: (state) => {
-      state.currentFileNode.selectedBboxes = [];
+      state.currentFileNode.bboxes = state.currentFileNode.bboxes.map((bbox) => ({ ...bbox, isSelected: false }));
     },
 
     removeSelectedBboxes: (state) => {
-      state.currentFileNode.bboxes = state.currentFileNode.bboxes.filter(
-        (bbox) => !state.currentFileNode.selectedBboxes.some((bboxToRemove) => bboxEquals(bbox, bboxToRemove))
-      );
-      state.currentFileNode.selectedBboxes = [];
+      state.currentFileNode.bboxes = state.currentFileNode.bboxes.filter((bbox) => !bbox.isSelected);
       state.storage[state.currentFileNode.filePath] = state.currentFileNode.bboxes;
     },
 
     removeAllCurrentFileNodeBboxes: (state) => {
       state.currentFileNode.bboxes = [];
-      state.currentFileNode.selectedBboxes = [];
       state.storage[state.currentFileNode.filePath] = [];
     },
   },

@@ -8,7 +8,7 @@ export interface Bbox {
   rectHeight: number;
   labelIndex: number;
   color: string;
-  borderWidth: number;
+  isSelected: boolean;
 }
 
 export function bboxEquals(bbox1: Bbox, bbox2: Bbox): boolean {
@@ -94,7 +94,7 @@ export class ClickedBboxInfo {
  */
 export function getClickedBboxInfo(bboxes: Bbox[], mouseX: number, mouseY: number): ClickedBboxInfo {
   for (const bbox of bboxes) {
-    const tolerance = bbox.borderWidth + 2;
+    const tolerance = (bbox.isSelected ? BboxBorderWidth.bolded : BboxBorderWidth.default) + 2;
     if (
       mouseX < bbox.startX - tolerance ||
       mouseX > bbox.startX + bbox.rectWidth + tolerance ||
