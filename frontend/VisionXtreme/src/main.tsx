@@ -1,5 +1,7 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
+import { ThemeProvider } from "@mui/material";
+import theme from "./styles/theme";
 import "./styles/index.css";
 import App from "./containers/App.jsx";
 import { Provider } from "react-redux";
@@ -9,7 +11,9 @@ const container = document.getElementById("root")!;
 createRoot(container).render(
   <StrictMode>
     <Provider store={store}>
-      <App />
+      <ThemeProvider theme={theme}>
+        <App />
+      </ThemeProvider>
     </Provider>
   </StrictMode>
 );
