@@ -7,9 +7,15 @@ interface CurrentFileNodeState {
   bboxes: Bbox[];
 }
 
+interface BboxMetadataState {
+  labels: string[];
+  labelColors: string[];
+}
+
 interface BBoxStorageState {
   storage: Record<string, Bbox[]>;
   currentFileNode: CurrentFileNodeState;
+  bboxMetadata: BboxMetadataState;
 }
 
 const initialState: BBoxStorageState = {
@@ -18,6 +24,10 @@ const initialState: BBoxStorageState = {
     filePath: "",
     fileURL: "",
     bboxes: [],
+  },
+  bboxMetadata: {
+    labels: ["label1", "label2", "label3"],
+    labelColors: ["red", "green", "blue"],
   },
 };
 

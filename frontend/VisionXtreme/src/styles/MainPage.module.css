@@ -50,3 +50,9 @@
 .liNoDecorator {
   list-style-type: none;
 }
+
+.bboxAccordionDetails {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}

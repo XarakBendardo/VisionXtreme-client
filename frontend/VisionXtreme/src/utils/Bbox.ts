@@ -7,7 +7,6 @@ export interface Bbox {
   rectWidth: number;
   rectHeight: number;
   labelIndex: number;
-  color: string;
   isSelected: boolean;
 }
 
