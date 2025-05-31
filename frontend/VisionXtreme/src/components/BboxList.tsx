@@ -1,36 +1,23 @@
-import { memo, useState } from "react";
-import {
-  Box,
-  Select,
-  MenuItem,
-  Accordion,
-  AccordionSummary,
-  AccordionDetails,
-  Typography,
-  InputLabel,
-  FormControl,
-  Checkbox,
-} from "@mui/material";
+import { memo } from "react";
+import { Box, Accordion, AccordionSummary, AccordionDetails, Typography, Checkbox } from "@mui/material";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import { useSelector, useDispatch } from "react-redux";
-import { RootState, store } from "../store/store";
-import { Bbox } from "../utils/Bbox";
+import { RootState } from "../store/store";
+import { Bbox, generateBboxId } from "../utils/Bbox";
 import { bboxStorageActions } from "../store/bbox_storage/bboxStorageSlice";
 import styles from "../styles/MainPage.module.css";
+import BboxLabelSelect from "./BboxLabelSelect";
+import { getLabelName } from "../utils/storeUtils";
 
 type BboxListElementProps = {
   bbox: Bbox;
   checked: boolean;
 };
 
-function generateId(bbox: Bbox): string {
-  return `${bbox.startX}-${bbox.startY}-${bbox.rectWidth}-${bbox.rectHeight}`;
-}
-
 export default function BboxList() {
   const currentFileNodeBboxes = useSelector((state: RootState) => state.bboxStorage.currentFileNode.bboxes);
 
-  const bboxesWithIds = currentFileNodeBboxes.map((bbox) => ({ id: generateId(bbox), bbox: bbox }));
+  const bboxesWithIds = currentFileNodeBboxes.map((bbox) => ({ id: generateBboxId(bbox), bbox: bbox }));
 
   return (
     <Box className={`${styles.scrollableY}`} height={"70%"}>
@@ -47,27 +34,8 @@ export default function BboxList() {
 
 const BboxListElement = memo(({ bbox, checked }: BboxListElementProps) => {
   const dispatch = useDispatch();
-  const labelNames = useSelector((state: RootState) => state.bboxStorage.bboxMetadata.labels);
-  const [labelName, setLabelName] = useState<string>(getLabelName(bbox.labelIndex));
-  const id = generateId(bbox);
-
-  function getLabelName(labelIndex: number): string {
-    if (labelIndex < 0 || labelIndex >= labelNames.length) {
-      return "Unknown";
-    }
-    return labelNames[labelIndex];
-  }
-
-  function handleLabelChange(newLabel: string) {
-    const newLabelIndex = labelNames.indexOf(newLabel);
-    dispatch(
-      bboxStorageActions.replaceBboxInCurrentFileNode({
-        oldBbox: bbox,
-        newBbox: { ...bbox, labelIndex: newLabelIndex },
-      })
-    );
-    setLabelName(newLabel);
-  }
+  const id = generateBboxId(bbox);
+  const labelName = getLabelName(bbox.labelIndex);
 
   function handleCheckboxClick() {
     if (bbox.isSelected) {
@@ -78,7 +46,13 @@ const BboxListElement = memo(({ bbox, checked }: BboxListElementProps) => {
   }
 
   return (
-    <Accordion>
+    <Accordion
+      onChange={(_, expanded) => {
+        if (expanded !== checked) {
+          handleCheckboxClick();
+        }
+      }}
+    >
       <AccordionSummary
         expandIcon={<ExpandMoreIcon />}
         aria-controls={`${id}-content`}
@@ -99,24 +73,7 @@ const BboxListElement = memo(({ bbox, checked }: BboxListElementProps) => {
         <Typography>
           X: {bbox.startX}, Y: {bbox.startY}, W: {bbox.rectWidth}, H: {bbox.rectHeight}
         </Typography>
-        <FormControl>
-          <InputLabel id={`${id}-label-select-label`} component="span">
-            Label
-          </InputLabel>
-          <Select
-            id={`${id}-label-select`}
-            labelId={`${id}-label-select-label`}
-            name="bbox-label"
-            label="Label"
-            value={labelName}
-          >
-            {labelNames.map((label, index) => (
-              <MenuItem key={index} value={label} onClick={() => handleLabelChange(label)}>
-                {label}
-              </MenuItem>
-            ))}
-          </Select>
-        </FormControl>
+        <BboxLabelSelect bbox={bbox} bboxId={id} />
       </AccordionDetails>
     </Accordion>
   );

@@ -26,7 +26,7 @@ const initialState: BBoxStorageState = {
     bboxes: [],
   },
   bboxMetadata: {
-    labels: ["label1", "label2", "label3"],
+    labels: ["label1", "label2", "label3", "Unknown"],
     labelColors: ["red", "green", "blue"],
   },
 };

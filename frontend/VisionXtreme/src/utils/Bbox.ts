@@ -19,6 +19,10 @@ export function bboxEquals(bbox1: Bbox, bbox2: Bbox): boolean {
   );
 }
 
+export function generateBboxId(bbox: Bbox): string {
+  return `${bbox.startX}-${bbox.startY}-${bbox.rectWidth}-${bbox.rectHeight}`;
+}
+
 export enum BboxBorderWidth {
   default = 2,
   bolded = 4,

@@ -10,11 +10,16 @@ import {
   getClickedBboxInfo,
   normalizeBbox,
 } from "../utils/Bbox";
+import BboxLabelPopup from "./BboxLabelPopup";
 
 export default function ImgCanvas() {
   const [currentImg, setCurrentImg] = useState<HTMLImageElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null!);
   const currentBboxInfo = useRef<ClickedBboxInfo>(new ClickedBboxInfo());
+
+  const isNewBboxDrawing = useRef(false);
+  const [openPopup, setOpenPopup] = useState(false);
+  const [newBbox, setNewBbox] = useState<Bbox | undefined>();
 
   const dispatch = useDispatch();
   const currentFileNode = useSelector((state: RootState) => state.bboxStorage.currentFileNode);
@@ -67,6 +72,7 @@ export default function ImgCanvas() {
     const [mouseX, mouseY] = [event.nativeEvent.offsetX, event.nativeEvent.offsetY];
     const clickedBboxInfo = getClickedBboxInfo(currentFileNodeBboxes, mouseX, mouseY);
     if (clickedBboxInfo.bbox === null) {
+      dispatch(bboxStorageActions.unselectAllBboxes());
       startNewBboxDrawing(event);
     } else {
       startClickedBboxResizing(clickedBboxInfo);
@@ -75,18 +81,17 @@ export default function ImgCanvas() {
 
   function startNewBboxDrawing(event: React.MouseEvent<HTMLCanvasElement>): void {
     const [mouseX, mouseY] = [event.nativeEvent.offsetX, event.nativeEvent.offsetY];
-    const labelIdx = currentFileNode.bboxes.length % 3;
+    const labelIdx = -1;
     const bbox = {
       startX: mouseX,
       startY: mouseY,
       rectWidth: 0,
       rectHeight: 0,
-      borderWidth: BboxBorderWidth.bolded,
       labelIndex: labelIdx,
-      color: getLabelColor(-1),
       isSelected: true,
     };
     currentBboxInfo.current = new ClickedBboxInfo(bbox, bboxMousePosition.rightBound, bboxMousePosition.bottomBound);
+    isNewBboxDrawing.current = true;
   }
 
   function startClickedBboxResizing(clickedBboxInfo: ClickedBboxInfo): void {
@@ -151,6 +156,11 @@ export default function ImgCanvas() {
     } else {
       const normalizedBbox = normalizeBbox(modifiedBbox);
       dispatch(bboxStorageActions.replaceBboxInCurrentFileNode({ oldBbox: modifiedBbox, newBbox: normalizedBbox }));
+      if (isNewBboxDrawing.current) {
+        setNewBbox(normalizedBbox);
+        setOpenPopup(true);
+        isNewBboxDrawing.current = false;
+      }
     }
   }
 
@@ -163,12 +173,15 @@ export default function ImgCanvas() {
   }
 
   return (
-    <canvas
-      ref={canvasRef}
-      onMouseDown={handleMouseDown}
-      onMouseMove={handleMouseMove}
-      onMouseUp={handleMouseUp}
-      onMouseLeave={handleMouseLeave}
-    />
+    <>
+      <canvas
+        ref={canvasRef}
+        onMouseDown={handleMouseDown}
+        onMouseMove={handleMouseMove}
+        onMouseUp={handleMouseUp}
+        onMouseLeave={handleMouseLeave}
+      />
+      {newBbox && <BboxLabelPopup open={openPopup} setOpen={setOpenPopup} bbox={newBbox} />}
+    </>
   );
 }
