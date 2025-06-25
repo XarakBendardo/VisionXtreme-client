@@ -6,13 +6,14 @@ import "./styles/index.css";
 import { Provider } from "react-redux";
 import { store } from "./store/store.js";
 import LoginPage from "./containers/LoginPage";
+import App from "./containers/App";
 
 const container = document.getElementById("root")!;
 createRoot(container).render(
   <StrictMode>
     <Provider store={store}>
       <ThemeProvider theme={theme}>
-        <LoginPage />
+        <App />
       </ThemeProvider>
     </Provider>
   </StrictMode>

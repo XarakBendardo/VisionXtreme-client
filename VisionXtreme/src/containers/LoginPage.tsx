@@ -1,11 +1,15 @@
 import { useEffect } from "react";
 import { SignInPage } from "@toolpad/core/SignInPage";
+import { useNavigate } from "react-router-dom";
+import { jwtDecode } from "jwt-decode";
 
 let sent = false;
 
 const providers = [{ id: "google", name: "Google" }];
 
 export default function LoginPage() {
+  const navigate = useNavigate();
+
   useEffect(() => {
     const hash = window.location.hash;
     const codeMatch = hash.match(/code=([^&]*)/);
@@ -24,6 +28,8 @@ export default function LoginPage() {
         .then((response) => response.text()) // since your method returns a plain String
         .then((token) => {
           console.log("Received token:", token);
+          console.log(jwtDecode(token));
+          navigate("/project");
         })
         .catch((error) => {
           console.error("Error:", error);
