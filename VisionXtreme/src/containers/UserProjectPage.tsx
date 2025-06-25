@@ -2,10 +2,7 @@ import Header from "../components/Header";
 import MainContent from "../components/MainContent";
 import styles from "../styles/MainPage.module.css";
 
-/**
- * The main application component.
- */
-function App() {
+function UserProjectPage() {
   return (
     <div className={`${styles.fullParentHeight} ${styles.flexDisplay} ${styles.flexDirColumn}`}>
       <Header />
@@ -14,4 +11,4 @@ function App() {
   );
 }
 
-export default App;
+export default UserProjectPage;
