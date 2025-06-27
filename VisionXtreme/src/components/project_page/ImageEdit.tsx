@@ -1,5 +1,5 @@
 import Grid from "@mui/material/Grid";
-import styles from "../styles/MainPage.module.css";
+import styles from "../../styles/MainPage.module.css";
 import BboxEdit from "./BboxEdit";
 import ImgCanvas from "./ImgCanvas";
 

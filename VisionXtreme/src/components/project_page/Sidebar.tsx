@@ -1,7 +1,7 @@
 import { useState } from "react";
-import styles from "../styles/MainPage.module.css";
+import styles from "../../styles/MainPage.module.css";
 import { FileTree } from "./FileTree";
-import buildFileTree, { FileNode } from "../utils/FileNode";
+import buildFileTree, { FileNode } from "../../utils/FileNode";
 
 /**
  * Sidebar component for uploading and displaying a tree of files.

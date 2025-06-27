@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { useDispatch } from "react-redux";
-import { FileNode } from "../utils/FileNode";
-import { bboxStorageActions } from "../store/bbox_storage/bboxStorageSlice";
-import { store } from "../store/store";
+import { FileNode } from "../../utils/FileNode";
+import { bboxStorageActions } from "../../store/bbox_storage/bboxStorageSlice";
+import { store } from "../../store/store";
 
 type FileTreeProps = {
   nodes: Record<string, FileNode>;

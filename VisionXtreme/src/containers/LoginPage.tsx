@@ -29,6 +29,8 @@ export default function LoginPage() {
         .then((token) => {
           console.log("Received token:", token);
           console.log(jwtDecode(token));
+          sessionStorage.setItem("token", token);
+          console.log("FROM SESSION STORAGE", sessionStorage.getItem("token"));
           navigate("/project");
         })
         .catch((error) => {

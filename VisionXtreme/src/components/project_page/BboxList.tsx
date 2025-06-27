@@ -2,12 +2,12 @@ import { memo } from "react";
 import { Box, Accordion, AccordionSummary, AccordionDetails, Typography, Checkbox } from "@mui/material";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import { useSelector, useDispatch } from "react-redux";
-import { RootState } from "../store/store";
-import { Bbox, generateBboxId } from "../utils/Bbox";
-import { bboxStorageActions } from "../store/bbox_storage/bboxStorageSlice";
-import styles from "../styles/MainPage.module.css";
+import { RootState } from "../../store/store";
+import { Bbox, generateBboxId } from "../../utils/Bbox";
+import { bboxStorageActions } from "../../store/bbox_storage/bboxStorageSlice";
+import styles from "../../styles/MainPage.module.css";
 import BboxLabelSelect from "./BboxLabelSelect";
-import { getLabelName } from "../utils/storeUtils";
+import { getLabelName } from "../../utils/storeUtils";
 
 type BboxListElementProps = {
   bbox: Bbox;

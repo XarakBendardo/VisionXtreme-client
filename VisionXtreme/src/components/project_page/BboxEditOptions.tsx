@@ -1,7 +1,7 @@
 import { Box, Button } from "@mui/material";
 import { useDispatch } from "react-redux";
-import { bboxStorageActions } from "../store/bbox_storage/bboxStorageSlice";
-import styles from "../styles/MainPage.module.css";
+import { bboxStorageActions } from "../../store/bbox_storage/bboxStorageSlice";
+import styles from "../../styles/MainPage.module.css";
 
 export default function BboxEditOptions() {
   const dispatch = useDispatch();

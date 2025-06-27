@@ -1,5 +1,5 @@
-import Header from "../components/Header";
-import MainContent from "../components/MainContent";
+import Header from "../components/project_page/Header";
+import MainContent from "../components/project_page/MainContent";
 import styles from "../styles/MainPage.module.css";
 
 function UserProjectPage() {

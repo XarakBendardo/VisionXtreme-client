@@ -1,5 +1,5 @@
 import BboxList from "./BboxList";
-import { Bbox } from "../utils/Bbox";
+import { Bbox } from "../../utils/Bbox";
 import BboxEditOptions from "./BboxEditOptions";
 
 export type SelectedBboxesAction =

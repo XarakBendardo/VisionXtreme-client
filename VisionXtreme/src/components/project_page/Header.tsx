@@ -1,4 +1,4 @@
-import styles from "../styles/MainPage.module.css";
+import styles from "../../styles/MainPage.module.css";
 
 /**
  * Header component for the application.

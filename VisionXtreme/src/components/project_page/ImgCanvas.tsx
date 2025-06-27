@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { RootState } from "../store/store";
-import { bboxStorageActions } from "../store/bbox_storage/bboxStorageSlice";
+import { RootState } from "../../store/store";
+import { bboxStorageActions } from "../../store/bbox_storage/bboxStorageSlice";
 import {
   Bbox,
   BboxBorderWidth,
@@ -9,7 +9,7 @@ import {
   bboxMousePosition,
   getClickedBboxInfo,
   normalizeBbox,
-} from "../utils/Bbox";
+} from "../../utils/Bbox";
 import BboxLabelPopup from "./BboxLabelPopup";
 
 export default function ImgCanvas() {
