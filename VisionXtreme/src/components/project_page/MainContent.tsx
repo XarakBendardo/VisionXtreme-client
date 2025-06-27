@@ -1,7 +1,7 @@
-import Grid from "@mui/material/Grid";
-import styles from "../../styles/MainPage.module.css";
-import Sidebar from "./Sidebar";
-import ImageEdit from "./ImageEdit";
+import Grid from '@mui/material/Grid';
+import styles from '../../styles/MainPage.module.css';
+import Sidebar from './Sidebar';
+import ImageEdit from './ImageEdit';
 
 /**
  * The main content area of the application, combining a sidebar and an image editing component.
@@ -9,14 +9,14 @@ import ImageEdit from "./ImageEdit";
  * @component
  */
 export default function MainContent() {
-  return (
-    <Grid container height={"90%"}>
-      <Grid className={`${styles.fullParentHeight} ${styles.borderPrimaryRight} ${styles.scrollable}`} size={2}>
-        <Sidebar />
-      </Grid>
-      <Grid size={10} className={`${styles.fullParentHeight}`}>
-        <ImageEdit />
-      </Grid>
-    </Grid>
-  );
+    return (
+        <Grid container height={'90%'}>
+            <Grid className={`${styles.fullParentHeight} ${styles.borderPrimaryRight} ${styles.scrollable}`} size={2}>
+                <Sidebar />
+            </Grid>
+            <Grid size={10} className={`${styles.fullParentHeight}`}>
+                <ImageEdit />
+            </Grid>
+        </Grid>
+    );
 }

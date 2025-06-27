@@ -1,16 +1,16 @@
-import { useState } from "react";
-import { useDispatch } from "react-redux";
-import { FileNode } from "../../utils/FileNode";
-import { bboxStorageActions } from "../../store/bbox_storage/bboxStorageSlice";
-import { store } from "../../store/store";
+import { useState } from 'react';
+import { useDispatch } from 'react-redux';
+import { FileNode } from '../../utils/FileNode';
+import { bboxStorageActions } from '../../store/bbox_storage/bboxStorageSlice';
+import { store } from '../../store/store';
 
 type FileTreeProps = {
-  nodes: Record<string, FileNode>;
+    nodes: Record<string, FileNode>;
 };
 
 type TreeNodeProps = {
-  name: string;
-  node: FileNode;
+    name: string;
+    node: FileNode;
 };
 
 /**
@@ -21,13 +21,13 @@ type TreeNodeProps = {
  * @returns A React component representing the file tree.
  */
 export function FileTree({ nodes }: FileTreeProps) {
-  return (
-    <ul>
-      {Object.entries(nodes).map(([name, node]) => (
-        <TreeNode key={name} name={name} node={node} />
-      ))}
-    </ul>
-  );
+    return (
+        <ul>
+            {Object.entries(nodes).map(([name, node]) => (
+                <TreeNode key={name} name={name} node={node} />
+            ))}
+        </ul>
+    );
 }
 
 /**
@@ -39,33 +39,35 @@ export function FileTree({ nodes }: FileTreeProps) {
  * @returns A React component representing a single node in the file tree.
  */
 function TreeNode({ name, node }: TreeNodeProps) {
-  const [isExpanded, setIsExpanded] = useState(false);
-  const dispatch = useDispatch();
+    const [isExpanded, setIsExpanded] = useState(false);
+    const dispatch = useDispatch();
 
-  function handleDirClick() {
-    setIsExpanded(!isExpanded);
-  }
+    function handleDirClick() {
+        setIsExpanded(!isExpanded);
+    }
 
-  function handleFileClick() {
-    dispatch(bboxStorageActions.addFile({ filePath: node.filePath }));
-    const bboxes = store.getState().bboxStorage.storage[node.filePath] || [];
-    dispatch(bboxStorageActions.setCurrentFileNode({ filePath: node.filePath, fileURL: node.fileURL, bboxes: bboxes }));
-  }
+    function handleFileClick() {
+        dispatch(bboxStorageActions.addFile({ filePath: node.filePath }));
+        const bboxes = store.getState().bboxStorage.storage[node.filePath] || [];
+        dispatch(
+            bboxStorageActions.setCurrentFileNode({ filePath: node.filePath, fileURL: node.fileURL, bboxes: bboxes }),
+        );
+    }
 
-  return (
-    <li>
-      {node.type === "file" ? (
-        <span onClick={handleFileClick} style={{ cursor: "pointer" }}>
-          {name}
-        </span>
-      ) : (
-        <>
-          <span onClick={handleDirClick} style={{ cursor: "pointer" }}>
-            {isExpanded ? "📂" : "📁"} {name}
-          </span>
-          {isExpanded && <FileTree nodes={node.children} />}
-        </>
-      )}
-    </li>
-  );
+    return (
+        <li>
+            {node.type === 'file' ? (
+                <span onClick={handleFileClick} style={{ cursor: 'pointer' }}>
+                    {name}
+                </span>
+            ) : (
+                <>
+                    <span onClick={handleDirClick} style={{ cursor: 'pointer' }}>
+                        {isExpanded ? '📂' : '📁'} {name}
+                    </span>
+                    {isExpanded && <FileTree nodes={node.children} />}
+                </>
+            )}
+        </li>
+    );
 }

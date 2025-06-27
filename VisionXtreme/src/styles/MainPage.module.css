@@ -1,58 +1,58 @@
 .flexDisplay {
-  display: flex;
+    display: flex;
 }
 
 .flexDirColumn {
-  flex-direction: column;
+    flex-direction: column;
 }
 
 .fullParentWidth {
-  width: 100%;
+    width: 100%;
 }
 
 .fullParentHeight {
-  height: 100%;
+    height: 100%;
 }
 
 .borderPrimaryBottom {
-  border-bottom: 2px solid black;
+    border-bottom: 2px solid black;
 }
 
 .borderPrimaryRight {
-  border-right: 2px solid black;
+    border-right: 2px solid black;
 }
 
 .borderPrimaryTop {
-  border-top: 2px solid black;
+    border-top: 2px solid black;
 }
 
 .scrollableX {
-  overflow-x: scroll;
+    overflow-x: scroll;
 }
 
 .scrollableY {
-  overflow-y: scroll;
+    overflow-y: scroll;
 }
 
 .scrollable {
-  overflow: scroll;
+    overflow: scroll;
 }
 
 .fixedSize {
-  overflow: hidden;
+    overflow: hidden;
 }
 
 .header {
-  align-items: center;
-  height: 10%;
+    align-items: center;
+    height: 10%;
 }
 
 .liNoDecorator {
-  list-style-type: none;
+    list-style-type: none;
 }
 
 .bboxAccordionDetails {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
 }

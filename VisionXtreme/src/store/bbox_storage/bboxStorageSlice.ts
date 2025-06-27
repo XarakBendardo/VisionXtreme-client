@@ -1,101 +1,101 @@
-import { createSlice, PayloadAction } from "@reduxjs/toolkit";
-import { Bbox, bboxEquals } from "../../utils/Bbox";
+import { createSlice, PayloadAction } from '@reduxjs/toolkit';
+import { Bbox, bboxEquals } from '../../utils/Bbox';
 
 interface CurrentFileNodeState {
-  filePath: string;
-  fileURL: string;
-  bboxes: Bbox[];
+    filePath: string;
+    fileURL: string;
+    bboxes: Bbox[];
 }
 
 interface BboxMetadataState {
-  labels: string[];
-  labelColors: string[];
+    labels: string[];
+    labelColors: string[];
 }
 
 interface BBoxStorageState {
-  storage: Record<string, Bbox[]>;
-  currentFileNode: CurrentFileNodeState;
-  bboxMetadata: BboxMetadataState;
+    storage: Record<string, Bbox[]>;
+    currentFileNode: CurrentFileNodeState;
+    bboxMetadata: BboxMetadataState;
 }
 
 const initialState: BBoxStorageState = {
-  storage: {},
-  currentFileNode: {
-    filePath: "",
-    fileURL: "",
-    bboxes: [],
-  },
-  bboxMetadata: {
-    labels: ["label1", "label2", "label3", "Unknown"],
-    labelColors: ["red", "green", "blue"],
-  },
+    storage: {},
+    currentFileNode: {
+        filePath: '',
+        fileURL: '',
+        bboxes: [],
+    },
+    bboxMetadata: {
+        labels: ['label1', 'label2', 'label3', 'Unknown'],
+        labelColors: ['red', 'green', 'blue'],
+    },
 };
 
 const bboxStorageSlice = createSlice({
-  name: "bboxStorage",
-  initialState,
-  reducers: {
-    addFile: (state, action: PayloadAction<{ filePath: string }>) => {
-      const { filePath } = action.payload;
-      if (!(filePath in state.storage)) {
-        state.storage[filePath] = [];
-      }
-    },
+    name: 'bboxStorage',
+    initialState,
+    reducers: {
+        addFile: (state, action: PayloadAction<{ filePath: string }>) => {
+            const { filePath } = action.payload;
+            if (!(filePath in state.storage)) {
+                state.storage[filePath] = [];
+            }
+        },
 
-    setCurrentFileNode: (state, action: PayloadAction<{ filePath: string; fileURL: string; bboxes: Bbox[] }>) => {
-      state.currentFileNode.filePath = action.payload.filePath;
-      state.currentFileNode.fileURL = action.payload.fileURL;
-      state.currentFileNode.bboxes = action.payload.bboxes;
-    },
+        setCurrentFileNode: (state, action: PayloadAction<{ filePath: string; fileURL: string; bboxes: Bbox[] }>) => {
+            state.currentFileNode.filePath = action.payload.filePath;
+            state.currentFileNode.fileURL = action.payload.fileURL;
+            state.currentFileNode.bboxes = action.payload.bboxes;
+        },
 
-    addBboxToCurrentFileNode: (state, action: PayloadAction<{ bbox: Bbox }>) => {
-      state.currentFileNode.bboxes.push(action.payload.bbox);
-      state.storage[state.currentFileNode.filePath] = state.currentFileNode.bboxes;
-    },
+        addBboxToCurrentFileNode: (state, action: PayloadAction<{ bbox: Bbox }>) => {
+            state.currentFileNode.bboxes.push(action.payload.bbox);
+            state.storage[state.currentFileNode.filePath] = state.currentFileNode.bboxes;
+        },
 
-    removeBboxFromCurrentFileNode: (state, action: PayloadAction<{ bbox: Bbox }>) => {
-      state.currentFileNode.bboxes = state.currentFileNode.bboxes.filter((bbox) => bbox !== action.payload.bbox);
-      state.storage[state.currentFileNode.filePath] = state.currentFileNode.bboxes;
-    },
+        removeBboxFromCurrentFileNode: (state, action: PayloadAction<{ bbox: Bbox }>) => {
+            state.currentFileNode.bboxes = state.currentFileNode.bboxes.filter((bbox) => bbox !== action.payload.bbox);
+            state.storage[state.currentFileNode.filePath] = state.currentFileNode.bboxes;
+        },
 
-    replaceBboxInCurrentFileNode: (state, action: PayloadAction<{ oldBbox: Bbox; newBbox: Bbox }>) => {
-      const { oldBbox, newBbox } = action.payload;
-      state.currentFileNode.bboxes = state.currentFileNode.bboxes.map((bbox) =>
-        bboxEquals(bbox, oldBbox) ? newBbox : bbox
-      );
-      state.storage[state.currentFileNode.filePath] = state.currentFileNode.bboxes;
-    },
+        replaceBboxInCurrentFileNode: (state, action: PayloadAction<{ oldBbox: Bbox; newBbox: Bbox }>) => {
+            const { oldBbox, newBbox } = action.payload;
+            state.currentFileNode.bboxes = state.currentFileNode.bboxes.map((bbox) =>
+                bboxEquals(bbox, oldBbox) ? newBbox : bbox,
+            );
+            state.storage[state.currentFileNode.filePath] = state.currentFileNode.bboxes;
+        },
 
-    selectBbox: (state, action: PayloadAction<{ bbox: Bbox }>) => {
-      state.currentFileNode.bboxes = state.currentFileNode.bboxes.map((bbox) =>
-        bboxEquals(bbox, action.payload.bbox) ? { ...bbox, isSelected: true } : bbox
-      );
-    },
+        selectBbox: (state, action: PayloadAction<{ bbox: Bbox }>) => {
+            state.currentFileNode.bboxes = state.currentFileNode.bboxes.map((bbox) =>
+                bboxEquals(bbox, action.payload.bbox) ? { ...bbox, isSelected: true } : bbox,
+            );
+        },
 
-    unselectBbox: (state, action: PayloadAction<{ bbox: Bbox }>) => {
-      state.currentFileNode.bboxes = state.currentFileNode.bboxes.map((bbox) =>
-        bboxEquals(bbox, action.payload.bbox) ? { ...bbox, isSelected: false } : bbox
-      );
-    },
+        unselectBbox: (state, action: PayloadAction<{ bbox: Bbox }>) => {
+            state.currentFileNode.bboxes = state.currentFileNode.bboxes.map((bbox) =>
+                bboxEquals(bbox, action.payload.bbox) ? { ...bbox, isSelected: false } : bbox,
+            );
+        },
 
-    selectAllBboxes: (state) => {
-      state.currentFileNode.bboxes = state.currentFileNode.bboxes.map((bbox) => ({ ...bbox, isSelected: true }));
-    },
+        selectAllBboxes: (state) => {
+            state.currentFileNode.bboxes = state.currentFileNode.bboxes.map((bbox) => ({ ...bbox, isSelected: true }));
+        },
 
-    unselectAllBboxes: (state) => {
-      state.currentFileNode.bboxes = state.currentFileNode.bboxes.map((bbox) => ({ ...bbox, isSelected: false }));
-    },
+        unselectAllBboxes: (state) => {
+            state.currentFileNode.bboxes = state.currentFileNode.bboxes.map((bbox) => ({ ...bbox, isSelected: false }));
+        },
 
-    removeSelectedBboxes: (state) => {
-      state.currentFileNode.bboxes = state.currentFileNode.bboxes.filter((bbox) => !bbox.isSelected);
-      state.storage[state.currentFileNode.filePath] = state.currentFileNode.bboxes;
-    },
+        removeSelectedBboxes: (state) => {
+            state.currentFileNode.bboxes = state.currentFileNode.bboxes.filter((bbox) => !bbox.isSelected);
+            state.storage[state.currentFileNode.filePath] = state.currentFileNode.bboxes;
+        },
 
-    removeAllCurrentFileNodeBboxes: (state) => {
-      state.currentFileNode.bboxes = [];
-      state.storage[state.currentFileNode.filePath] = [];
+        removeAllCurrentFileNodeBboxes: (state) => {
+            state.currentFileNode.bboxes = [];
+            state.storage[state.currentFileNode.filePath] = [];
+        },
     },
-  },
 });
 
 export const bboxStorageActions = bboxStorageSlice.actions;

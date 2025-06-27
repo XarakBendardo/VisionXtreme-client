@@ -1,18 +1,18 @@
-import BboxList from "./BboxList";
-import { Bbox } from "../../utils/Bbox";
-import BboxEditOptions from "./BboxEditOptions";
+import BboxList from './BboxList';
+import { Bbox } from '../../utils/Bbox';
+import BboxEditOptions from './BboxEditOptions';
 
 export type SelectedBboxesAction =
-  | { type: "select"; bbox: Bbox }
-  | { type: "unselect"; bbox: Bbox }
-  | { type: "select_all" }
-  | { type: "unselect_all" };
+    | { type: 'select'; bbox: Bbox }
+    | { type: 'unselect'; bbox: Bbox }
+    | { type: 'select_all' }
+    | { type: 'unselect_all' };
 
 export default function BboxEdit() {
-  return (
-    <>
-      <BboxList />
-      <BboxEditOptions />
-    </>
-  );
+    return (
+        <>
+            <BboxList />
+            <BboxEditOptions />
+        </>
+    );
 }

@@ -1,20 +1,20 @@
-import { StrictMode } from "react";
-import { createRoot } from "react-dom/client";
-import { ThemeProvider } from "@mui/material";
-import theme from "./styles/theme";
-import "./styles/index.css";
-import { Provider } from "react-redux";
-import { store } from "./store/store.js";
-import LoginPage from "./containers/LoginPage";
-import App from "./containers/App";
+import { StrictMode } from 'react';
+import { createRoot } from 'react-dom/client';
+import { ThemeProvider } from '@mui/material';
+import theme from './styles/theme';
+import './styles/index.css';
+import { Provider } from 'react-redux';
+import { store } from './store/store.js';
+import LoginPage from './containers/LoginPage';
+import App from './containers/App';
 
-const container = document.getElementById("root")!;
+const container = document.getElementById('root')!;
 createRoot(container).render(
-  <StrictMode>
-    <Provider store={store}>
-      <ThemeProvider theme={theme}>
-        <App />
-      </ThemeProvider>
-    </Provider>
-  </StrictMode>
+    <StrictMode>
+        <Provider store={store}>
+            <ThemeProvider theme={theme}>
+                <App />
+            </ThemeProvider>
+        </Provider>
+    </StrictMode>,
 );
