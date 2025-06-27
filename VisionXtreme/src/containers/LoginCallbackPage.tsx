@@ -1,21 +1,33 @@
+import { useEffect, useRef } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { useAuth } from '../hooks/useAuth';
+
 export default function LoginCallbackPage() {
+    const navigate = useNavigate();
+    const { login } = useAuth();
+    const sentRef = useRef(false);
+
     useEffect(() => {
         const hash = window.location.hash;
         const codeMatch = hash.match(/code=([^&]*)/);
         const code = codeMatch ? codeMatch[1] : null;
 
-        if (code && !sent) {
-            sent = true;
+        if (!code) {
+            navigate('/login');
+            return;
+        }
+
+        if (!sentRef.current) {
+            sentRef.current = true;
             fetch('http://localhost:8080/api/oauth/exchange-code', {
                 method: 'POST',
                 headers: {
-                    'Content-Type': 'text/plain', // Important for raw string
+                    'Content-Type': 'text/plain',
                 },
                 body: code,
             })
-                .then((response) => response.text()) // since your method returns a plain String
+                .then((response) => response.text())
                 .then((token) => {
-                    console.log('Received token:', token);
                     login(token);
                     navigate('/project');
                 })
@@ -24,4 +36,6 @@ export default function LoginCallbackPage() {
                 });
         }
     }, []);
+
+    return <></>;
 }
