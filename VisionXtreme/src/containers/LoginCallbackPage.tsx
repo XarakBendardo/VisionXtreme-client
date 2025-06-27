@@ -1,11 +1,22 @@
 import { useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
+import { fetchApi } from '../network/api';
 
 export default function LoginCallbackPage() {
     const navigate = useNavigate();
     const { login } = useAuth();
     const sentRef = useRef(false);
+
+    function fetchToken(code: string) {
+        (async () => {
+            console.log(code);
+            const response = await fetchApi('/oauth/exchange-code', 'POST', { code: code });
+            const token = response.token;
+            login(token);
+            navigate('/project');
+        })();
+    }
 
     useEffect(() => {
         const hash = window.location.hash;
@@ -19,21 +30,7 @@ export default function LoginCallbackPage() {
 
         if (!sentRef.current) {
             sentRef.current = true;
-            fetch('http://localhost:8080/api/oauth/exchange-code', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'text/plain',
-                },
-                body: code,
-            })
-                .then((response) => response.text())
-                .then((token) => {
-                    login(token);
-                    navigate('/project');
-                })
-                .catch((error) => {
-                    console.error('Error:', error);
-                });
+            fetchToken(code);
         }
     }, []);
 
