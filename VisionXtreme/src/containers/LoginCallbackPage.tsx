@@ -12,7 +12,7 @@ export default function LoginCallbackPage() {
         const response = await fetchApi("/oauth/exchange-code", "POST", { code: code });
         const token = response.token;
         login(token);
-        navigate("/project");
+        navigate("/project-selection");
     }
 
     useEffect(() => {
