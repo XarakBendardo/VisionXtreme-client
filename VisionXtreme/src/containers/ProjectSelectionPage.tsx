@@ -1,14 +1,39 @@
-import { useState } from "react";
 import { Box, Typography, Select, MenuItem, FormControl, InputLabel, SelectChangeEvent, Button } from "@mui/material";
-
-const projects: string[] = ["Project Alpha", "Project Beta", "Project Gamma", "Project Delta"];
+import { useDispatch, useSelector } from "react-redux";
+import { userStorageActions } from "../store/user_storage/userStorageSlice";
+import { RootState } from "../store/store";
+import { useEffect } from "react";
+import { fetchApi } from "../network/api";
+import { useAuth } from "../hooks/useAuth";
+import { useNavigate } from "react-router-dom";
 
 export default function ProjectSelectionPage() {
-    const [selectedProject, setSelectedProject] = useState<string>("");
+    const projects = useSelector((state: RootState) => state.userStorage.projects);
+    const selectedProject = useSelector((state: RootState) => state.userStorage.selectedProject);
+    const dispatch = useDispatch();
+    const { token } = useAuth();
+    const navigate = useNavigate();
 
-    const handleChange = (event: SelectChangeEvent<string>) => {
-        setSelectedProject(event.target.value);
-    };
+    useEffect(() => {
+        getUserProjects();
+    }, []);
+
+    async function getUserProjects() {
+        const projects = await fetchApi("/user/projects", "GET", null, token);
+        dispatch(userStorageActions.setProjects({ projects: projects }));
+    }
+
+    function handleChange(project: string | null) {
+        if (project) {
+            dispatch(userStorageActions.setSelectedProject({ project: project }));
+        }
+    }
+
+    function handleSelectButtonClick() {
+        if (selectedProject) {
+            navigate("/project");
+        }
+    }
 
     return (
         <Box
@@ -43,9 +68,9 @@ export default function ProjectSelectionPage() {
                         labelId="project-select-label"
                         id="project-select"
                         name="project-select"
-                        value={selectedProject}
+                        value={selectedProject || ""}
                         label="Project"
-                        onChange={handleChange}
+                        onChange={(event) => handleChange(event.target.value)}
                     >
                         {projects.map((project) => (
                             <MenuItem key={project} value={project}>
@@ -54,7 +79,12 @@ export default function ProjectSelectionPage() {
                         ))}
                     </Select>
                 </FormControl>
-                <Button style={{ width: "100%" }} variant="contained" disabled={!(selectedProject !== "")}>
+                <Button
+                    style={{ width: "100%" }}
+                    variant="contained"
+                    disabled={!selectedProject}
+                    onClick={handleSelectButtonClick}
+                >
                     Select
                 </Button>
             </Box>
