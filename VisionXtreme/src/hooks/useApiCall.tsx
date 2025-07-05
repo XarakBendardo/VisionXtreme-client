@@ -8,6 +8,7 @@ export function useApiCall() {
         apiCall: (...args: Args) => Promise<Return>,
         args: Args,
         onSuccess?: (result: Return) => void,
+        onApiError?: (error: ApiError) => void,
     ) {
         apiCall(...args)
             .then((response) => {
@@ -16,11 +17,19 @@ export function useApiCall() {
                 }
             })
             .catch((error) => {
-                if (error instanceof ApiError && error.status === 401) {
-                    logout();
-                    return;
+                if (error instanceof ApiError) {
+                    if (error.status === 401) {
+                        logout();
+                    } else if (onApiError) {
+                        onApiError(error);
+                    } else {
+                        console.error("API call error:", error);
+                        alert("An error occurred while processing your request. Please try again.");
+                    }
+                } else {
+                    console.error("Unexpected error:", error);
+                    alert("An unexpected error occurred. Please try again.");
                 }
-                console.error(`An unexpected error occurred: ${error}`);
             });
     }
 
