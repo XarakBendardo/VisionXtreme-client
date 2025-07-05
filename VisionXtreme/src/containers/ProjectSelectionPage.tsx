@@ -6,22 +6,22 @@ import { useEffect } from "react";
 import { fetchApi } from "../network/api";
 import { useAuth } from "../hooks/useAuth";
 import { useNavigate } from "react-router-dom";
+import { getUserProjects } from "../network/service/projectService";
+import { useApiCall } from "../hooks/useApiCall";
 
 export default function ProjectSelectionPage() {
     const projects = useSelector((state: RootState) => state.userStorage.projects);
     const selectedProject = useSelector((state: RootState) => state.userStorage.selectedProject);
     const dispatch = useDispatch();
     const { token } = useAuth();
+    const callApi = useApiCall();
     const navigate = useNavigate();
 
     useEffect(() => {
-        getUserProjects();
+        callApi(getUserProjects, [token], (projects) => {
+            dispatch(userStorageActions.setProjects({ projects: projects }));
+        });
     }, []);
-
-    async function getUserProjects() {
-        const projects = await fetchApi("/user/projects", "GET", null, token);
-        dispatch(userStorageActions.setProjects({ projects: projects }));
-    }
 
     function handleChange(project: string | null) {
         if (project) {

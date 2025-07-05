@@ -5,7 +5,16 @@ interface fetchApiArgs {
     method: string;
     headers?: HeadersInit;
     body?: any;
-    token?: string;
+    token?: string | null;
+}
+
+export class ApiError extends Error {
+    constructor(
+        message: string,
+        public status: number,
+    ) {
+        super(message);
+    }
 }
 
 export async function fetchApi({ path, method, headers, body, token }: fetchApiArgs) {
@@ -17,6 +26,10 @@ export async function fetchApi({ path, method, headers, body, token }: fetchApiA
     if (headers) {
         options.headers = {
             ...headers,
+        };
+    } else {
+        options.headers = {
+            "Content-Type": "application/json",
         };
     }
 
@@ -31,12 +44,11 @@ export async function fetchApi({ path, method, headers, body, token }: fetchApiA
         options.body = JSON.stringify(body);
     }
 
-    return fetch(url, options).then((response) => {
-        if (!response.ok) {
-            throw new Error(`HTTP error! status: ${response.status}`);
-        }
-        return response;
-    });
+    const response = await fetch(url, options);
+    if (!response.ok) {
+        throw new ApiError("HTTP error", response.status);
+    }
+    return response;
 }
 
 export async function uploadFiles(path: string, files: File[], token: string | null = null): Promise<any> {
