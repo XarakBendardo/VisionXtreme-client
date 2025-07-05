@@ -1,13 +1,24 @@
 export const API_BASE_URL = "http://localhost:8080/api";
 
-export async function fetchApi(path: string, method: string, body?: any, token: string | null = null): Promise<any> {
+interface fetchApiArgs {
+    path: string;
+    method: string;
+    headers?: HeadersInit;
+    body?: any;
+    token?: string;
+}
+
+export async function fetchApi({ path, method, headers, body, token }: fetchApiArgs) {
     const url = `${API_BASE_URL}${path}`;
     const options: RequestInit = {
         method: method,
-        headers: {
-            "Content-Type": "application/json",
-        },
     };
+
+    if (headers) {
+        options.headers = {
+            ...headers,
+        };
+    }
 
     if (token) {
         options.headers = {
@@ -20,17 +31,12 @@ export async function fetchApi(path: string, method: string, body?: any, token: 
         options.body = JSON.stringify(body);
     }
 
-    return fetch(url, options)
-        .then((response) => {
-            if (!response.ok) {
-                throw new Error(`HTTP error! status: ${response.status}`);
-            }
-            return response.json();
-        })
-        .catch((error) => {
-            console.error("Fetch error:", error);
-            throw error;
-        });
+    return fetch(url, options).then((response) => {
+        if (!response.ok) {
+            throw new Error(`HTTP error! status: ${response.status}`);
+        }
+        return response;
+    });
 }
 
 export async function uploadFiles(path: string, files: File[], token: string | null = null): Promise<any> {
