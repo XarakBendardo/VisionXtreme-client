@@ -1,7 +1,5 @@
 import { SignInPage } from "@toolpad/core/SignInPage";
 
-let sent = false;
-
 const providers = [{ id: "google", name: "Google" }];
 
 export default function LoginPage() {

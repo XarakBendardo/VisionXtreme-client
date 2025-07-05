@@ -3,7 +3,6 @@ import { useDispatch, useSelector } from "react-redux";
 import { userStorageActions } from "../store/user_storage/userStorageSlice";
 import { RootState } from "../store/store";
 import { useEffect } from "react";
-import { fetchApi } from "../network/api";
 import { useAuth } from "../hooks/useAuth";
 import { useNavigate } from "react-router-dom";
 import { getUserProjects } from "../network/service/projectService";
