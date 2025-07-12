@@ -8,6 +8,13 @@ interface fetchApiArgs {
     token?: string | null;
 }
 
+interface UploadFilesProps {
+    path: string;
+    headers?: HeadersInit;
+    files: File[];
+    token?: string | null;
+}
+
 export class ApiError extends Error {
     constructor(
         message: string,
@@ -51,13 +58,10 @@ export async function fetchApi({ path, method, headers, body, token }: fetchApiA
     return response;
 }
 
-export async function uploadFiles(path: string, files: File[], token: string | null = null): Promise<any> {
+export async function uploadFiles({ path, headers, files, token }: UploadFilesProps): Promise<any> {
     const url = `${API_BASE_URL}${path}`;
     const formData = new FormData();
-    files.forEach((file) => {
-        console.log(file);
-        formData.append("files", file);
-    });
+    files.forEach((file) => formData.append("images", file));
 
     const options: RequestInit = {
         method: "POST",
@@ -70,15 +74,16 @@ export async function uploadFiles(path: string, files: File[], token: string | n
         };
     }
 
-    return fetch(url, options)
-        .then((response) => {
-            if (!response.ok) {
-                throw new Error(`HTTP error! status: ${response.status}`);
-            }
-            return response.json();
-        })
-        .catch((error) => {
-            console.error("Upload error:", error);
-            throw error;
-        });
+    if (headers) {
+        options.headers = {
+            ...(options.headers ?? {}),
+            ...headers,
+        };
+    }
+
+    const response = await fetch(url, options);
+    if (!response.ok) {
+        throw new Error(`HTTP error: ${response.status}`);
+    }
+    return response;
 }

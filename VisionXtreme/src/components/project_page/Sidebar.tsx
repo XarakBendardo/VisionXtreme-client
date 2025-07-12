@@ -3,7 +3,10 @@ import styles from "../../styles/MainPage.module.css";
 import { FileTree } from "./FileTree";
 import buildFileTree, { FileNode } from "../../utils/FileNode";
 import { useAuth } from "../../hooks/useAuth";
-import { fetchApi, uploadFiles } from "../../network/api";
+import { getFileUploadInfo, uploadImageChunk } from "../../network/service/projectService";
+import { useApiCall } from "../../hooks/useApiCall";
+import { useSelector } from "react-redux";
+import { RootState } from "../../store/store";
 
 /**
  * Sidebar component for uploading and displaying a tree of files.
@@ -16,6 +19,8 @@ export default function Sidebar() {
     const [fileTreeRoot, setFileTreeRoot] = useState<Record<string, FileNode> | null>(null);
     const [files, setFiles] = useState<File[]>([]);
     const { token } = useAuth();
+    const callApi = useApiCall();
+    const projectName = useSelector((state: RootState) => state.userStorage.selectedProject);
 
     /**
      * Handles changes to the file input.
@@ -35,13 +40,13 @@ export default function Sidebar() {
             alert("No files selected.");
             return;
         }
-
-        try {
-            const response = await uploadFiles("/test/upload", files, token);
-            console.log(response);
-        } catch (error) {
-            console.error("Error uploading files:", error);
-            alert("Error uploading files.");
+        if (projectName) {
+            callApi(getFileUploadInfo, [token], (uploadInfo) => {
+                console.log(uploadInfo.maxBodySize, uploadInfo.maxFileCount, uploadInfo.maxFileSize);
+            });
+            callApi(uploadImageChunk, [projectName, files, 0, token], (response) => {
+                console.log("First chunk", response);
+            });
         }
     };
 
