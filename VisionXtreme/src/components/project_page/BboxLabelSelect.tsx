@@ -1,9 +1,9 @@
-import { InputLabel, Select, MenuItem, FormControl } from '@mui/material';
-import { useDispatch, useSelector } from 'react-redux';
-import { RootState } from '../../store/store';
-import { Bbox } from '../../utils/Bbox';
-import { bboxStorageActions } from '../../store/bbox_storage/bboxStorageSlice';
-import { getLabelName } from '../../utils/storeUtils';
+import { InputLabel, Select, MenuItem, FormControl } from "@mui/material";
+import { useDispatch, useSelector } from "react-redux";
+import { RootState } from "../../store/store";
+import { Bbox } from "../../utils/Bbox";
+import { bboxStorageActions } from "../../store/slices/bboxStorageSlice";
+import { getLabelName } from "../../utils/storeUtils";
 
 interface BboxLabelSelectProps {
     bbox: Bbox;

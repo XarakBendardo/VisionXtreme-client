@@ -1,7 +1,7 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { useDispatch, useSelector } from 'react-redux';
-import { RootState } from '../../store/store';
-import { bboxStorageActions } from '../../store/bbox_storage/bboxStorageSlice';
+import React, { useEffect, useRef, useState } from "react";
+import { useDispatch, useSelector } from "react-redux";
+import { RootState } from "../../store/store";
+import { bboxStorageActions } from "../../store/slices/bboxStorageSlice";
 import {
     Bbox,
     BboxBorderWidth,
@@ -9,8 +9,8 @@ import {
     bboxMousePosition,
     getClickedBboxInfo,
     normalizeBbox,
-} from '../../utils/Bbox';
-import BboxLabelPopup from './BboxLabelPopup';
+} from "../../utils/Bbox";
+import BboxLabelPopup from "./BboxLabelPopup";
 
 export default function ImgCanvas() {
     const [currentImg, setCurrentImg] = useState<HTMLImageElement | null>(null);
@@ -30,7 +30,7 @@ export default function ImgCanvas() {
     useEffect(redrawCanvas, [currentImg, currentFileNodeBboxes]);
 
     function loadCurrentFileNodeData(): void {
-        if (currentFileNode.fileURL === '') {
+        if (currentFileNode.fileURL === "") {
             return;
         }
 
@@ -46,14 +46,14 @@ export default function ImgCanvas() {
 
     function getLabelColor(labelIndex: number): string {
         if (labelIndex < 0 || labelIndex >= labelColors.length) {
-            return 'black';
+            return "black";
         }
         return labelColors[labelIndex];
     }
 
     function redrawCanvas(): void {
         const canvas = canvasRef.current;
-        const ctx = canvas.getContext('2d');
+        const ctx = canvas.getContext("2d");
         if (ctx) {
             ctx.clearRect(0, 0, canvas.width, canvas.height);
             if (currentImg) {

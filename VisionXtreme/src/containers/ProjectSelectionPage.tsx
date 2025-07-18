@@ -10,7 +10,7 @@ import {
     TextField,
 } from "@mui/material";
 import { useDispatch, useSelector } from "react-redux";
-import { userStorageActions } from "../store/user_storage/userStorageSlice";
+import { userStorageActions } from "../store/slices/userStorageSlice";
 import { RootState } from "../store/store";
 import { useEffect, useState } from "react";
 import { useAuth } from "../hooks/useAuth";

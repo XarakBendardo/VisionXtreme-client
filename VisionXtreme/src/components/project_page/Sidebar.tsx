@@ -7,7 +7,7 @@ import { getFileUploadInfo, updateLabels, uploadImageChunk } from "../../network
 import { useApiCall } from "../../hooks/useApiCall";
 import { useSelector } from "react-redux";
 import { RootState, store } from "../../store/store";
-import { bboxStorageActions } from "../../store/bbox_storage/bboxStorageSlice";
+import { bboxStorageActions } from "../../store/slices/bboxStorageSlice";
 
 /**
  * Sidebar component for uploading and displaying a tree of files.

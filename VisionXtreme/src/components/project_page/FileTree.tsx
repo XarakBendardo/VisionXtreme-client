@@ -1,8 +1,8 @@
-import { useState } from 'react';
-import { useDispatch } from 'react-redux';
-import { FileNode } from '../../utils/FileNode';
-import { bboxStorageActions } from '../../store/bbox_storage/bboxStorageSlice';
-import { store } from '../../store/store';
+import { useState } from "react";
+import { useDispatch } from "react-redux";
+import { FileNode } from "../../utils/FileNode";
+import { bboxStorageActions } from "../../store/slices/bboxStorageSlice";
+import { store } from "../../store/store";
 
 type FileTreeProps = {
     nodes: Record<string, FileNode>;
@@ -56,14 +56,14 @@ function TreeNode({ name, node }: TreeNodeProps) {
 
     return (
         <li>
-            {node.type === 'file' ? (
-                <span onClick={handleFileClick} style={{ cursor: 'pointer' }}>
+            {node.type === "file" ? (
+                <span onClick={handleFileClick} style={{ cursor: "pointer" }}>
                     {name}
                 </span>
             ) : (
                 <>
-                    <span onClick={handleDirClick} style={{ cursor: 'pointer' }}>
-                        {isExpanded ? '📂' : '📁'} {name}
+                    <span onClick={handleDirClick} style={{ cursor: "pointer" }}>
+                        {isExpanded ? "📂" : "📁"} {name}
                     </span>
                     {isExpanded && <FileTree nodes={node.children} />}
                 </>
