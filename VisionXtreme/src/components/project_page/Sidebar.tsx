@@ -5,9 +5,10 @@ import buildFileTree, { FileNode } from "../../utils/FileNode";
 import { useAuth } from "../../hooks/useAuth";
 import { updateLabels, uploadImagesInChunks } from "../../network/service/projectService";
 import { useApiCall } from "../../hooks/useApiCall";
-import { useDispatch, useSelector } from "react-redux";
+import { useSelector } from "react-redux";
 import { RootState, store } from "../../store/store";
 import { bboxStorageActions } from "../../store/slices/bboxStorageSlice";
+import { getUpdateLabelsInfo, putFilesInChunks } from "../../utils/projectUtils";
 
 /**
  * Sidebar component for uploading and displaying a tree of files.
@@ -22,6 +23,7 @@ export default function Sidebar() {
     const { token } = useAuth();
     const callApi = useApiCall();
     const projectName = useSelector((state: RootState) => state.userStorage.selectedProject);
+    const { maxFileCount, maxBodySize, maxFileSize } = useSelector((state: RootState) => state.networkInfo);
 
     /**
      * Handles changes to the file input.
@@ -29,68 +31,46 @@ export default function Sidebar() {
      *
      * @param event - The file input change event.
      */
-    const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-        const selectedFiles = Array.from(event.target.files || []);
-        setFiles(selectedFiles);
-        const fileTreeRoot = buildFileTree(selectedFiles);
+    function handleImageChange(event: React.ChangeEvent<HTMLInputElement>) {
+        const selectedImages = Array.from(event.target.files || []).filter((file) =>
+            ["image/png", "image/jpeg"].includes(file.type),
+        );
+        const filteredImages: File[] = [];
+        const ommitedImages: string[] = [];
+        selectedImages.forEach((img) => {
+            if (img.size > maxFileSize) {
+                ommitedImages.push(img.webkitRelativePath);
+            } else {
+                filteredImages.push(img);
+            }
+        });
+        if (ommitedImages.length > 0) {
+            alert(
+                `Following files were ommited due to exceeding maximum file size of ${maxFileSize} bytes:\n${ommitedImages.join(",\n")}`,
+            );
+        }
+        setFiles(filteredImages);
+        const fileTreeRoot = buildFileTree(filteredImages);
         setFileTreeRoot(fileTreeRoot);
-    };
+    }
 
-    const handleSend = async () => {
+    async function handleSendImages() {
         if (!files || files.length === 0) {
             alert("No files selected.");
             return;
         }
         if (projectName) {
-            const chunks = [];
-            let bodySize = 0;
-            let fileCount = 0;
-            const maxFileCount = store.getState().networkInfo.maxFileCount;
-            const maxBodySize = store.getState().networkInfo.maxBodySize;
-            const maxFileSize = store.getState().networkInfo.maxFileSize;
-            let currentChunk: File[] = [];
-
-            let count = 0;
-
-            for (const file of files) {
-                ++count;
-                if (file.size > maxFileSize) {
-                    alert(`File ${file.name} exceeds file size limit of ${maxFileSize} bytes and will be omitted.`);
-                } else if (fileCount < maxFileCount && bodySize + file.size <= maxBodySize) {
-                    currentChunk.push(file);
-                    bodySize += file.size;
-                    fileCount++;
-                } else {
-                    chunks.push(currentChunk);
-                    currentChunk = [file];
-                    fileCount = 1;
-                    bodySize = file.size;
-                }
-            }
-            chunks.push(currentChunk);
-
+            const chunks = putFilesInChunks(files, maxFileCount, maxBodySize);
             callApi(uploadImagesInChunks, [projectName, chunks, token], () => alert("Images succesfully uploaded!"));
         }
-    };
+    }
 
     function handleSendLabels() {
         if (!files || files.length === 0) {
             alert("No files selected.");
             return;
         }
-        const bboxStorage = store.getState().bboxStorage;
-        const updateLabelInfo = Object.fromEntries(
-            bboxStorage.changedFiles.map((fileName) => [
-                fileName,
-                bboxStorage.storage[fileName].map((bbox) => ({
-                    classIdx: bbox.labelIndex,
-                    xCenter: bbox.startX,
-                    yCenter: bbox.startY,
-                    width: bbox.rectWidth,
-                    height: bbox.rectHeight,
-                })),
-            ]),
-        );
+        const updateLabelInfo = getUpdateLabelsInfo();
         if (projectName) {
             callApi(
                 updateLabels,
@@ -106,11 +86,11 @@ export default function Sidebar() {
             <input
                 type="file"
                 multiple
-                onChange={handleFileChange}
+                onChange={handleImageChange}
                 className={styles.fileInput}
                 {...{ webkitdirectory: "", directory: "" }}
             />
-            <button onClick={handleSend}>Send</button>
+            <button onClick={handleSendImages}>Send</button>
             <button onClick={handleSendLabels}>Send labels</button>
             <h3>Uploaded Files:</h3>
             {fileTreeRoot && <FileTree nodes={fileTreeRoot} />}
