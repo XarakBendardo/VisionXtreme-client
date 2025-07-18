@@ -25,6 +25,9 @@ export function putFilesInChunks(files: File[], maxFileCount: number, maxBodySiz
 
 export function getUpdateLabelsInfo() {
     const bboxStorage = store.getState().bboxStorage;
+    if (bboxStorage.changedFiles.length === 0) {
+        return null;
+    }
     return Object.fromEntries(
         bboxStorage.changedFiles.map((fileName) => [
             fileName,

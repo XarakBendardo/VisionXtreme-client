@@ -71,7 +71,7 @@ export default function Sidebar() {
             return;
         }
         const updateLabelInfo = getUpdateLabelsInfo();
-        if (projectName) {
+        if (projectName && updateLabelInfo) {
             callApi(
                 updateLabels,
                 [projectName, updateLabelInfo, token],
