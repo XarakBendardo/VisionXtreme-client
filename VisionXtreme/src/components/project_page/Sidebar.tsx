@@ -3,10 +3,11 @@ import styles from "../../styles/MainPage.module.css";
 import { FileTree } from "./FileTree";
 import buildFileTree, { FileNode } from "../../utils/FileNode";
 import { useAuth } from "../../hooks/useAuth";
-import { getFileUploadInfo, uploadImageChunk } from "../../network/service/projectService";
+import { getFileUploadInfo, updateLabels, uploadImageChunk } from "../../network/service/projectService";
 import { useApiCall } from "../../hooks/useApiCall";
 import { useSelector } from "react-redux";
-import { RootState } from "../../store/store";
+import { RootState, store } from "../../store/store";
+import { bboxStorageActions } from "../../store/bbox_storage/bboxStorageSlice";
 
 /**
  * Sidebar component for uploading and displaying a tree of files.
@@ -50,6 +51,34 @@ export default function Sidebar() {
         }
     };
 
+    function handleSendLabels() {
+        if (!files || files.length === 0) {
+            alert("No files selected.");
+            return;
+        }
+        const bboxStorage = store.getState().bboxStorage;
+        const updateLabelInfo = Object.fromEntries(
+            bboxStorage.changedFiles.map((fileName) => [
+                fileName,
+                bboxStorage.storage[fileName].map((bbox) => ({
+                    classIdx: bbox.labelIndex,
+                    xCenter: bbox.startX,
+                    yCenter: bbox.startY,
+                    width: bbox.rectWidth,
+                    height: bbox.rectHeight,
+                })),
+            ]),
+        );
+        if (projectName) {
+            callApi(
+                updateLabels,
+                [projectName, updateLabelInfo, token],
+                () => store.dispatch(bboxStorageActions.clearChangedFiles()),
+                (error) => alert(`Failed to update labels due to error: ${error.message}`),
+            );
+        }
+    }
+
     return (
         <>
             <input
@@ -60,6 +89,7 @@ export default function Sidebar() {
                 {...{ webkitdirectory: "", directory: "" }}
             />
             <button onClick={handleSend}>Send</button>
+            <button onClick={handleSendLabels}>Send labels</button>
             <h3>Uploaded Files:</h3>
             {fileTreeRoot && <FileTree nodes={fileTreeRoot} />}
         </>

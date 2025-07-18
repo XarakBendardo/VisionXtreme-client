@@ -39,3 +39,13 @@ export async function uploadImageChunk(projectName: string, images: File[], chun
     });
     return await response.json();
 }
+
+export async function updateLabels(projectName: string, labels: Record<string, Label[]>, token: string | null) {
+    const response = await fetchApi({
+        path: `/project/update-labels/${projectName}`,
+        method: "PUT",
+        token: token,
+        body: labels,
+    });
+    return await response.json();
+}

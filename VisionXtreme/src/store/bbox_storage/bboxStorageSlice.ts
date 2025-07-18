@@ -1,5 +1,5 @@
-import { createSlice, PayloadAction } from '@reduxjs/toolkit';
-import { Bbox, bboxEquals } from '../../utils/Bbox';
+import { createSlice, PayloadAction } from "@reduxjs/toolkit";
+import { Bbox, bboxEquals } from "../../utils/Bbox";
 
 interface CurrentFileNodeState {
     filePath: string;
@@ -14,25 +14,33 @@ interface BboxMetadataState {
 
 interface BBoxStorageState {
     storage: Record<string, Bbox[]>;
+    changedFiles: string[];
     currentFileNode: CurrentFileNodeState;
     bboxMetadata: BboxMetadataState;
 }
 
 const initialState: BBoxStorageState = {
     storage: {},
+    changedFiles: [],
     currentFileNode: {
-        filePath: '',
-        fileURL: '',
+        filePath: "",
+        fileURL: "",
         bboxes: [],
     },
     bboxMetadata: {
-        labels: ['label1', 'label2', 'label3', 'Unknown'],
-        labelColors: ['red', 'green', 'blue'],
+        labels: ["label1", "label2", "label3", "Unknown"],
+        labelColors: ["red", "green", "blue"],
     },
 };
 
+function markCurrentFileNodeAsChanged(state: BBoxStorageState) {
+    if (!state.changedFiles.includes(state.currentFileNode.filePath)) {
+        state.changedFiles.push(state.currentFileNode.filePath);
+    }
+}
+
 const bboxStorageSlice = createSlice({
-    name: 'bboxStorage',
+    name: "bboxStorage",
     initialState,
     reducers: {
         addFile: (state, action: PayloadAction<{ filePath: string }>) => {
@@ -51,11 +59,13 @@ const bboxStorageSlice = createSlice({
         addBboxToCurrentFileNode: (state, action: PayloadAction<{ bbox: Bbox }>) => {
             state.currentFileNode.bboxes.push(action.payload.bbox);
             state.storage[state.currentFileNode.filePath] = state.currentFileNode.bboxes;
+            markCurrentFileNodeAsChanged(state);
         },
 
         removeBboxFromCurrentFileNode: (state, action: PayloadAction<{ bbox: Bbox }>) => {
             state.currentFileNode.bboxes = state.currentFileNode.bboxes.filter((bbox) => bbox !== action.payload.bbox);
             state.storage[state.currentFileNode.filePath] = state.currentFileNode.bboxes;
+            markCurrentFileNodeAsChanged(state);
         },
 
         replaceBboxInCurrentFileNode: (state, action: PayloadAction<{ oldBbox: Bbox; newBbox: Bbox }>) => {
@@ -64,6 +74,7 @@ const bboxStorageSlice = createSlice({
                 bboxEquals(bbox, oldBbox) ? newBbox : bbox,
             );
             state.storage[state.currentFileNode.filePath] = state.currentFileNode.bboxes;
+            markCurrentFileNodeAsChanged(state);
         },
 
         selectBbox: (state, action: PayloadAction<{ bbox: Bbox }>) => {
@@ -89,11 +100,17 @@ const bboxStorageSlice = createSlice({
         removeSelectedBboxes: (state) => {
             state.currentFileNode.bboxes = state.currentFileNode.bboxes.filter((bbox) => !bbox.isSelected);
             state.storage[state.currentFileNode.filePath] = state.currentFileNode.bboxes;
+            markCurrentFileNodeAsChanged(state);
         },
 
         removeAllCurrentFileNodeBboxes: (state) => {
             state.currentFileNode.bboxes = [];
             state.storage[state.currentFileNode.filePath] = [];
+            markCurrentFileNodeAsChanged(state);
+        },
+
+        clearChangedFiles: (state) => {
+            state.changedFiles = [];
         },
     },
 });
