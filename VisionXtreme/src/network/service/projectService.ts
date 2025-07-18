@@ -28,16 +28,17 @@ export async function getFileUploadInfo(token: string | null): Promise<FileUploa
     return await response.json();
 }
 
-export async function uploadImageChunk(projectName: string, images: File[], chunkNumber: number, token: string | null) {
-    const response = await uploadFiles({
-        path: `/project/upload-images-chunk/${projectName}`,
-        headers: {
-            "Chunk-Number": chunkNumber.toString(),
-        },
-        files: images,
-        token: token,
-    });
-    return await response.json();
+export async function uploadImagesInChunks(projectName: string, chunks: File[][], token: string | null) {
+    for (let chunkNum = 0; chunkNum < chunks.length; ++chunkNum) {
+        await uploadFiles({
+            path: `/project/upload-images-chunk/${projectName}`,
+            headers: {
+                "Chunk-Number": chunkNum.toString(),
+            },
+            files: chunks[chunkNum],
+            token: token,
+        });
+    }
 }
 
 export async function updateLabels(projectName: string, labels: Record<string, Label[]>, token: string | null) {

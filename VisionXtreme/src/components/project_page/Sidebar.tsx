@@ -3,9 +3,9 @@ import styles from "../../styles/MainPage.module.css";
 import { FileTree } from "./FileTree";
 import buildFileTree, { FileNode } from "../../utils/FileNode";
 import { useAuth } from "../../hooks/useAuth";
-import { getFileUploadInfo, updateLabels, uploadImageChunk } from "../../network/service/projectService";
+import { updateLabels, uploadImagesInChunks } from "../../network/service/projectService";
 import { useApiCall } from "../../hooks/useApiCall";
-import { useSelector } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import { RootState, store } from "../../store/store";
 import { bboxStorageActions } from "../../store/slices/bboxStorageSlice";
 
@@ -42,12 +42,34 @@ export default function Sidebar() {
             return;
         }
         if (projectName) {
-            callApi(getFileUploadInfo, [token], (uploadInfo) => {
-                console.log(uploadInfo.maxBodySize, uploadInfo.maxFileCount, uploadInfo.maxFileSize);
-            });
-            callApi(uploadImageChunk, [projectName, files, 0, token], (response) => {
-                console.log("First chunk", response);
-            });
+            const chunks = [];
+            let bodySize = 0;
+            let fileCount = 0;
+            const maxFileCount = store.getState().networkInfo.maxFileCount;
+            const maxBodySize = store.getState().networkInfo.maxBodySize;
+            const maxFileSize = store.getState().networkInfo.maxFileSize;
+            let currentChunk: File[] = [];
+
+            let count = 0;
+
+            for (const file of files) {
+                ++count;
+                if (file.size > maxFileSize) {
+                    alert(`File ${file.name} exceeds file size limit of ${maxFileSize} bytes and will be omitted.`);
+                } else if (fileCount < maxFileCount && bodySize + file.size <= maxBodySize) {
+                    currentChunk.push(file);
+                    bodySize += file.size;
+                    fileCount++;
+                } else {
+                    chunks.push(currentChunk);
+                    currentChunk = [file];
+                    fileCount = 1;
+                    bodySize = file.size;
+                }
+            }
+            chunks.push(currentChunk);
+
+            callApi(uploadImagesInChunks, [projectName, chunks, token], () => alert("Images succesfully uploaded!"));
         }
     };
 

@@ -1,23 +1,14 @@
-import {
-    Box,
-    Typography,
-    Select,
-    MenuItem,
-    FormControl,
-    InputLabel,
-    SelectChangeEvent,
-    Button,
-    TextField,
-} from "@mui/material";
+import { Box, Typography, Select, MenuItem, FormControl, InputLabel, Button, TextField } from "@mui/material";
 import { useDispatch, useSelector } from "react-redux";
 import { userStorageActions } from "../store/slices/userStorageSlice";
 import { RootState } from "../store/store";
 import { useEffect, useState } from "react";
 import { useAuth } from "../hooks/useAuth";
 import { useNavigate } from "react-router-dom";
-import { createProject, getUserProjects } from "../network/service/projectService";
+import { createProject, getFileUploadInfo, getUserProjects } from "../network/service/projectService";
 import { useApiCall } from "../hooks/useApiCall";
 import { ApiError } from "../network/api";
+import { networkInfoActions } from "../store/slices/networkInfoSlice";
 
 export default function ProjectSelectionPage() {
     const projects = useSelector((state: RootState) => state.userStorage.projects);
@@ -32,6 +23,9 @@ export default function ProjectSelectionPage() {
     useEffect(() => {
         callApi(getUserProjects, [token], (projects) => {
             dispatch(userStorageActions.setProjects({ projects: projects }));
+        });
+        callApi(getFileUploadInfo, [token], (uploadInfo) => {
+            dispatch(networkInfoActions.setNetworkInfo({ networkInfo: uploadInfo }));
         });
     }, []);
 
