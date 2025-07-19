@@ -33,7 +33,7 @@ export default function ProjectSelectionPage() {
 
     function handleSelectButtonClick() {
         if (selectedProject) {
-            navigate("/project");
+            navigate(`/project/${selectedProject}`);
         }
     }
 

@@ -9,6 +9,7 @@ import { useSelector } from "react-redux";
 import { RootState, store } from "../../store/store";
 import { bboxStorageActions } from "../../store/slices/bboxStorageSlice";
 import { getUpdateLabelsInfo as getUpdateAnnotationsInfo, putFilesInChunks } from "../../utils/projectUtils";
+import { useParams } from "react-router-dom";
 
 /**
  * Sidebar component for uploading and displaying a tree of files.
@@ -22,7 +23,7 @@ export default function Sidebar() {
     const [files, setFiles] = useState<File[]>([]);
     const { token } = useAuth();
     const callApi = useApiCall();
-    const projectName = useSelector((state: RootState) => state.userStorage.selectedProject);
+    const { projectName } = useParams();
     const { maxFileCount, maxBodySize, maxFileSize } = useSelector((state: RootState) => state.networkInfo);
 
     /**

@@ -23,7 +23,7 @@ export default function App() {
                         }
                     />
                     <Route
-                        path="/project"
+                        path="/project/:projectName"
                         element={
                             <ProtectedRoute>
                                 <UserProjectPage />
