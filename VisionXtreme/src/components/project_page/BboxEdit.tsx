@@ -12,9 +12,15 @@ export type SelectedBboxesAction =
 export default function BboxEdit() {
     return (
         <>
-            <BboxList />
-            <LabelManagement />
-            <BboxEditOptions />
+            <div style={{ height: "50%" }}>
+                <BboxList />
+            </div>
+            <div style={{ height: "25%" }}>
+                <BboxEditOptions />
+            </div>
+            <div style={{ height: "25%" }}>
+                <LabelManagement />
+            </div>
         </>
     );
 }

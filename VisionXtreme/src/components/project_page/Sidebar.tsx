@@ -104,7 +104,7 @@ export default function Sidebar() {
             <Button variant="contained" onClick={handleSendLabels}>
                 Send labels
             </Button>
-            <MediumHeader>Uploaded Files:</MediumHeader>
+            <MediumHeader>Uploaded Files</MediumHeader>
             {fileTreeRoot && <FileTree nodes={fileTreeRoot} />}
         </>
     );

@@ -21,8 +21,8 @@ export default function BboxList() {
     const bboxesWithIds = currentFileNodeBboxes.map((bbox) => ({ id: generateBboxId(bbox), bbox: bbox }));
 
     return (
-        <Box className={`${styles.scrollableY}`} height={"70%"}>
-            <MediumHeader>Bounding boxes:</MediumHeader>
+        <Box className={`${styles.scrollableY}`} height={"100%"}>
+            <MediumHeader>Annotations</MediumHeader>
             <ul style={{ padding: "0px" }}>
                 {bboxesWithIds &&
                     bboxesWithIds.map((bboxWithId) => {
@@ -59,6 +59,7 @@ const BboxListElement = memo(({ bbox, checked }: BboxListElementProps) => {
                     handleCheckboxClick();
                 }
             }}
+            // style={{ backgroundColor: "var(--bg-color-default)", color: "var(--font-color-primary)" }}
         >
             <AccordionSummary
                 expandIcon={<ExpandMoreIcon />}

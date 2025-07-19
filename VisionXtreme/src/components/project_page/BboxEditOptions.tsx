@@ -15,7 +15,7 @@ export default function BboxEditOptions() {
     }
 
     return (
-        <Box height={"30%"}>
+        <Box display={"flex"} flexDirection={"column"} height={"100%"} padding={"10px"} gap={"10px"}>
             <MediumHeader>Manage annotations</MediumHeader>
             <Button variant="contained" onClick={() => dispatch(bboxStorageActions.selectAllBboxes())}>
                 Select all
@@ -23,10 +23,10 @@ export default function BboxEditOptions() {
             <Button variant="contained" onClick={() => dispatch(bboxStorageActions.unselectAllBboxes())}>
                 Unselect all
             </Button>
-            <Button variant="contained" onClick={deleteSelectedBboxes}>
+            <Button variant="outlined" color="error" onClick={deleteSelectedBboxes}>
                 Delete selected
             </Button>
-            <Button variant="contained" onClick={deleteAllFileNodeBboxes}>
+            <Button variant="outlined" color="error" onClick={deleteAllFileNodeBboxes}>
                 Delete all
             </Button>
         </Box>
