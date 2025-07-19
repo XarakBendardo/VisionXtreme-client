@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import Header from "../components/project_page/Header";
+import UpperBar from "../components/project_page/UpperBar";
 import MainContent from "../components/project_page/MainContent";
 import styles from "../styles/MainPage.module.css";
 import { useAuth } from "../hooks/useAuth";
@@ -21,7 +21,7 @@ function UserProjectPage() {
 
     return (
         <div className={`${styles.fullParentHeight} ${styles.flexDisplay} ${styles.flexDirColumn}`}>
-            <Header />
+            <UpperBar />
             <MainContent />
         </div>
     );

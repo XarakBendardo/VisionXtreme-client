@@ -1,7 +1,6 @@
 import { Box, Button } from "@mui/material";
 import { useDispatch } from "react-redux";
 import { bboxStorageActions } from "../../store/slices/bboxStorageSlice";
-import styles from "../../styles/MainPage.module.css";
 
 export default function BboxEditOptions() {
     const dispatch = useDispatch();
@@ -15,7 +14,7 @@ export default function BboxEditOptions() {
     }
 
     return (
-        <Box className={`${styles.borderPrimaryTop}`} height={"30%"}>
+        <Box height={"30%"}>
             <h3>Bounding Box Edit Options</h3>
             <Button variant="contained" onClick={() => dispatch(bboxStorageActions.selectAllBboxes())}>
                 Select all
