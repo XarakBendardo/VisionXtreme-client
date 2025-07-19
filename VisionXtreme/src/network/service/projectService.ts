@@ -41,7 +41,21 @@ export async function uploadImagesInChunks(projectName: string, chunks: File[][]
     }
 }
 
-export async function updateLabels(projectName: string, labels: Record<string, Label[]>, token: string | null) {
+export async function updateAnnotations(
+    projectName: string,
+    annotations: Record<string, Annotation[]>,
+    token: string | null,
+) {
+    const response = await fetchApi({
+        path: `/project/update-annotations/${projectName}`,
+        method: "PUT",
+        token: token,
+        body: annotations,
+    });
+    return await response.json();
+}
+
+export async function updateProjectLabels(projectName: string, labels: string[], token: string | null) {
     const response = await fetchApi({
         path: `/project/update-labels/${projectName}`,
         method: "PUT",

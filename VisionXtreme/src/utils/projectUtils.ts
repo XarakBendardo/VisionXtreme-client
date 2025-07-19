@@ -23,7 +23,9 @@ export function putFilesInChunks(files: File[], maxFileCount: number, maxBodySiz
     return chunks;
 }
 
-export function getUpdateLabelsInfo() {
+export function getUpdateLabelsInfo(): {
+    [k: string]: Annotation[];
+} | null {
     const bboxStorage = store.getState().bboxStorage;
     if (bboxStorage.changedFiles.length === 0) {
         return null;

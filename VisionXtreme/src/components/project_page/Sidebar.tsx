@@ -3,12 +3,12 @@ import styles from "../../styles/MainPage.module.css";
 import { FileTree } from "./FileTree";
 import buildFileTree, { FileNode } from "../../utils/FileNode";
 import { useAuth } from "../../hooks/useAuth";
-import { updateLabels, uploadImagesInChunks } from "../../network/service/projectService";
+import { updateAnnotations, updateProjectLabels, uploadImagesInChunks } from "../../network/service/projectService";
 import { useApiCall } from "../../hooks/useApiCall";
 import { useSelector } from "react-redux";
 import { RootState, store } from "../../store/store";
 import { bboxStorageActions } from "../../store/slices/bboxStorageSlice";
-import { getUpdateLabelsInfo, putFilesInChunks } from "../../utils/projectUtils";
+import { getUpdateLabelsInfo as getUpdateAnnotationsInfo, putFilesInChunks } from "../../utils/projectUtils";
 
 /**
  * Sidebar component for uploading and displaying a tree of files.
@@ -65,18 +65,26 @@ export default function Sidebar() {
         }
     }
 
-    function handleSendLabels() {
+    function handleSendAnnotations() {
         if (!files || files.length === 0) {
             alert("No files selected.");
             return;
         }
-        const updateLabelInfo = getUpdateLabelsInfo();
-        if (projectName && updateLabelInfo) {
+        const updateAnnotationsInfo = getUpdateAnnotationsInfo();
+        if (projectName && updateAnnotationsInfo) {
             callApi(
-                updateLabels,
-                [projectName, updateLabelInfo, token],
+                updateAnnotations,
+                [projectName, updateAnnotationsInfo, token],
                 () => store.dispatch(bboxStorageActions.clearChangedFiles()),
-                (error) => alert(`Failed to update labels due to error: ${error.message}`),
+                (error) => alert(`Failed to update annotations due to error: ${error.message}`),
+            );
+        }
+    }
+
+    function handleSendLabels() {
+        if (projectName) {
+            callApi(updateProjectLabels, [projectName, store.getState().bboxStorage.bboxMetadata.labels, token], () =>
+                console.log("Succesfully updated project labels!"),
             );
         }
     }
@@ -91,6 +99,7 @@ export default function Sidebar() {
                 {...{ webkitdirectory: "", directory: "" }}
             />
             <button onClick={handleSendImages}>Send</button>
+            <button onClick={handleSendAnnotations}>Send annotations</button>
             <button onClick={handleSendLabels}>Send labels</button>
             <h3>Uploaded Files:</h3>
             {fileTreeRoot && <FileTree nodes={fileTreeRoot} />}

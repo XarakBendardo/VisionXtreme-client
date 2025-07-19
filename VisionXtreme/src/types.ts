@@ -4,7 +4,7 @@ interface FileUploadInfo {
     maxBodySize: number;
 }
 
-interface Label {
+interface Annotation {
     classIdx: number;
     xCenter: number;
     yCenter: number;
