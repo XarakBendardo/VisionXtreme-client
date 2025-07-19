@@ -1,6 +1,7 @@
 import { Box, Button } from "@mui/material";
 import { useDispatch } from "react-redux";
 import { bboxStorageActions } from "../../store/slices/bboxStorageSlice";
+import { MediumHeader } from "../common/Header";
 
 export default function BboxEditOptions() {
     const dispatch = useDispatch();
@@ -15,7 +16,7 @@ export default function BboxEditOptions() {
 
     return (
         <Box height={"30%"}>
-            <h3>Bounding Box Edit Options</h3>
+            <MediumHeader>Manage annotations</MediumHeader>
             <Button variant="contained" onClick={() => dispatch(bboxStorageActions.selectAllBboxes())}>
                 Select all
             </Button>

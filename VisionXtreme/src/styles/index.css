@@ -1,15 +1,21 @@
+:root {
+    --bg-color-default: rgb(26, 26, 26);
+    --bg-color-menu: rgb(18, 18, 18);
+    --font-color-primary: white;
+}
+
 body,
 html {
     margin: 0;
     padding: 0;
     height: 100vh;
     overflow: hidden;
-    background-color: #262626;
-    color: white;
+    background-color: var(--bg-color-default);
+    color: var(--font-color-primary);
 }
 
 text {
-    color: white;
+    color: var(--font-color-primary);
 }
 
 #root {
@@ -28,7 +34,7 @@ text {
 }
 
 *::-webkit-scrollbar-track {
-    background: #1e1e1e;
+    background: var(--bg-color-menu);
 }
 
 *::-webkit-scrollbar-thumb {
@@ -43,7 +49,7 @@ text {
 /* Firefox */
 * {
     scrollbar-width: thin;
-    scrollbar-color: #4e4e4e #1e1e1e;
+    scrollbar-color: #4e4e4e var(--bg-color-menu);
 }
 
 .headerMedium {

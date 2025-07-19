@@ -45,7 +45,7 @@
 .header {
     align-items: center;
     height: 10%;
-    background-color: #1e1e1e;
+    background-color: var(--bg-color-menu);
 }
 
 .liNoDecorator {

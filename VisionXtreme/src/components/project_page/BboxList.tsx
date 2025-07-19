@@ -8,6 +8,7 @@ import { bboxStorageActions } from "../../store/slices/bboxStorageSlice";
 import styles from "../../styles/MainPage.module.css";
 import BboxLabelSelect from "./BboxLabelSelect";
 import { getLabelName } from "../../utils/storeUtils";
+import { MediumHeader } from "../common/Header";
 
 type BboxListElementProps = {
     bbox: Bbox;
@@ -21,7 +22,7 @@ export default function BboxList() {
 
     return (
         <Box className={`${styles.scrollableY}`} height={"70%"}>
-            <h3>Bounding boxes:</h3>
+            <MediumHeader>Bounding boxes:</MediumHeader>
             <ul style={{ padding: "0px" }}>
                 {bboxesWithIds &&
                     bboxesWithIds.map((bboxWithId) => {

@@ -1,5 +1,4 @@
 import { useState } from "react";
-import styles from "../../styles/MainPage.module.css";
 import { FileTree } from "./FileTree";
 import buildFileTree, { FileNode } from "../../utils/FileNode";
 import { useAuth } from "../../hooks/useAuth";
@@ -10,6 +9,9 @@ import { RootState, store } from "../../store/store";
 import { bboxStorageActions } from "../../store/slices/bboxStorageSlice";
 import { getUpdateLabelsInfo as getUpdateAnnotationsInfo, putFilesInChunks } from "../../utils/projectUtils";
 import { useParams } from "react-router-dom";
+import { Button } from "@mui/material";
+import DirectoryUploader from "./DirectoryUploader";
+import { MediumHeader } from "../common/Header";
 
 /**
  * Sidebar component for uploading and displaying a tree of files.
@@ -32,7 +34,7 @@ export default function Sidebar() {
      *
      * @param event - The file input change event.
      */
-    function handleImageChange(event: React.ChangeEvent<HTMLInputElement>) {
+    function handleDirectoryChange(event: React.ChangeEvent<HTMLInputElement>) {
         const selectedImages = Array.from(event.target.files || []).filter((file) =>
             ["image/png", "image/jpeg"].includes(file.type),
         );
@@ -92,17 +94,17 @@ export default function Sidebar() {
 
     return (
         <>
-            <input
-                type="file"
-                multiple
-                onChange={handleImageChange}
-                className={styles.fileInput}
-                {...{ webkitdirectory: "", directory: "" }}
-            />
-            <button onClick={handleSendImages}>Send</button>
-            <button onClick={handleSendAnnotations}>Send annotations</button>
-            <button onClick={handleSendLabels}>Send labels</button>
-            <h3>Uploaded Files:</h3>
+            <DirectoryUploader handleDirectoryChange={handleDirectoryChange} />
+            <Button variant="contained" onClick={handleSendImages}>
+                Send
+            </Button>
+            <Button variant="contained" onClick={handleSendAnnotations}>
+                Send annotations
+            </Button>
+            <Button variant="contained" onClick={handleSendLabels}>
+                Send labels
+            </Button>
+            <MediumHeader>Uploaded Files:</MediumHeader>
             {fileTreeRoot && <FileTree nodes={fileTreeRoot} />}
         </>
     );
