@@ -1,7 +1,11 @@
 import { Button } from "@mui/material";
 import { MediumHeader } from "../common/Header";
+import { useState } from "react";
+import LabelManagementPopup from "./LabelManagementPopup";
 
 export default function LabelManagement() {
+    const [open, setOpen] = useState(false);
+
     return (
         <div
             style={{
@@ -14,7 +18,10 @@ export default function LabelManagement() {
             }}
         >
             <MediumHeader>Manage labels</MediumHeader>
-            <Button variant="contained">Update labels</Button>
+            <Button variant="contained" onClick={() => setOpen(true)}>
+                Update labels
+            </Button>
+            <LabelManagementPopup open={open} setOpen={setOpen} />
         </div>
     );
 }
