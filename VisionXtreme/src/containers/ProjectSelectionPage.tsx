@@ -54,7 +54,7 @@ export default function ProjectSelectionPage() {
             () => {
                 dispatch(userStorageActions.setProjects({ projects: [...projects, newProjectName] }));
                 dispatch(userStorageActions.setSelectedProject({ project: newProjectName }));
-                navigate("/project");
+                navigate(`/project/${newProjectName}`);
             },
             (error) => {
                 if (error instanceof ApiError && error.status === 409) {
