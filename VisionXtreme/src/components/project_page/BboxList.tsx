@@ -5,7 +5,6 @@ import { useSelector, useDispatch } from "react-redux";
 import { RootState } from "../../store/store";
 import { Bbox, generateBboxId } from "../../utils/Bbox";
 import { bboxStorageActions } from "../../store/slices/bboxStorageSlice";
-import styles from "../../styles/MainPage.module.css";
 import BboxLabelSelect from "./BboxLabelSelect";
 import { getLabelName } from "../../utils/storeUtils";
 import { MediumHeader } from "../common/Header";
@@ -21,7 +20,7 @@ export default function BboxList() {
     const bboxesWithIds = currentFileNodeBboxes.map((bbox) => ({ id: generateBboxId(bbox), bbox: bbox }));
 
     return (
-        <Box className={`${styles.scrollableY}`} height={"100%"}>
+        <div style={{ height: "100%", overflowY: "scroll" }}>
             <MediumHeader>Annotations</MediumHeader>
             <ul style={{ padding: "0px" }}>
                 {bboxesWithIds &&
@@ -35,7 +34,7 @@ export default function BboxList() {
                         );
                     })}
             </ul>
-        </Box>
+        </div>
     );
 }
 
@@ -59,13 +58,12 @@ const BboxListElement = memo(({ bbox, checked }: BboxListElementProps) => {
                     handleCheckboxClick();
                 }
             }}
-            // style={{ backgroundColor: "var(--bg-color-default)", color: "var(--font-color-primary)" }}
         >
             <AccordionSummary
                 expandIcon={<ExpandMoreIcon />}
                 aria-controls={`${id}-content`}
                 id={`${id}-header`}
-                className={styles.liNoDecorator}
+                style={{ listStyleType: "none" }}
             >
                 <Checkbox
                     id={`${id}-checkbox`}
@@ -77,7 +75,7 @@ const BboxListElement = memo(({ bbox, checked }: BboxListElementProps) => {
                 />
                 <Typography>{labelName}</Typography>
             </AccordionSummary>
-            <AccordionDetails className={`${styles.bboxAccordionDetails}`}>
+            <AccordionDetails style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
                 <Typography>
                     X: {bbox.startX}, Y: {bbox.startY}, W: {bbox.rectWidth}, H: {bbox.rectHeight}
                 </Typography>

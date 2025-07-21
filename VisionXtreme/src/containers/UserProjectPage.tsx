@@ -1,7 +1,6 @@
 import { useEffect } from "react";
 import UpperBar from "../components/project_page/UpperBar";
 import MainContent from "../components/project_page/MainContent";
-import styles from "../styles/MainPage.module.css";
 import { useAuth } from "../hooks/useAuth";
 import { getFileUploadInfo } from "../network/service/projectService";
 import { useDispatch } from "react-redux";
@@ -20,7 +19,7 @@ function UserProjectPage() {
     }, []);
 
     return (
-        <div className={`${styles.fullParentHeight} ${styles.flexDisplay} ${styles.flexDirColumn}`}>
+        <div style={{ height: "100%", display: "flex", flexDirection: "column" }}>
             <UpperBar />
             <MainContent />
         </div>

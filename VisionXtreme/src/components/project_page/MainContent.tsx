@@ -1,5 +1,4 @@
 import Grid from "@mui/material/Grid";
-import styles from "../../styles/MainPage.module.css";
 import Sidebar from "./Sidebar";
 import ImageEdit from "./ImageEdit";
 
@@ -10,11 +9,11 @@ import ImageEdit from "./ImageEdit";
  */
 export default function MainContent() {
     return (
-        <Grid container height={"90%"}>
-            <Grid className={`${styles.fullParentHeight} ${styles.scrollable}`} size={2}>
+        <Grid container sx={{ height: "90%" }}>
+            <Grid sx={{ height: "100%", overflow: "scroll" }} size={2}>
                 <Sidebar />
             </Grid>
-            <Grid size={10} className={`${styles.fullParentHeight}`}>
+            <Grid size={10} sx={{ height: "100%" }}>
                 <ImageEdit />
             </Grid>
         </Grid>

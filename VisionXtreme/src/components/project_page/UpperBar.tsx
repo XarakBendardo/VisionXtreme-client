@@ -1,4 +1,4 @@
-import styles from "../../styles/MainPage.module.css";
+import { useTheme } from "@mui/material/styles";
 import { LargeHeader } from "../common/Header";
 
 /**
@@ -6,8 +6,17 @@ import { LargeHeader } from "../common/Header";
  * @component
  */
 export default function UpperBar() {
+    const theme = useTheme();
+
     return (
-        <header className={`${styles.header} ${styles.flexDisplay}`}>
+        <header
+            style={{
+                height: "10%",
+                alignItems: "center",
+                display: "flex",
+                backgroundColor: theme.palette.background.default,
+            }}
+        >
             <LargeHeader>VisionXtreme</LargeHeader>
         </header>
     );
