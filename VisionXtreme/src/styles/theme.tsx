@@ -7,8 +7,8 @@ const theme = createTheme({
             main: "#1976d2",
         },
         background: {
-            default: "rgb(18, 18, 18)",
-            paper: "rgb(26, 26, 26)",
+            paper: "rgb(18, 18, 18)",
+            default: "rgb(26, 26, 26)",
         },
         text: {
             primary: "rgb(255, 255, 255)",

@@ -96,7 +96,7 @@ export default function Sidebar() {
         <>
             <DirectoryUploader handleDirectoryChange={handleDirectoryChange} />
             <Button variant="contained" onClick={handleSendImages}>
-                Send
+                Send images
             </Button>
             <Button variant="contained" onClick={handleSendAnnotations}>
                 Send annotations
