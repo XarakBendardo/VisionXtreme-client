@@ -3,6 +3,10 @@ import { useDispatch } from "react-redux";
 import { FileNode } from "../../utils/FileNode";
 import { bboxStorageActions } from "../../store/slices/bboxStorageSlice";
 import { store } from "../../store/store";
+import { List, ListItem, Typography } from "@mui/material";
+import FolderIcon from "@mui/icons-material/Folder";
+import FolderOpenIcon from "@mui/icons-material/FolderOpen";
+import ImageIcon from "@mui/icons-material/Image";
 
 type FileTreeProps = {
     nodes: Record<string, FileNode>;
@@ -22,13 +26,21 @@ type TreeNodeProps = {
  */
 export function FileTree({ nodes }: FileTreeProps) {
     return (
-        <ul>
+        <List>
             {Object.entries(nodes).map(([name, node]) => (
                 <TreeNode key={name} name={name} node={node} />
             ))}
-        </ul>
+        </List>
     );
 }
+
+const fileTreeNodeHeaderStyle: React.CSSProperties = {
+    cursor: "pointer",
+    display: "flex",
+    flexDirection: "row",
+    gap: "5px",
+    alignItems: "center",
+};
 
 /**
  * Renders a single node in the file tree.
@@ -55,19 +67,21 @@ function TreeNode({ name, node }: TreeNodeProps) {
     }
 
     return (
-        <li>
+        <ListItem>
             {node.type === "file" ? (
-                <span onClick={handleFileClick} style={{ cursor: "pointer" }}>
-                    {name}
-                </span>
+                <div onClick={handleFileClick} style={fileTreeNodeHeaderStyle}>
+                    <ImageIcon />
+                    <Typography>{name}</Typography>
+                </div>
             ) : (
-                <>
-                    <span onClick={handleDirClick} style={{ cursor: "pointer" }}>
-                        {isExpanded ? "📂" : "📁"} {name}
-                    </span>
+                <div>
+                    <div onClick={handleDirClick} style={fileTreeNodeHeaderStyle}>
+                        {isExpanded ? <FolderOpenIcon /> : <FolderIcon />}
+                        <Typography>{name}</Typography>
+                    </div>
                     {isExpanded && <FileTree nodes={node.children} />}
-                </>
+                </div>
             )}
-        </li>
+        </ListItem>
     );
 }
