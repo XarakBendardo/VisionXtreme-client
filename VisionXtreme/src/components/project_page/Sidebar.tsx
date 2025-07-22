@@ -100,7 +100,7 @@ export default function Sidebar() {
                 flexDirection: "column",
             }}
         >
-            <div style={{ display: "flex", flexDirection: "column", padding: "10px" }}>
+            <div style={{ display: "flex", flexDirection: "column", padding: "10px", gap: "10px" }}>
                 <DirectoryUploader handleDirectoryChange={handleDirectoryChange} />
                 <MediumHeader>Uploaded Files</MediumHeader>
             </div>
