@@ -26,6 +26,7 @@ interface LabelManagementPopupProps {
 }
 
 const padding = "15px";
+const MAX_LABEL_LENGHT = 100;
 
 export default function LabelManagementPopup({ open, setOpen }: LabelManagementPopupProps) {
     const labelsInStore = useSelector((state: RootState) => state.bboxStorage.bboxMetadata.labels);
@@ -147,6 +148,9 @@ export default function LabelManagementPopup({ open, setOpen }: LabelManagementP
                                                     </IconButton>
                                                 ),
                                             },
+                                            htmlInput: {
+                                                maxLength: MAX_LABEL_LENGHT,
+                                            },
                                         }}
                                     />
                                     {currentValue === editedLabelInfo?.originalValue ? (
@@ -173,6 +177,11 @@ export default function LabelManagementPopup({ open, setOpen }: LabelManagementP
                         variant="outlined"
                         style={{ width: "100%" }}
                         onChange={(event) => setNewLabel(event.target.value)}
+                        slotProps={{
+                            htmlInput: {
+                                maxLength: MAX_LABEL_LENGHT,
+                            },
+                        }}
                     />
                     <Button variant="contained" onClick={() => handleAddNewLabel(newLabel)}>
                         Add
