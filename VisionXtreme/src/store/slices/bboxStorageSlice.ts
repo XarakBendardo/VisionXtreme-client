@@ -1,6 +1,7 @@
 import { createSlice, PayloadAction } from "@reduxjs/toolkit";
 import { Bbox, bboxEquals } from "../../utils/Bbox";
 import { Label, NewLabel } from "@mui/icons-material";
+import { EditedLabelInfo, NO_LABEL } from "../../types";
 
 interface CurrentFileNodeState {
     filePath: string;
@@ -126,6 +127,12 @@ const bboxStorageSlice = createSlice({
 
         removeLabel: (state, action: PayloadAction<{ label: string }>) => {
             state.bboxMetadata.labels = state.bboxMetadata.labels.filter((l) => l !== action.payload.label);
+        },
+
+        applyLabelModifications: (state, action: PayloadAction<{ modificationInfo: EditedLabelInfo[] }>) => {
+            state.bboxMetadata.labels = action.payload.modificationInfo
+                .filter((labelInfo) => labelInfo.currentValue !== NO_LABEL)
+                .map((labelInfo) => labelInfo.currentValue);
         },
     },
 });

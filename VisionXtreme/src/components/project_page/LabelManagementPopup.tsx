@@ -3,23 +3,17 @@ import DeleteIcon from "@mui/icons-material/Delete";
 import EditIcon from "@mui/icons-material/Edit";
 import CheckIcon from "@mui/icons-material/Check";
 import CloseIcon from "@mui/icons-material/Close";
-import { useSelector } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import { RootState } from "../../store/store";
 import { SmallHeader } from "../common/Header";
 import { bboxStorageActions } from "../../store/slices/bboxStorageSlice";
 import { useState } from "react";
+import { NO_LABEL, EditedLabelInfo } from "../../types";
 
 interface LabelManagementPopupProps {
     open: boolean;
     setOpen: React.Dispatch<React.SetStateAction<boolean>>;
 }
-
-interface EditedLabelInfo {
-    originalValue: string;
-    currentValue: string;
-}
-
-const NO_LABEL = "";
 
 const padding = "15px";
 
@@ -29,8 +23,8 @@ export default function LabelManagementPopup({ open, setOpen }: LabelManagementP
         labelsInStore.map((l) => ({ originalValue: l, currentValue: l })),
     );
     const [editedLabelInfo, setEditedLabelInfo] = useState<EditedLabelInfo | null>(null);
-
     const [newLabel, setNewLabel] = useState("New label");
+    const dispatch = useDispatch();
 
     function labelExists(label: string) {
         for (const labelInfo of labelsInState) {
@@ -55,11 +49,6 @@ export default function LabelManagementPopup({ open, setOpen }: LabelManagementP
                 .map((l) => (l.currentValue === label ? { ...l, currentValue: NO_LABEL } : l))
                 .filter((l) => l.originalValue !== NO_LABEL || l.currentValue !== NO_LABEL);
         });
-    }
-
-    function handleCancel() {
-        setOpen(false);
-        setLabelsInState(labelsInStore.map((l) => ({ originalValue: l, currentValue: l })));
     }
 
     function handleEditedLabelChange(event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) {
@@ -94,7 +83,15 @@ export default function LabelManagementPopup({ open, setOpen }: LabelManagementP
         setEditedLabelInfo(null);
     }
 
-    function handleApply() {}
+    function handleApply() {
+        dispatch(bboxStorageActions.applyLabelModifications({ modificationInfo: labelsInState }));
+        setOpen(false);
+    }
+
+    function handleCancel() {
+        setOpen(false);
+        setLabelsInState(labelsInStore.map((l) => ({ originalValue: l, currentValue: l })));
+    }
 
     return (
         <Dialog
@@ -169,7 +166,7 @@ export default function LabelManagementPopup({ open, setOpen }: LabelManagementP
                 <Button style={{ width: "100px" }} variant="outlined" onClick={handleCancel}>
                     Cancel
                 </Button>
-                <Button style={{ width: "100px" }} variant="contained">
+                <Button style={{ width: "100px" }} variant="contained" onClick={handleApply}>
                     Apply
                 </Button>
             </DialogActions>
