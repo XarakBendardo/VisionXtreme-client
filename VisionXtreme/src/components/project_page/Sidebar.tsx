@@ -93,19 +93,41 @@ export default function Sidebar() {
     }
 
     return (
-        <>
-            <DirectoryUploader handleDirectoryChange={handleDirectoryChange} />
-            <Button variant="contained" onClick={handleSendImages}>
-                Send images
-            </Button>
-            <Button variant="contained" onClick={handleSendAnnotations}>
-                Send annotations
-            </Button>
-            <Button variant="contained" onClick={handleSendLabels}>
-                Send labels
-            </Button>
-            <MediumHeader>Uploaded Files</MediumHeader>
-            {fileTreeRoot && <FileTree nodes={fileTreeRoot} />}
-        </>
+        <div
+            style={{
+                height: "100%",
+                display: "flex",
+                flexDirection: "column",
+            }}
+        >
+            <div style={{ display: "flex", flexDirection: "column", padding: "10px" }}>
+                <DirectoryUploader handleDirectoryChange={handleDirectoryChange} />
+                <MediumHeader>Uploaded Files</MediumHeader>
+            </div>
+            <div
+                style={{
+                    flex: 1,
+                    minHeight: 0, // Important to prevent overflow in flex layouts
+                    overflow: "scroll",
+                    display: "flex",
+                    flexDirection: "column",
+                }}
+            >
+                {fileTreeRoot && <FileTree nodes={fileTreeRoot} />}
+            </div>
+
+            <div style={{ display: "flex", flexDirection: "column", gap: "10px", padding: "10px" }}>
+                <MediumHeader>Send work</MediumHeader>
+                <Button variant="contained" onClick={handleSendImages}>
+                    Send images
+                </Button>
+                <Button variant="contained" onClick={handleSendAnnotations}>
+                    Send annotations
+                </Button>
+                <Button variant="contained" onClick={handleSendLabels}>
+                    Send labels
+                </Button>
+            </div>
+        </div>
     );
 }

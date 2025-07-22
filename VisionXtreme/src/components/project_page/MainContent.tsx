@@ -10,7 +10,7 @@ import ImageEdit from "./ImageEdit";
 export default function MainContent() {
     return (
         <Grid container sx={{ height: "90%" }}>
-            <Grid sx={{ height: "100%", overflow: "scroll" }} size={2}>
+            <Grid sx={{ height: "100%" }} size={2}>
                 <Sidebar />
             </Grid>
             <Grid size={10} sx={{ height: "100%" }}>

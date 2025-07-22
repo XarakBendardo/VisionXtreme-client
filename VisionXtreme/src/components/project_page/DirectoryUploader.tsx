@@ -1,4 +1,5 @@
 import { Button } from "@mui/material";
+import DriveFolderUploadIcon from "@mui/icons-material/DriveFolderUpload";
 
 export default function DirectoryUploader({
     handleDirectoryChange,
@@ -16,7 +17,8 @@ export default function DirectoryUploader({
                 style={{ display: "none" }}
             />
             <label htmlFor="folder-upload">
-                <Button variant="contained" component="span">
+                <Button style={{ width: "100%" }} variant="contained" component="span">
+                    <DriveFolderUploadIcon />
                     Upload Folder
                 </Button>
             </label>
