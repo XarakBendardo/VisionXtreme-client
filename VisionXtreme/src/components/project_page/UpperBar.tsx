@@ -14,7 +14,7 @@ export default function UpperBar() {
                 height: "10%",
                 alignItems: "center",
                 display: "flex",
-                backgroundColor: theme.palette.background.default,
+                backgroundColor: theme.palette.background.paper,
             }}
         >
             <LargeHeader>VisionXtreme</LargeHeader>

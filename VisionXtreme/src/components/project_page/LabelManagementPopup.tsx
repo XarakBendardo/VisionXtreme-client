@@ -1,4 +1,14 @@
-import { Button, Dialog, DialogActions, DialogContent, IconButton, List, ListItem, TextField } from "@mui/material";
+import {
+    Button,
+    Dialog,
+    DialogActions,
+    DialogContent,
+    IconButton,
+    List,
+    ListItem,
+    TextField,
+    useTheme,
+} from "@mui/material";
 import DeleteIcon from "@mui/icons-material/Delete";
 import EditIcon from "@mui/icons-material/Edit";
 import CheckIcon from "@mui/icons-material/Check";
@@ -25,6 +35,8 @@ export default function LabelManagementPopup({ open, setOpen }: LabelManagementP
     const [editedLabelInfo, setEditedLabelInfo] = useState<EditedLabelInfo | null>(null);
     const [newLabel, setNewLabel] = useState("New label");
     const dispatch = useDispatch();
+
+    const theme = useTheme();
 
     useEffect(() => {
         setLabelsInState(labelsInStore.map((l) => ({ originalValue: l, currentValue: l })));
@@ -109,7 +121,7 @@ export default function LabelManagementPopup({ open, setOpen }: LabelManagementP
             }}
             closeAfterTransition={false} // to surpress aria-hidden warning
         >
-            <DialogContent style={{ padding: padding }}>
+            <DialogContent style={{ padding: padding, backgroundColor: theme.palette.background.default }}>
                 <SmallHeader>Edit labels</SmallHeader>
                 <List style={{ width: "100%", maxHeight: "300px", overflowY: "scroll" }}>
                     {labelsInState.map(
@@ -167,7 +179,13 @@ export default function LabelManagementPopup({ open, setOpen }: LabelManagementP
                     </Button>
                 </div>
             </DialogContent>
-            <DialogActions style={{ justifyContent: "space-between", padding: padding }}>
+            <DialogActions
+                style={{
+                    justifyContent: "space-between",
+                    padding: padding,
+                    backgroundColor: theme.palette.background.default,
+                }}
+            >
                 <Button style={{ width: "100px" }} variant="outlined" onClick={handleCancel}>
                     Cancel
                 </Button>
