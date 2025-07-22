@@ -12,13 +12,13 @@ export type SelectedBboxesAction =
 export default function BboxEdit() {
     return (
         <>
-            <div style={{ height: "50%" }}>
+            <div style={{ flex: 1, overflowY: "scroll" }}>
                 <BboxList />
             </div>
-            <div style={{ height: "25%" }}>
+            <div>
                 <BboxEditOptions />
             </div>
-            <div style={{ height: "25%" }}>
+            <div>
                 <LabelManagement />
             </div>
         </>
