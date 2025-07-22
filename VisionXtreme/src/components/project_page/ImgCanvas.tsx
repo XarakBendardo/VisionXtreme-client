@@ -25,6 +25,7 @@ export default function ImgCanvas() {
     const currentFileNode = useSelector((state: RootState) => state.bboxStorage.currentFileNode);
     const currentFileNodeBboxes = useSelector((state: RootState) => state.bboxStorage.currentFileNode.bboxes);
     const labelColors = useSelector((state: RootState) => state.bboxStorage.bboxMetadata.labelColors);
+    const labels = useSelector((state: RootState) => state.bboxStorage.bboxMetadata.labels);
 
     useEffect(loadCurrentFileNodeData, [currentFileNode.fileURL]);
     useEffect(redrawCanvas, [currentImg, currentFileNodeBboxes]);
@@ -44,7 +45,8 @@ export default function ImgCanvas() {
         };
     }
 
-    function getLabelColor(labelIndex: number): string {
+    function getLabelColor(label: string): string {
+        const labelIndex = labels.indexOf(label);
         if (labelIndex < 0 || labelIndex >= labelColors.length) {
             return "black";
         }
@@ -61,7 +63,7 @@ export default function ImgCanvas() {
             }
 
             for (let bbox of currentFileNodeBboxes) {
-                ctx.strokeStyle = getLabelColor(bbox.labelIndex);
+                ctx.strokeStyle = getLabelColor(bbox.label);
                 ctx.lineWidth = bbox.isSelected ? BboxBorderWidth.bolded : BboxBorderWidth.default;
                 ctx.strokeRect(bbox.startX, bbox.startY, bbox.rectWidth, bbox.rectHeight);
             }
@@ -81,13 +83,13 @@ export default function ImgCanvas() {
 
     function startNewBboxDrawing(event: React.MouseEvent<HTMLCanvasElement>): void {
         const [mouseX, mouseY] = [event.nativeEvent.offsetX, event.nativeEvent.offsetY];
-        const labelIdx = -1;
+        const label = "Unknown";
         const bbox = {
             startX: mouseX,
             startY: mouseY,
             rectWidth: 0,
             rectHeight: 0,
-            labelIndex: labelIdx,
+            label: label,
             isSelected: true,
         };
         currentBboxInfo.current = new ClickedBboxInfo(

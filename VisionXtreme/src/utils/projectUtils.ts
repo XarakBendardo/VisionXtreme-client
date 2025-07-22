@@ -1,4 +1,5 @@
 import { store } from "../store/store";
+import { Annotation } from "../types";
 
 export function putFilesInChunks(files: File[], maxFileCount: number, maxBodySize: number) {
     let currentChunk: File[] = [];
@@ -34,7 +35,7 @@ export function getUpdateLabelsInfo(): {
         bboxStorage.changedFiles.map((fileName) => [
             fileName,
             bboxStorage.storage[fileName].map((bbox) => ({
-                classIdx: bbox.labelIndex,
+                classIdx: bboxStorage.bboxMetadata.labels.indexOf(bbox.label),
                 xCenter: bbox.startX,
                 yCenter: bbox.startY,
                 width: bbox.rectWidth,

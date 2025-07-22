@@ -133,6 +133,14 @@ const bboxStorageSlice = createSlice({
             state.bboxMetadata.labels = action.payload.modificationInfo
                 .filter((labelInfo) => labelInfo.currentValue !== NO_LABEL)
                 .map((labelInfo) => labelInfo.currentValue);
+            const labelsToDelete = new Set(
+                action.payload.modificationInfo
+                    .filter((labelInfo) => labelInfo.currentValue === NO_LABEL)
+                    .map((labelInfo) => labelInfo.originalValue),
+            );
+            // for (const fileName in state.storage) {
+            //     state.storage[fileName] = state.storage[fileName].filter((bbox) => labelsToDelete.has(bbox.l));
+            // }
         },
     },
 });

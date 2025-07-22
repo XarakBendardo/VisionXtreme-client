@@ -6,7 +6,7 @@ export interface Bbox {
     startY: number;
     rectWidth: number;
     rectHeight: number;
-    labelIndex: number;
+    label: string;
     isSelected: boolean;
 }
 
@@ -57,12 +57,12 @@ export function normalizeBbox(bbox: Bbox): Bbox {
  * Represents possible positions of the mouse relative to a bounding box.
  */
 export enum bboxMousePosition {
-    outside = 'outside',
-    inside = 'inside',
-    leftBound = 'left',
-    rightBound = 'right',
-    topBound = 'top',
-    bottomBound = 'bottom',
+    outside = "outside",
+    inside = "inside",
+    leftBound = "left",
+    rightBound = "right",
+    topBound = "top",
+    bottomBound = "bottom",
 }
 
 /**
@@ -145,7 +145,7 @@ export function getClickedBboxInfo(bboxes: Bbox[], mouseX: number, mouseY: numbe
  * Types of manipulation that can be performed on a Bbox.
  */
 export enum bboxManipulationType {
-    none = 'none',
-    drawNew = 'create',
-    resize = 'resize',
+    none = "none",
+    drawNew = "create",
+    resize = "resize",
 }

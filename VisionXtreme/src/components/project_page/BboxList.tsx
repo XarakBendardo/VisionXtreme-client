@@ -6,7 +6,6 @@ import { RootState } from "../../store/store";
 import { Bbox, generateBboxId } from "../../utils/Bbox";
 import { bboxStorageActions } from "../../store/slices/bboxStorageSlice";
 import BboxLabelSelect from "./BboxLabelSelect";
-import { getLabelName } from "../../utils/storeUtils";
 import { MediumHeader } from "../common/Header";
 
 type BboxListElementProps = {
@@ -41,7 +40,6 @@ export default function BboxList() {
 const BboxListElement = memo(({ bbox, checked }: BboxListElementProps) => {
     const dispatch = useDispatch();
     const id = generateBboxId(bbox);
-    const labelName = getLabelName(bbox.labelIndex);
 
     function handleCheckboxClick() {
         if (bbox.isSelected) {
@@ -73,7 +71,7 @@ const BboxListElement = memo(({ bbox, checked }: BboxListElementProps) => {
                         handleCheckboxClick();
                     }}
                 />
-                <Typography>{labelName}</Typography>
+                <Typography>{bbox.label}</Typography>
             </AccordionSummary>
             <AccordionDetails style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
                 <Typography>

@@ -1,4 +1,5 @@
 import { fetchApi, uploadFiles } from "../api";
+import { Annotation, FileUploadInfo } from "../../types";
 
 export async function getUserProjects(token: string | null): Promise<string[]> {
     const response = await fetchApi({
