@@ -7,7 +7,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { RootState } from "../../store/store";
 import { SmallHeader } from "../common/Header";
 import { bboxStorageActions } from "../../store/slices/bboxStorageSlice";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { NO_LABEL, EditedLabelInfo } from "../../types";
 
 interface LabelManagementPopupProps {
@@ -25,6 +25,11 @@ export default function LabelManagementPopup({ open, setOpen }: LabelManagementP
     const [editedLabelInfo, setEditedLabelInfo] = useState<EditedLabelInfo | null>(null);
     const [newLabel, setNewLabel] = useState("New label");
     const dispatch = useDispatch();
+
+    useEffect(() => {
+        setLabelsInState(labelsInStore.map((l) => ({ originalValue: l, currentValue: l })));
+        setEditedLabelInfo(null);
+    }, [open]);
 
     function labelExists(label: string) {
         for (const labelInfo of labelsInState) {
@@ -89,8 +94,8 @@ export default function LabelManagementPopup({ open, setOpen }: LabelManagementP
     }
 
     function handleCancel() {
-        setOpen(false);
         setLabelsInState(labelsInStore.map((l) => ({ originalValue: l, currentValue: l })));
+        setOpen(false);
     }
 
     return (

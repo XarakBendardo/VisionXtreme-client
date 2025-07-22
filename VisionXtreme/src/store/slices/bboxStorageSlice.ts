@@ -133,14 +133,22 @@ const bboxStorageSlice = createSlice({
             state.bboxMetadata.labels = action.payload.modificationInfo
                 .filter((labelInfo) => labelInfo.currentValue !== NO_LABEL)
                 .map((labelInfo) => labelInfo.currentValue);
-            const labelsToDelete = new Set(
-                action.payload.modificationInfo
-                    .filter((labelInfo) => labelInfo.currentValue === NO_LABEL)
-                    .map((labelInfo) => labelInfo.originalValue),
+            const replacements = Object.fromEntries(
+                action.payload.modificationInfo.map((labelInfo) => [labelInfo.originalValue, labelInfo.currentValue]),
             );
-            // for (const fileName in state.storage) {
-            //     state.storage[fileName] = state.storage[fileName].filter((bbox) => labelsToDelete.has(bbox.l));
-            // }
+            for (const fileName in state.storage) {
+                state.storage[fileName] = state.storage[fileName].filter(
+                    (bbox) => replacements[bbox.label] !== NO_LABEL,
+                );
+
+                for (const bbox of state.storage[fileName]) {
+                    const replacement = replacements[bbox.label];
+                    if (bbox.label !== replacement) {
+                        bbox.label = replacement;
+                    }
+                }
+            }
+            state.currentFileNode.bboxes = state.storage[state.currentFileNode.filePath] || [];
         },
     },
 });
