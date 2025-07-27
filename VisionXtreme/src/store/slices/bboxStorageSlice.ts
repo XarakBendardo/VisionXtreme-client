@@ -1,7 +1,6 @@
 import { createSlice, PayloadAction } from "@reduxjs/toolkit";
 import { Bbox, bboxEquals } from "../../utils/Bbox";
-import { Label, NewLabel } from "@mui/icons-material";
-import { EditedLabelInfo, NO_LABEL } from "../../types";
+import { EditedLabelInfo, FileNode, NO_LABEL } from "../../types";
 
 interface CurrentFileNodeState {
     filePath: string;
@@ -19,6 +18,7 @@ interface BBoxStorageState {
     changedFiles: string[];
     currentFileNode: CurrentFileNodeState;
     bboxMetadata: BboxMetadataState;
+    fileNodeTree: Record<string, FileNode>;
 }
 
 const initialState: BBoxStorageState = {
@@ -33,6 +33,7 @@ const initialState: BBoxStorageState = {
         labels: ["label1", "label2", "label3", "label4", "label5", "label6", "label7", "Unknown"],
         labelColors: ["red", "green", "blue", "yellow", "violet", "aqua", "grey"],
     },
+    fileNodeTree: {},
 };
 
 function markCurrentFileNodeAsChanged(state: BBoxStorageState) {
@@ -131,8 +132,10 @@ const bboxStorageSlice = createSlice({
 
         applyLabelModifications: (state, action: PayloadAction<{ modificationInfo: EditedLabelInfo[] }>) => {
             state.bboxMetadata.labels = action.payload.modificationInfo
-                .filter((labelInfo) => labelInfo.currentValue !== NO_LABEL)
-                .map((labelInfo) => labelInfo.currentValue);
+                .filter((labelInfo) => labelInfo.currentValue !== NO_LABEL) // deleted
+                .map((labelInfo) => labelInfo.currentValue); // updated and new
+
+            //@TODO maybe replacement object should be payload here
             const replacements = Object.fromEntries(
                 action.payload.modificationInfo.map((labelInfo) => [labelInfo.originalValue, labelInfo.currentValue]),
             );
@@ -149,6 +152,10 @@ const bboxStorageSlice = createSlice({
                 }
             }
             state.currentFileNode.bboxes = state.storage[state.currentFileNode.filePath] || [];
+        },
+
+        setFileNodeTree(state, action: PayloadAction<{ fileTree: Record<string, FileNode> }>) {
+            state.fileNodeTree = action.payload.fileTree;
         },
     },
 });

@@ -3,7 +3,7 @@ import { FileTree } from "./FileTree";
 import { useAuth } from "../../hooks/useAuth";
 import { updateAnnotations, updateProjectLabels, uploadImagesInChunks } from "../../network/service/projectService";
 import { useApiCall } from "../../hooks/useApiCall";
-import { useSelector } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import { RootState, store } from "../../store/store";
 import { bboxStorageActions } from "../../store/slices/bboxStorageSlice";
 import { getUpdateLabelsInfo as getUpdateAnnotationsInfo, putFilesInChunks } from "../../utils/projectUtils";
@@ -11,30 +11,17 @@ import { useParams } from "react-router-dom";
 import { Button } from "@mui/material";
 import DirectoryUploader from "./DirectoryUploader";
 import { MediumHeader } from "../common/Header";
-import { FileNode } from "../../types";
 import buildFileTree from "../../utils/FileNode";
 
-/**
- * Sidebar component for uploading and displaying a tree of files.
- * Allows users to select a directory of files which are then displayed in a hierarchical view.
- *
- * @component
- * @param props - Props containing the function to update the selected FileNode.
- */
 export default function Sidebar() {
-    const [fileTreeRoot, setFileTreeRoot] = useState<Record<string, FileNode> | null>(null);
     const [files, setFiles] = useState<File[]>([]);
     const { token } = useAuth();
     const callApi = useApiCall();
+    const dispatch = useDispatch();
     const { projectName } = useParams();
     const { maxFileCount, maxBodySize, maxFileSize } = useSelector((state: RootState) => state.networkInfo);
+    const fileTree = useSelector((state: RootState) => state.bboxStorage.fileNodeTree);
 
-    /**
-     * Handles changes to the file input.
-     * Builds a file tree structure from the selected files and updates the state.
-     *
-     * @param event - The file input change event.
-     */
     function handleDirectoryChange(event: React.ChangeEvent<HTMLInputElement>) {
         const selectedImages = Array.from(event.target.files || []).filter((file) =>
             ["image/png", "image/jpeg"].includes(file.type),
@@ -55,7 +42,7 @@ export default function Sidebar() {
         }
         setFiles(filteredImages);
         const fileTreeRoot = buildFileTree(filteredImages);
-        setFileTreeRoot(fileTreeRoot);
+        dispatch(bboxStorageActions.setFileNodeTree({ fileTree: fileTreeRoot }));
     }
 
     async function handleSendImages() {
@@ -114,7 +101,7 @@ export default function Sidebar() {
                     flexDirection: "column",
                 }}
             >
-                {fileTreeRoot && <FileTree nodes={fileTreeRoot} />}
+                <FileTree nodes={fileTree} />
             </div>
 
             <div style={{ display: "flex", flexDirection: "column", gap: "10px", padding: "10px" }}>
