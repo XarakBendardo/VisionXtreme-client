@@ -2,12 +2,13 @@ import { Button, TextField, Typography } from "@mui/material";
 import { useState } from "react";
 import { useApiCall } from "../../hooks/useApiCall";
 import { createProject } from "../../network/service/projectService";
-import { useDispatch } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../../hooks/useAuth";
 import { userStorageActions } from "../../store/slices/userStorageSlice";
 import { ApiError } from "../../network/api";
 import DirectoryUploader from "../project_page/DirectoryUploader";
+import { RootState } from "../../store/store";
 
 interface NewProjectFormProps {
     setCreateNewProject: (value: React.SetStateAction<boolean>) => void;
@@ -19,11 +20,18 @@ export default function NewProjectForm({ setCreateNewProject }: NewProjectFormPr
     const dispatch = useDispatch();
     const navigate = useNavigate();
     const { token } = useAuth();
+    const [files, setFiles] = useState<File[]>([]);
+    const { maxFileCount, maxBodySize } = useSelector((state: RootState) => state.networkInfo);
 
     function handleUploadCreateProject() {
+        if (files.length === 0) {
+            alert("No files selected. Please, select a directory of images to upload.");
+            return;
+        }
+
         callApi(
             createProject,
-            [newProjectName, token],
+            [newProjectName, files, token],
             () => {
                 dispatch(userStorageActions.addProject({ project: newProjectName }));
                 dispatch(userStorageActions.setSelectedProject({ project: newProjectName }));
@@ -54,7 +62,7 @@ export default function NewProjectForm({ setCreateNewProject }: NewProjectFormPr
                 variant="outlined"
                 style={{ width: "100%" }}
             />
-            <DirectoryUploader />
+            <DirectoryUploader setFiles={setFiles} />
             <Button style={{ width: "100%" }} variant="contained" onClick={handleUploadCreateProject}>
                 Create
             </Button>

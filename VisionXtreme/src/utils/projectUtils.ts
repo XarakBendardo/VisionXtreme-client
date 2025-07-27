@@ -20,7 +20,6 @@ export function putFilesInChunks(files: File[], maxFileCount: number, maxBodySiz
         }
     }
     chunks.push(currentChunk);
-    console.log(chunks);
     return chunks;
 }
 

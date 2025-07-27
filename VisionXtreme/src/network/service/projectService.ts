@@ -1,5 +1,6 @@
 import { fetchApi, uploadFiles } from "../api";
 import { Annotation, FileUploadInfo } from "../../types";
+import { putFilesInChunks } from "../../utils/projectUtils";
 
 export async function getUserProjects(token: string | null): Promise<string[]> {
     const response = await fetchApi({
@@ -10,7 +11,7 @@ export async function getUserProjects(token: string | null): Promise<string[]> {
     return await response.json();
 }
 
-export async function createProject(projectName: string, token: string | null): Promise<string> {
+async function registerProject(projectName: string, token: string | null): Promise<string> {
     const response = await fetchApi({
         path: "/project/create",
         method: "POST",
@@ -29,7 +30,7 @@ export async function getFileUploadInfo(token: string | null): Promise<FileUploa
     return await response.json();
 }
 
-export async function uploadImagesInChunks(projectName: string, chunks: File[][], token: string | null) {
+async function uploadImagesInChunks(projectName: string, chunks: File[][], token: string | null) {
     for (let chunkNum = 0; chunkNum < chunks.length; ++chunkNum) {
         await uploadFiles({
             path: `/project/upload-images-chunk/${projectName}`,
@@ -40,6 +41,13 @@ export async function uploadImagesInChunks(projectName: string, chunks: File[][]
             token: token,
         });
     }
+}
+
+export async function createProject(projectName: string, files: File[], token: string | null) {
+    await registerProject(projectName, token);
+    const fileUploadInfo = await getFileUploadInfo(token);
+    const chunks = putFilesInChunks(files, fileUploadInfo.maxFileCount, fileUploadInfo.maxBodySize);
+    await uploadImagesInChunks(projectName, chunks, token);
 }
 
 export async function updateAnnotations(

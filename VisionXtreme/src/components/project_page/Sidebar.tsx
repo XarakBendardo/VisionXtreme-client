@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { FileTree } from "./FileTree";
 import { useAuth } from "../../hooks/useAuth";
-import { updateAnnotations, updateProjectLabels, uploadImagesInChunks } from "../../network/service/projectService";
+import { updateAnnotations, updateProjectLabels } from "../../network/service/projectService";
 import { useApiCall } from "../../hooks/useApiCall";
 import { useSelector } from "react-redux";
 import { RootState, store } from "../../store/store";
@@ -16,17 +16,12 @@ export default function Sidebar() {
     const { token } = useAuth();
     const callApi = useApiCall();
     const { projectName } = useParams();
-    const { maxFileCount, maxBodySize, maxFileSize } = useSelector((state: RootState) => state.networkInfo);
     const fileTree = useSelector((state: RootState) => state.bboxStorage.fileNodeTree);
 
     async function handleSendImages() {
         if (!files || files.length === 0) {
             alert("No files selected.");
             return;
-        }
-        if (projectName) {
-            const chunks = putFilesInChunks(files, maxFileCount, maxBodySize);
-            callApi(uploadImagesInChunks, [projectName, chunks, token], () => alert("Images succesfully uploaded!"));
         }
     }
 

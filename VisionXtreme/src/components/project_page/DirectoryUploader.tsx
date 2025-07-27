@@ -4,8 +4,11 @@ import { useState } from "react";
 import { useSelector } from "react-redux";
 import { RootState } from "../../store/store";
 
-export default function DirectoryUploader() {
-    const [files, setFiles] = useState<File[]>([]);
+interface DirectoryUploaderProps {
+    setFiles: (file: File[]) => void;
+}
+
+export default function DirectoryUploader({ setFiles }: DirectoryUploaderProps) {
     const [selectedDirectory, setSelectedDirectory] = useState<string | null>(null);
     const { maxFileSize } = useSelector((state: RootState) => state.networkInfo);
 
