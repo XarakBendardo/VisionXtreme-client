@@ -1,0 +1,65 @@
+import { Button, TextField, Typography } from "@mui/material";
+import { useState } from "react";
+import { useApiCall } from "../../hooks/useApiCall";
+import { createProject } from "../../network/service/projectService";
+import { useDispatch } from "react-redux";
+import { useNavigate } from "react-router-dom";
+import { useAuth } from "../../hooks/useAuth";
+import { userStorageActions } from "../../store/slices/userStorageSlice";
+import { ApiError } from "../../network/api";
+
+interface NewProjectFormProps {
+    setCreateNewProject: (value: React.SetStateAction<boolean>) => void;
+}
+
+export default function NewProjectForm({ setCreateNewProject }: NewProjectFormProps) {
+    const [newProjectName, setNewProjectName] = useState("");
+
+    const callApi = useApiCall();
+    const dispatch = useDispatch();
+    const navigate = useNavigate();
+    const { token } = useAuth();
+
+    function handleUploadCreateProject() {
+        callApi(
+            createProject,
+            [newProjectName, token],
+            () => {
+                dispatch(userStorageActions.addProject({ project: newProjectName }));
+                dispatch(userStorageActions.setSelectedProject({ project: newProjectName }));
+                navigate(`/project/${newProjectName}`);
+            },
+            (error) => {
+                if (error instanceof ApiError && error.status === 409) {
+                    alert("Project with this name already exists. Please choose a different name.");
+                } else {
+                    console.error("Error creating project:", error);
+                    alert("An error occurred while creating the project. Please try again.");
+                }
+            },
+        );
+    }
+
+    return (
+        <>
+            <Typography variant="h4" gutterBottom>
+                Create new project
+            </Typography>
+
+            <TextField
+                id="new-project-name-text-field"
+                label="Project name"
+                value={newProjectName}
+                onChange={(event) => setNewProjectName(event.target.value)}
+                variant="outlined"
+                style={{ width: "100%" }}
+            />
+            <Button style={{ width: "100%" }} variant="contained" onClick={handleUploadCreateProject}>
+                Create
+            </Button>
+            <Button style={{ width: "100%" }} variant="outlined" onClick={() => setCreateNewProject(false)}>
+                Back
+            </Button>
+        </>
+    );
+}

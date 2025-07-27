@@ -1,71 +1,25 @@
-import { Box, Typography, Select, MenuItem, FormControl, InputLabel, Button, TextField } from "@mui/material";
-import { useDispatch, useSelector } from "react-redux";
+import { Box, useTheme } from "@mui/material";
+import { useDispatch } from "react-redux";
 import { userStorageActions } from "../store/slices/userStorageSlice";
-import { RootState } from "../store/store";
 import { useEffect, useState } from "react";
 import { useAuth } from "../hooks/useAuth";
-import { useNavigate } from "react-router-dom";
-import { createProject, getUserProjects } from "../network/service/projectService";
+import { getUserProjects } from "../network/service/projectService";
 import { useApiCall } from "../hooks/useApiCall";
-import { ApiError } from "../network/api";
+import NewProjectForm from "../components/project_selection_page/NewProjectForm";
+import SelectProjectForm from "../components/project_selection_page/SelectProjectForm";
 
 export default function ProjectSelectionPage() {
-    const projects = useSelector((state: RootState) => state.userStorage.projects);
-    const selectedProject = useSelector((state: RootState) => state.userStorage.selectedProject);
     const [createNewProject, setCreateNewProject] = useState(false);
-    const [newProjectName, setNewProjectName] = useState("");
     const dispatch = useDispatch();
     const { token } = useAuth();
     const callApi = useApiCall();
-    const navigate = useNavigate();
+    const theme = useTheme();
 
     useEffect(() => {
         callApi(getUserProjects, [token], (projects) => {
             dispatch(userStorageActions.setProjects({ projects: projects }));
         });
     }, []);
-
-    function handleChange(project: string | null) {
-        if (project) {
-            dispatch(userStorageActions.setSelectedProject({ project: project }));
-        }
-    }
-
-    function handleSelectButtonClick() {
-        if (selectedProject) {
-            navigate(`/project/${selectedProject}`);
-        }
-    }
-
-    function handleCreateNewProjectButtonClick() {
-        if (!createNewProject) {
-            setCreateNewProject(true);
-        }
-    }
-
-    function handleBackButtonClick() {
-        setCreateNewProject(false);
-    }
-
-    function handleUploadCreateProject() {
-        callApi(
-            createProject,
-            [newProjectName, token],
-            () => {
-                dispatch(userStorageActions.setProjects({ projects: [...projects, newProjectName] }));
-                dispatch(userStorageActions.setSelectedProject({ project: newProjectName }));
-                navigate(`/project/${newProjectName}`);
-            },
-            (error) => {
-                if (error instanceof ApiError && error.status === 409) {
-                    alert("Project with this name already exists. Please choose a different name.");
-                } else {
-                    console.error("Error creating project:", error);
-                    alert("An error occurred while creating the project. Please try again.");
-                }
-            },
-        );
-    }
 
     return (
         <Box
@@ -79,7 +33,7 @@ export default function ProjectSelectionPage() {
             <Box
                 gap={2}
                 width={"400px"}
-                bgcolor={"rgb(18, 18, 18)"}
+                bgcolor={theme.palette.background.paper}
                 display={"flex"}
                 flexDirection={"column"}
                 alignItems={"center"}
@@ -89,67 +43,9 @@ export default function ProjectSelectionPage() {
                 border={"rgba(189, 189, 189, 0.4) solid 1px"}
             >
                 {createNewProject ? (
-                    <>
-                        <Typography variant="h4" gutterBottom>
-                            Create new project
-                        </Typography>
-
-                        <TextField
-                            id="new-project-name-text-field"
-                            label="Project name"
-                            value={newProjectName}
-                            onChange={(event) => setNewProjectName(event.target.value)}
-                            variant="outlined"
-                            style={{ width: "100%" }}
-                        />
-                        <Button style={{ width: "100%" }} variant="contained" onClick={handleUploadCreateProject}>
-                            Create
-                        </Button>
-                        <Button style={{ width: "100%" }} variant="outlined" onClick={handleBackButtonClick}>
-                            Back
-                        </Button>
-                    </>
+                    <NewProjectForm setCreateNewProject={setCreateNewProject} />
                 ) : (
-                    <>
-                        <Typography variant="h4" gutterBottom>
-                            Select a project
-                        </Typography>
-
-                        <FormControl sx={{ width: "100%" }}>
-                            <InputLabel id="project-select-label" component="span">
-                                Project
-                            </InputLabel>
-                            <Select
-                                labelId="project-select-label"
-                                id="project-select"
-                                name="project-select"
-                                value={selectedProject || ""}
-                                label="Project"
-                                onChange={(event) => handleChange(event.target.value)}
-                            >
-                                {projects.map((project) => (
-                                    <MenuItem key={project} value={project}>
-                                        {project}
-                                    </MenuItem>
-                                ))}
-                            </Select>
-                        </FormControl>
-                        <Button
-                            style={{ width: "100%" }}
-                            variant="contained"
-                            disabled={!selectedProject}
-                            onClick={handleSelectButtonClick}
-                        >
-                            Select
-                        </Button>
-                        <Button
-                            style={{ width: "100%" }}
-                            variant="outlined"
-                            onClick={handleCreateNewProjectButtonClick}
-                        >
-                            Create new project
-                        </Button>
-                    </>
+                    <SelectProjectForm setCreateNewProject={setCreateNewProject} />
                 )}
             </Box>
         </Box>
