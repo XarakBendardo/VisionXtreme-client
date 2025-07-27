@@ -1,11 +1,37 @@
-import { Button } from "@mui/material";
+import { Button, Typography } from "@mui/material";
 import DriveFolderUploadIcon from "@mui/icons-material/DriveFolderUpload";
+import { useState } from "react";
+import { useSelector } from "react-redux";
+import { RootState } from "../../store/store";
 
-export default function DirectoryUploader({
-    handleDirectoryChange,
-}: {
-    handleDirectoryChange: React.ChangeEventHandler<HTMLInputElement> | undefined;
-}) {
+export default function DirectoryUploader() {
+    const [files, setFiles] = useState<File[]>([]);
+    const [selectedDirectory, setSelectedDirectory] = useState<string | null>(null);
+    const { maxFileSize } = useSelector((state: RootState) => state.networkInfo);
+
+    function handleDirectoryChange(event: React.ChangeEvent<HTMLInputElement>) {
+        const selectedImages = Array.from(event.target.files || []).filter((file) =>
+            ["image/png", "image/jpeg"].includes(file.type),
+        );
+        const filteredImages: File[] = [];
+        const ommitedImages: string[] = [];
+        selectedImages.forEach((img) => {
+            if (img.size > maxFileSize) {
+                ommitedImages.push(img.webkitRelativePath);
+            } else {
+                filteredImages.push(img);
+            }
+        });
+        if (ommitedImages.length > 0) {
+            alert(
+                `Following files were ommited due to exceeding maximum file size of ${maxFileSize} bytes:\n${ommitedImages.join(",\n")}`,
+            );
+        }
+        const directoryName = filteredImages[0].webkitRelativePath.split("/")[0];
+        setSelectedDirectory(directoryName);
+        setFiles(filteredImages);
+    }
+
     return (
         <>
             <input
@@ -22,6 +48,7 @@ export default function DirectoryUploader({
                     Upload Folder
                 </Button>
             </label>
+            {selectedDirectory && <Typography>Selected directory: {selectedDirectory}</Typography>}
         </>
     );
 }

@@ -7,6 +7,7 @@ import { useNavigate } from "react-router-dom";
 import { useAuth } from "../../hooks/useAuth";
 import { userStorageActions } from "../../store/slices/userStorageSlice";
 import { ApiError } from "../../network/api";
+import DirectoryUploader from "../project_page/DirectoryUploader";
 
 interface NewProjectFormProps {
     setCreateNewProject: (value: React.SetStateAction<boolean>) => void;
@@ -14,7 +15,6 @@ interface NewProjectFormProps {
 
 export default function NewProjectForm({ setCreateNewProject }: NewProjectFormProps) {
     const [newProjectName, setNewProjectName] = useState("");
-
     const callApi = useApiCall();
     const dispatch = useDispatch();
     const navigate = useNavigate();
@@ -54,6 +54,7 @@ export default function NewProjectForm({ setCreateNewProject }: NewProjectFormPr
                 variant="outlined"
                 style={{ width: "100%" }}
             />
+            <DirectoryUploader />
             <Button style={{ width: "100%" }} variant="contained" onClick={handleUploadCreateProject}>
                 Create
             </Button>
