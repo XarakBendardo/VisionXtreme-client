@@ -1,12 +1,12 @@
 import { useState } from "react";
 import { useDispatch } from "react-redux";
-import { FileNode } from "../../utils/FileNode";
 import { bboxStorageActions } from "../../store/slices/bboxStorageSlice";
 import { store } from "../../store/store";
 import { List, ListItem, Typography } from "@mui/material";
 import FolderIcon from "@mui/icons-material/Folder";
 import FolderOpenIcon from "@mui/icons-material/FolderOpen";
 import ImageIcon from "@mui/icons-material/Image";
+import { FileNode } from "../../types";
 
 type FileTreeProps = {
     nodes: Record<string, FileNode>;
@@ -68,18 +68,18 @@ function TreeNode({ name, node }: TreeNodeProps) {
 
     return (
         <ListItem>
-            {node.type === "file" ? (
-                <div onClick={handleFileClick} style={fileTreeNodeHeaderStyle}>
-                    <ImageIcon />
-                    <Typography>{name}</Typography>
-                </div>
-            ) : (
+            {node.isDirectory ? (
                 <div>
                     <div onClick={handleDirClick} style={fileTreeNodeHeaderStyle}>
                         {isExpanded ? <FolderOpenIcon /> : <FolderIcon />}
                         <Typography>{name}</Typography>
                     </div>
                     {isExpanded && <FileTree nodes={node.children} />}
+                </div>
+            ) : (
+                <div onClick={handleFileClick} style={fileTreeNodeHeaderStyle}>
+                    <ImageIcon />
+                    <Typography>{name}</Typography>
                 </div>
             )}
         </ListItem>

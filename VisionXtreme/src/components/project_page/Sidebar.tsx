@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { FileTree } from "./FileTree";
-import buildFileTree, { FileNode } from "../../utils/FileNode";
 import { useAuth } from "../../hooks/useAuth";
 import { updateAnnotations, updateProjectLabels, uploadImagesInChunks } from "../../network/service/projectService";
 import { useApiCall } from "../../hooks/useApiCall";
@@ -12,6 +11,8 @@ import { useParams } from "react-router-dom";
 import { Button } from "@mui/material";
 import DirectoryUploader from "./DirectoryUploader";
 import { MediumHeader } from "../common/Header";
+import { FileNode } from "../../types";
+import buildFileTree from "../../utils/FileNode";
 
 /**
  * Sidebar component for uploading and displaying a tree of files.

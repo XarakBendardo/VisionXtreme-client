@@ -17,4 +17,11 @@ export interface EditedLabelInfo {
     currentValue: string;
 }
 
+export interface FileNode {
+    filePath: string;
+    fileURL: string;
+    isDirectory: boolean;
+    children: { [key: string]: FileNode };
+}
+
 export const NO_LABEL = "";
