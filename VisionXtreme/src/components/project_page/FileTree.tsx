@@ -7,6 +7,10 @@ import FolderIcon from "@mui/icons-material/Folder";
 import FolderOpenIcon from "@mui/icons-material/FolderOpen";
 import ImageIcon from "@mui/icons-material/Image";
 import { FileNode } from "../../types";
+import { useApiCall } from "../../hooks/useApiCall";
+import { getImage } from "../../network/service/projectService";
+import { useParams } from "react-router-dom";
+import { useAuth } from "../../hooks/useAuth";
 
 type FileTreeProps = {
     nodes: Record<string, FileNode>;
@@ -15,6 +19,8 @@ type FileTreeProps = {
 type TreeNodeProps = {
     name: string;
     node: FileNode;
+    getFileUrl: (fileName: string) => string | null;
+    addFileUrl: (fileName: string, fileUrl: string) => void;
 };
 
 /**
@@ -25,10 +31,26 @@ type TreeNodeProps = {
  * @returns A React component representing the file tree.
  */
 export function FileTree({ nodes }: FileTreeProps) {
+    const [cachedFiles, setCachedFiles] = useState<Record<string, string>>({});
+
+    function getFileUrl(fileName: string) {
+        if (fileName in cachedFiles) {
+            return cachedFiles[fileName];
+        }
+        return null;
+    }
+
+    function addFileUrl(fileName: string, fileUrl: string) {
+        setCachedFiles((prev) => {
+            prev[fileName] = fileUrl;
+            return prev;
+        });
+    }
+
     return (
         <List>
             {Object.entries(nodes).map(([name, node]) => (
-                <TreeNode key={name} name={name} node={node} />
+                <TreeNode key={name} name={name} node={node} getFileUrl={getFileUrl} addFileUrl={addFileUrl} />
             ))}
         </List>
     );
@@ -50,20 +72,40 @@ const fileTreeNodeHeaderStyle: React.CSSProperties = {
  * @param node - The FileNode object for this node.
  * @returns A React component representing a single node in the file tree.
  */
-function TreeNode({ name, node }: TreeNodeProps) {
+function TreeNode({ name, node, getFileUrl, addFileUrl }: TreeNodeProps) {
     const [isExpanded, setIsExpanded] = useState(false);
     const dispatch = useDispatch();
+    const callApi = useApiCall();
+    const { projectName } = useParams();
+    const { token } = useAuth();
 
     function handleDirClick() {
         setIsExpanded(!isExpanded);
     }
 
     function handleFileClick() {
-        dispatch(bboxStorageActions.addFile({ filePath: node.filePath }));
-        const bboxes = store.getState().bboxStorage.storage[node.filePath] || [];
-        dispatch(
-            bboxStorageActions.setCurrentFileNode({ filePath: node.filePath, fileURL: node.fileURL, bboxes: bboxes }),
-        );
+        if (!projectName) {
+            return;
+        }
+
+        let imgUrl = getFileUrl(node.filePath);
+        if (imgUrl) {
+            dispatch(bboxStorageActions.addFile({ filePath: node.filePath }));
+            const bboxes = store.getState().bboxStorage.storage[node.filePath] || [];
+            dispatch(
+                bboxStorageActions.setCurrentFileNode({ filePath: node.filePath, fileURL: imgUrl, bboxes: bboxes }),
+            );
+        } else {
+            callApi(getImage, [projectName, node.filePath, token], (img) => {
+                const imgUrl = URL.createObjectURL(img);
+                addFileUrl(node.filePath, imgUrl);
+                dispatch(bboxStorageActions.addFile({ filePath: node.filePath }));
+                const bboxes = store.getState().bboxStorage.storage[node.filePath] || [];
+                dispatch(
+                    bboxStorageActions.setCurrentFileNode({ filePath: node.filePath, fileURL: imgUrl, bboxes: bboxes }),
+                );
+            });
+        }
     }
 
     return (

@@ -82,3 +82,15 @@ export async function getUserProjectImageNames(projectName: string, token: strin
     });
     return response.json();
 }
+
+export async function getImage(projectName: string, imageName: string, token: string | null): Promise<Blob> {
+    const response = await fetchApi({
+        path: `/project/get-image/${projectName}`,
+        params: new URLSearchParams({
+            imageName: imageName,
+        }),
+        method: "GET",
+        token: token,
+    });
+    return await response.blob();
+}

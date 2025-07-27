@@ -4,6 +4,7 @@ interface fetchApiArgs {
     path: string;
     method: string;
     headers?: HeadersInit;
+    params?: URLSearchParams;
     body?: any;
     token?: string | null;
 }
@@ -24,8 +25,9 @@ export class ApiError extends Error {
     }
 }
 
-export async function fetchApi({ path, method, headers, body, token }: fetchApiArgs) {
-    const url = `${API_BASE_URL}${path}`;
+export async function fetchApi({ path, method, headers, params, body, token }: fetchApiArgs) {
+    const paramsStr = params ? "?" + params.toString() : "";
+    const url = `${API_BASE_URL}${path}${paramsStr}`;
     const options: RequestInit = {
         method: method,
     };
