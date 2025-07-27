@@ -19,7 +19,7 @@ export interface EditedLabelInfo {
 
 export interface FileNode {
     filePath: string;
-    fileURL: string;
+    // fileURL: string;
     isDirectory: boolean;
     children: { [key: string]: FileNode };
 }

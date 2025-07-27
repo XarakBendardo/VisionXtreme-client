@@ -1,35 +1,34 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { FileTree } from "./FileTree";
 import { useAuth } from "../../hooks/useAuth";
-import { updateAnnotations, updateProjectLabels } from "../../network/service/projectService";
+import { getUserProjectImageNames, updateAnnotations, updateProjectLabels } from "../../network/service/projectService";
 import { useApiCall } from "../../hooks/useApiCall";
-import { useSelector } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import { RootState, store } from "../../store/store";
 import { bboxStorageActions } from "../../store/slices/bboxStorageSlice";
 import { getUpdateLabelsInfo as getUpdateAnnotationsInfo, putFilesInChunks } from "../../utils/projectUtils";
 import { useParams } from "react-router-dom";
 import { Button } from "@mui/material";
 import { MediumHeader } from "../common/Header";
+import buildFileTree from "../../utils/FileNode";
 
 export default function Sidebar() {
-    const [files, setFiles] = useState<File[]>([]);
     const { token } = useAuth();
     const callApi = useApiCall();
     const { projectName } = useParams();
     const fileTree = useSelector((state: RootState) => state.bboxStorage.fileNodeTree);
+    const dispatch = useDispatch();
 
-    async function handleSendImages() {
-        if (!files || files.length === 0) {
-            alert("No files selected.");
-            return;
+    useEffect(() => {
+        if (projectName) {
+            callApi(getUserProjectImageNames, [projectName, token], (fileNamesList) => {
+                const fileTree = buildFileTree(fileNamesList);
+                dispatch(bboxStorageActions.setFileNodeTree({ fileTree: fileTree }));
+            });
         }
-    }
+    }, []);
 
     function handleSendAnnotations() {
-        if (!files || files.length === 0) {
-            alert("No files selected.");
-            return;
-        }
         const updateAnnotationsInfo = getUpdateAnnotationsInfo();
         if (projectName && updateAnnotationsInfo) {
             callApi(
@@ -74,9 +73,6 @@ export default function Sidebar() {
 
             <div style={{ display: "flex", flexDirection: "column", gap: "10px", padding: "10px" }}>
                 <MediumHeader>Send work</MediumHeader>
-                <Button variant="contained" onClick={handleSendImages}>
-                    Send images
-                </Button>
                 <Button variant="contained" onClick={handleSendAnnotations}>
                     Send annotations
                 </Button>

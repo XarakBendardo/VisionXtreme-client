@@ -73,3 +73,12 @@ export async function updateProjectLabels(projectName: string, labels: string[],
     });
     return await response.json();
 }
+
+export async function getUserProjectImageNames(projectName: string, token: string | null): Promise<string[]> {
+    const response = await fetchApi({
+        path: `/project/get-image-name-list/${projectName}`,
+        method: "GET",
+        token: token,
+    });
+    return response.json();
+}
