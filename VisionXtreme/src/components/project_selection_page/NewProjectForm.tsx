@@ -21,9 +21,13 @@ export default function NewProjectForm({ setCreateNewProject }: NewProjectFormPr
     const navigate = useNavigate();
     const { token } = useAuth();
     const [files, setFiles] = useState<File[]>([]);
-    const { maxFileCount, maxBodySize } = useSelector((state: RootState) => state.networkInfo);
 
     function handleUploadCreateProject() {
+        if (newProjectName === "") {
+            alert("Project name is empty. Please, provide a new project name.");
+            return;
+        }
+
         if (files.length === 0) {
             alert("No files selected. Please, select a directory of images to upload.");
             return;
