@@ -8,7 +8,7 @@ import FolderOpenIcon from "@mui/icons-material/FolderOpen";
 import ImageIcon from "@mui/icons-material/Image";
 import { FileNode } from "../../types";
 import { useApiCall } from "../../hooks/useApiCall";
-import { getImage } from "../../network/service/projectService";
+import { getImage, getImageAnnotations } from "../../network/service/projectService";
 import { useParams } from "react-router-dom";
 import { useAuth } from "../../hooks/useAuth";
 
@@ -106,6 +106,9 @@ function TreeNode({ name, node, getFileUrl, addFileUrl }: TreeNodeProps) {
                 );
             });
         }
+        callApi(getImageAnnotations, [projectName, node.filePath, token], (annotations) => {
+            console.log(annotations);
+        });
     }
 
     return (
