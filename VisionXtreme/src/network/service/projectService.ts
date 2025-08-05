@@ -111,7 +111,7 @@ export async function getImageAnnotations(
     projectName: string,
     imageName: string,
     token: string | null,
-): Promise<Record<string, Annotation[]>> {
+): Promise<Annotation[]> {
     const response = await fetchApi({
         path: `/project/get-image-annotations/${projectName}`,
         params: new URLSearchParams({

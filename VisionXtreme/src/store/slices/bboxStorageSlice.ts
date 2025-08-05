@@ -118,6 +118,10 @@ const bboxStorageSlice = createSlice({
             state.currentFileNode.bboxes = [];
         },
 
+        setFileNodeBboxes: (state, action: PayloadAction<{ filePath: string; bboxes: Bbox[] }>) => {
+            state.storage[action.payload.filePath] = action.payload.bboxes;
+        },
+
         setLabels: (state, action: PayloadAction<{ labels: string[] }>) => {
             state.bboxMetadata.labels = action.payload.labels;
         },

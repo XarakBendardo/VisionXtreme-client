@@ -1,7 +1,7 @@
 import { useState } from "react";
-import { useDispatch } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import { bboxStorageActions } from "../../store/slices/bboxStorageSlice";
-import { store } from "../../store/store";
+import { RootState, store } from "../../store/store";
 import { List, ListItem, Typography } from "@mui/material";
 import FolderIcon from "@mui/icons-material/Folder";
 import FolderOpenIcon from "@mui/icons-material/FolderOpen";
@@ -11,6 +11,7 @@ import { useApiCall } from "../../hooks/useApiCall";
 import { getImage, getImageAnnotations } from "../../network/service/projectService";
 import { useParams } from "react-router-dom";
 import { useAuth } from "../../hooks/useAuth";
+import { Bbox } from "../../utils/Bbox";
 
 type FileTreeProps = {
     nodes: Record<string, FileNode>;
@@ -78,9 +79,33 @@ function TreeNode({ name, node, getFileUrl, addFileUrl }: TreeNodeProps) {
     const callApi = useApiCall();
     const { projectName } = useParams();
     const { token } = useAuth();
+    const labels = useSelector((state: RootState) => state.bboxStorage.bboxMetadata.labels);
 
     function handleDirClick() {
         setIsExpanded(!isExpanded);
+    }
+
+    function getImageBboxes(imgUrl: string) {
+        if (!projectName) {
+            return;
+        }
+
+        //@TODO create a reducer to check if file boxes are stored in state and if so, use them
+
+        dispatch(bboxStorageActions.addFile({ filePath: node.filePath }));
+        callApi(getImageAnnotations, [projectName, node.filePath, token], (annotations) => {
+            const bboxes: Bbox[] = annotations.map((annotation) => ({
+                startX: annotation.xCenter,
+                startY: annotation.yCenter,
+                rectWidth: annotation.width,
+                rectHeight: annotation.height,
+                label: labels[annotation.classIdx],
+                isSelected: false,
+            }));
+            dispatch(
+                bboxStorageActions.setCurrentFileNode({ filePath: node.filePath, fileURL: imgUrl, bboxes: bboxes }),
+            );
+        });
     }
 
     function handleFileClick() {
@@ -90,25 +115,14 @@ function TreeNode({ name, node, getFileUrl, addFileUrl }: TreeNodeProps) {
 
         let imgUrl = getFileUrl(node.filePath);
         if (imgUrl) {
-            dispatch(bboxStorageActions.addFile({ filePath: node.filePath }));
-            const bboxes = store.getState().bboxStorage.storage[node.filePath] || [];
-            dispatch(
-                bboxStorageActions.setCurrentFileNode({ filePath: node.filePath, fileURL: imgUrl, bboxes: bboxes }),
-            );
+            getImageBboxes(imgUrl);
         } else {
             callApi(getImage, [projectName, node.filePath, token], (img) => {
                 const imgUrl = URL.createObjectURL(img);
                 addFileUrl(node.filePath, imgUrl);
-                dispatch(bboxStorageActions.addFile({ filePath: node.filePath }));
-                const bboxes = store.getState().bboxStorage.storage[node.filePath] || [];
-                dispatch(
-                    bboxStorageActions.setCurrentFileNode({ filePath: node.filePath, fileURL: imgUrl, bboxes: bboxes }),
-                );
+                getImageBboxes(imgUrl);
             });
         }
-        callApi(getImageAnnotations, [projectName, node.filePath, token], (annotations) => {
-            console.log(annotations);
-        });
     }
 
     return (
