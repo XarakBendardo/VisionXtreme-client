@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React from "react";
 import Dialog from "@mui/material/Dialog";
 import DialogActions from "@mui/material/DialogActions";
 import DialogContent from "@mui/material/DialogContent";
@@ -21,7 +21,7 @@ export default function BboxLabelPopup({ open, setOpen, bbox }: BboxLabelPopupPr
             <DialogTitle style={{ backgroundColor: theme.palette.background.default }}>
                 {"Select annotation label"}
             </DialogTitle>
-            <DialogContent style={{ backgroundColor: theme.palette.background.default }}>
+            <DialogContent style={{ backgroundColor: theme.palette.background.default, paddingTop: "10px" }}>
                 <BboxLabelSelect bbox={bbox} bboxId={generateBboxId(bbox)} />
             </DialogContent>
             <DialogActions style={{ backgroundColor: theme.palette.background.default }}>
