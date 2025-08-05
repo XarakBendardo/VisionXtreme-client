@@ -72,7 +72,7 @@ export async function updateProjectLabels(
         newLabels?: string[];
         deletedLabels?: string[];
     },
-) {
+): Promise<string[]> {
     const response = await fetchApi({
         path: `/project/update-labels/${projectName}`,
         method: "PUT",

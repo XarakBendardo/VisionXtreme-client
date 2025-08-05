@@ -80,6 +80,7 @@ function TreeNode({ name, node, getFileUrl, addFileUrl }: TreeNodeProps) {
     const { projectName } = useParams();
     const { token } = useAuth();
     const labels = useSelector((state: RootState) => state.bboxStorage.bboxMetadata.labels);
+    const fileNodesInStore = useSelector((state: RootState) => state.bboxStorage.storage);
 
     function handleDirClick() {
         setIsExpanded(!isExpanded);
@@ -90,7 +91,13 @@ function TreeNode({ name, node, getFileUrl, addFileUrl }: TreeNodeProps) {
             return;
         }
 
-        //@TODO create a reducer to check if file boxes are stored in state and if so, use them
+        if (node.filePath in fileNodesInStore) {
+            const bboxes = fileNodesInStore[node.filePath];
+            dispatch(
+                bboxStorageActions.setCurrentFileNode({ filePath: node.filePath, fileURL: imgUrl, bboxes: bboxes }),
+            );
+            return;
+        }
 
         dispatch(bboxStorageActions.addFile({ filePath: node.filePath }));
         callApi(getImageAnnotations, [projectName, node.filePath, token], (annotations) => {
@@ -102,6 +109,7 @@ function TreeNode({ name, node, getFileUrl, addFileUrl }: TreeNodeProps) {
                 label: labels[annotation.classIdx],
                 isSelected: false,
             }));
+            dispatch(bboxStorageActions.setFileNodeBboxes({ filePath: node.filePath, bboxes: bboxes }));
             dispatch(
                 bboxStorageActions.setCurrentFileNode({ filePath: node.filePath, fileURL: imgUrl, bboxes: bboxes }),
             );

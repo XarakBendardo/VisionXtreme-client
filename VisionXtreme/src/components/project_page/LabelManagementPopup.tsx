@@ -14,13 +14,13 @@ import EditIcon from "@mui/icons-material/Edit";
 import CheckIcon from "@mui/icons-material/Check";
 import CloseIcon from "@mui/icons-material/Close";
 import { useDispatch, useSelector } from "react-redux";
-import { RootState } from "../../store/store";
+import { RootState, store } from "../../store/store";
 import { SmallHeader } from "../common/Header";
 import { bboxStorageActions } from "../../store/slices/bboxStorageSlice";
 import { useEffect, useState } from "react";
 import { NO_LABEL, EditedLabelInfo } from "../../types";
 import { useApiCall } from "../../hooks/useApiCall";
-import { saveProject, updateProjectLabels } from "../../network/service/projectService";
+import { getImageAnnotations, saveProject, updateProjectLabels } from "../../network/service/projectService";
 import { useParams } from "react-router-dom";
 import { useAuth } from "../../hooks/useAuth";
 
@@ -136,9 +136,25 @@ export default function LabelManagementPopup({ open, setOpen }: LabelManagementP
                     token,
                     { labelsMapping: replacements, newLabels: newLabels, deletedLabels: deletedLabels },
                 ],
-                () => {
-                    dispatch(bboxStorageActions.setLabels({ labels: labelsInState.map((l) => l.currentValue) }));
+                (updatedLabels) => {
+                    dispatch(bboxStorageActions.setLabels({ labels: updatedLabels }));
                     dispatch(bboxStorageActions.clearAllBboxes());
+                    const currentFileNode = store.getState().bboxStorage.currentFileNode;
+                    callApi(getImageAnnotations, [projectName, currentFileNode.filePath, token], (annotations) =>
+                        dispatch(
+                            bboxStorageActions.setCurrentFileNode({
+                                ...currentFileNode,
+                                bboxes: annotations.map((annotation) => ({
+                                    startX: annotation.xCenter,
+                                    startY: annotation.yCenter,
+                                    rectWidth: annotation.width,
+                                    rectHeight: annotation.height,
+                                    label: updatedLabels[annotation.classIdx],
+                                    isSelected: false,
+                                })),
+                            }),
+                        ),
+                    );
                 },
             );
         }
