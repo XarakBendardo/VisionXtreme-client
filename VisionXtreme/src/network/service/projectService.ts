@@ -64,12 +64,24 @@ export async function updateAnnotations(
     return await response.json();
 }
 
-export async function updateProjectLabels(projectName: string, labels: string[], token: string | null) {
+export async function updateProjectLabels(
+    projectName: string,
+    token: string | null,
+    labelsUpdateInfo: {
+        labelsMapping?: Record<string, string>;
+        newLabels?: string[];
+        deletedLabels?: string[];
+    },
+) {
     const response = await fetchApi({
         path: `/project/update-labels/${projectName}`,
         method: "PUT",
         token: token,
-        body: labels,
+        body: {
+            labelsMapping: labelsUpdateInfo.labelsMapping || {},
+            newLabels: labelsUpdateInfo.newLabels || [],
+            deletedLabels: labelsUpdateInfo.deletedLabels || [],
+        },
     });
     return await response.json();
 }
@@ -107,6 +119,37 @@ export async function getImageAnnotations(
         }),
         method: "GET",
         token: token,
+    });
+    return await response.json();
+}
+
+export async function getProjectLabels(projectName: string, token: string | null): Promise<string[]> {
+    const response = await fetchApi({
+        path: `/project/get-project-labels/${projectName}`,
+        method: "GET",
+        token: token,
+    });
+    return await response.json();
+}
+
+export async function saveProject(
+    projectName: string,
+    token: string | null,
+    labelsUpdateInfo?: {
+        labelsMapping: Record<string, string>;
+        newLabels: string[];
+        deletedLabels: string[];
+    },
+    annotations?: Record<string, Annotation[]>,
+) {
+    const response = await fetchApi({
+        path: `/project/save/${projectName}`,
+        method: "POST",
+        token: token,
+        body: {
+            labelsUpdateInfo: labelsUpdateInfo ? labelsUpdateInfo : null,
+            annotations: annotations ? annotations : null,
+        },
     });
     return await response.json();
 }

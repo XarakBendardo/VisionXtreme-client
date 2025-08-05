@@ -112,6 +112,16 @@ const bboxStorageSlice = createSlice({
             markCurrentFileNodeAsChanged(state);
         },
 
+        clearAllBboxes: (state) => {
+            state.storage = {};
+            state.changedFiles = [];
+            state.currentFileNode.bboxes = [];
+        },
+
+        setLabels: (state, action: PayloadAction<{ labels: string[] }>) => {
+            state.bboxMetadata.labels = action.payload.labels;
+        },
+
         clearChangedFiles: (state) => {
             state.changedFiles = [];
         },

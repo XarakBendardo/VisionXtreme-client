@@ -19,6 +19,10 @@ import { SmallHeader } from "../common/Header";
 import { bboxStorageActions } from "../../store/slices/bboxStorageSlice";
 import { useEffect, useState } from "react";
 import { NO_LABEL, EditedLabelInfo } from "../../types";
+import { useApiCall } from "../../hooks/useApiCall";
+import { saveProject, updateProjectLabels } from "../../network/service/projectService";
+import { useParams } from "react-router-dom";
+import { useAuth } from "../../hooks/useAuth";
 
 interface LabelManagementPopupProps {
     open: boolean;
@@ -36,6 +40,9 @@ export default function LabelManagementPopup({ open, setOpen }: LabelManagementP
     const [editedLabelInfo, setEditedLabelInfo] = useState<EditedLabelInfo | null>(null);
     const [newLabel, setNewLabel] = useState("New label");
     const dispatch = useDispatch();
+    const callApi = useApiCall();
+    const { projectName } = useParams();
+    const { token } = useAuth();
 
     const theme = useTheme();
 
@@ -102,7 +109,40 @@ export default function LabelManagementPopup({ open, setOpen }: LabelManagementP
     }
 
     function handleApply() {
-        dispatch(bboxStorageActions.applyLabelModifications({ modificationInfo: labelsInState }));
+        const newLabels = labelsInState
+            .filter((labelInfo) => labelInfo.originalValue === NO_LABEL)
+            .map((labelInfo) => labelInfo.currentValue);
+
+        const deletedLabels = labelsInState
+            .filter((labelInfo) => labelInfo.currentValue === NO_LABEL)
+            .map((labelInfo) => labelInfo.originalValue);
+
+        const replacements = Object.fromEntries(
+            labelsInState
+                .filter(
+                    (labelInfo) =>
+                        labelInfo.currentValue !== NO_LABEL &&
+                        labelInfo.originalValue !== NO_LABEL &&
+                        labelInfo.currentValue !== labelInfo.originalValue,
+                )
+                .map((labelInfo) => [labelInfo.originalValue, labelInfo.currentValue]),
+        ) as Record<string, string>;
+
+        if (projectName) {
+            callApi(
+                updateProjectLabels,
+                [
+                    projectName,
+                    token,
+                    { labelsMapping: replacements, newLabels: newLabels, deletedLabels: deletedLabels },
+                ],
+                () => {
+                    dispatch(bboxStorageActions.setLabels({ labels: labelsInState.map((l) => l.currentValue) }));
+                    dispatch(bboxStorageActions.clearAllBboxes());
+                },
+            );
+        }
+
         setOpen(false);
     }
 
