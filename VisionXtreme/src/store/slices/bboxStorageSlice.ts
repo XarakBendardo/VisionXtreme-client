@@ -144,30 +144,6 @@ const bboxStorageSlice = createSlice({
             state.bboxMetadata.labels = state.bboxMetadata.labels.filter((l) => l !== action.payload.label);
         },
 
-        applyLabelModifications: (state, action: PayloadAction<{ modificationInfo: EditedLabelInfo[] }>) => {
-            state.bboxMetadata.labels = action.payload.modificationInfo
-                .filter((labelInfo) => labelInfo.currentValue !== NO_LABEL) // deleted
-                .map((labelInfo) => labelInfo.currentValue); // updated and new
-
-            //@TODO maybe replacement object should be payload here
-            const replacements = Object.fromEntries(
-                action.payload.modificationInfo.map((labelInfo) => [labelInfo.originalValue, labelInfo.currentValue]),
-            );
-            for (const fileName in state.storage) {
-                state.storage[fileName] = state.storage[fileName].filter(
-                    (bbox) => replacements[bbox.label] !== NO_LABEL,
-                );
-
-                for (const bbox of state.storage[fileName]) {
-                    const replacement = replacements[bbox.label];
-                    if (bbox.label !== replacement) {
-                        bbox.label = replacement;
-                    }
-                }
-            }
-            state.currentFileNode.bboxes = state.storage[state.currentFileNode.filePath] || [];
-        },
-
         setFileNodeTree(state, action: PayloadAction<{ fileTree: Record<string, FileNode> }>) {
             state.fileNodeTree = action.payload.fileTree;
         },
