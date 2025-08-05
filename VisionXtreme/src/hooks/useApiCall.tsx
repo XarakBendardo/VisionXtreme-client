@@ -1,4 +1,5 @@
 import { ApiError } from "../network/api";
+import { showMessage } from "../store/reducerWrappers";
 import { useAuth } from "./useAuth";
 
 export function useApiCall() {
@@ -24,11 +25,11 @@ export function useApiCall() {
                         onApiError(error);
                     } else {
                         console.error("API call error:", error);
-                        alert("An error occurred while processing your request. Please try again.");
+                        showMessage("An error occurred while processing your request. Please try again.");
                     }
                 } else {
                     console.error("Unexpected error:", error);
-                    alert("An unexpected error occurred. Please try again.");
+                    showMessage("An unexpected error occurred. Please try again.");
                 }
             });
     }

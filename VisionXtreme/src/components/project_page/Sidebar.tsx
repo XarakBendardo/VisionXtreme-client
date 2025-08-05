@@ -11,6 +11,7 @@ import { Button } from "@mui/material";
 import { MediumHeader } from "../common/Header";
 import buildFileTree from "../../utils/FileNode";
 import useNonNullParams from "../../hooks/useNonNullParams";
+import { showMessage } from "../../store/reducerWrappers";
 
 export default function Sidebar() {
     const { token } = useAuth();
@@ -33,7 +34,7 @@ export default function Sidebar() {
                 updateAnnotations,
                 [projectName, updateAnnotationsInfo, token],
                 () => store.dispatch(bboxStorageActions.clearChangedFiles()),
-                (error) => alert(`Failed to update annotations due to error: ${error.message}`),
+                (error) => showMessage(`Failed to update annotations due to error: ${error.message}`),
             );
         }
     }

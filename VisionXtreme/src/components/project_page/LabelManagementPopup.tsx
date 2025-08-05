@@ -24,6 +24,8 @@ import { getImageAnnotations, updateProjectLabels } from "../../network/service/
 import { useAuth } from "../../hooks/useAuth";
 import { annotations2Bboxes } from "../../utils/converters";
 import useNonNullParams from "../../hooks/useNonNullParams";
+import { infoStorageActions } from "../../store/slices/infoSlice";
+import { showMessage } from "../../store/reducerWrappers";
 
 interface LabelManagementPopupProps {
     open: boolean;
@@ -63,7 +65,7 @@ export default function LabelManagementPopup({ open, setOpen }: LabelManagementP
 
     function handleAddNewLabel(label: string) {
         if (labelExists(label)) {
-            alert(`Label '${label} already exists.`);
+            showMessage(`Label '${label} already exists.`);
         } else {
             setEditedLabelsInfo([...editedLabelsInfo, { originalValue: NO_LABEL, currentValue: label }]);
         }
@@ -86,7 +88,7 @@ export default function LabelManagementPopup({ open, setOpen }: LabelManagementP
     function handleApplyEditedLabelChanges() {
         if (editedLabelInfo && editedLabelInfo.currentValue !== "") {
             if (labelExists(editedLabelInfo.currentValue)) {
-                alert(`Label '${editedLabelInfo.currentValue} already exists.`);
+                showMessage(`Label '${editedLabelInfo.currentValue}' already exists.`);
                 return;
             }
             setEditedLabelsInfo(

@@ -2,6 +2,7 @@ import { useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../hooks/useAuth";
 import { getAccessToken } from "../network/service/userService";
+import { showMessage } from "../store/reducerWrappers";
 
 function extractCodeFromUrl() {
     const hash = window.location.hash;
@@ -28,7 +29,7 @@ export default function LoginCallbackPage() {
                     login(token);
                     navigate("/project-selection");
                 } else {
-                    alert("Failed to log in. Please try again.");
+                    showMessage("Failed to log in. Please try again.");
                     navigate("/login");
                 }
             });

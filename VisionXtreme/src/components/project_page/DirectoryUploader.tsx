@@ -3,6 +3,7 @@ import DriveFolderUploadIcon from "@mui/icons-material/DriveFolderUpload";
 import { useState } from "react";
 import { useSelector } from "react-redux";
 import { RootState } from "../../store/store";
+import { showMessage } from "../../store/reducerWrappers";
 
 interface DirectoryUploaderProps {
     setFiles: (file: File[]) => void;
@@ -26,7 +27,7 @@ export default function DirectoryUploader({ setFiles }: DirectoryUploaderProps) 
             }
         });
         if (ommitedImages.length > 0) {
-            alert(
+            showMessage(
                 `Following files were ommited due to exceeding maximum file size of ${maxFileSize} bytes:\n${ommitedImages.join(",\n")}`,
             );
         }

@@ -9,6 +9,7 @@ import { userStorageActions } from "../../store/slices/userStorageSlice";
 import { ApiError } from "../../network/api";
 import DirectoryUploader from "../project_page/DirectoryUploader";
 import { RootState } from "../../store/store";
+import { showMessage } from "../../store/reducerWrappers";
 
 interface NewProjectFormProps {
     setCreateNewProject: (value: React.SetStateAction<boolean>) => void;
@@ -24,12 +25,12 @@ export default function NewProjectForm({ setCreateNewProject }: NewProjectFormPr
 
     function handleUploadCreateProject() {
         if (newProjectName === "") {
-            alert("Project name is empty. Please, provide a new project name.");
+            showMessage("Project name is empty. Please, provide a new project name.");
             return;
         }
 
         if (files.length === 0) {
-            alert("No files selected. Please, select a directory of images to upload.");
+            showMessage("No files selected. Please, select a directory of images to upload.");
             return;
         }
 
@@ -43,10 +44,10 @@ export default function NewProjectForm({ setCreateNewProject }: NewProjectFormPr
             },
             (error) => {
                 if (error instanceof ApiError && error.status === 409) {
-                    alert("Project with this name already exists. Please choose a different name.");
+                    showMessage("Project with this name already exists. Please choose a different name.");
                 } else {
                     console.error("Error creating project:", error);
-                    alert("An error occurred while creating the project. Please try again.");
+                    showMessage("An error occurred while creating the project. Please try again.");
                 }
             },
         );
