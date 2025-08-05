@@ -20,9 +20,10 @@ import { bboxStorageActions } from "../../store/slices/bboxStorageSlice";
 import { useEffect, useState } from "react";
 import { NO_LABEL, EditedLabelInfo } from "../../types";
 import { useApiCall } from "../../hooks/useApiCall";
-import { getImageAnnotations, saveProject, updateProjectLabels } from "../../network/service/projectService";
+import { getImageAnnotations, updateProjectLabels } from "../../network/service/projectService";
 import { useParams } from "react-router-dom";
 import { useAuth } from "../../hooks/useAuth";
+import { annotations2Bboxes } from "../../utils/converters";
 
 interface LabelManagementPopupProps {
     open: boolean;
@@ -144,14 +145,7 @@ export default function LabelManagementPopup({ open, setOpen }: LabelManagementP
                         dispatch(
                             bboxStorageActions.setCurrentFileNode({
                                 ...currentFileNode,
-                                bboxes: annotations.map((annotation) => ({
-                                    startX: annotation.xCenter,
-                                    startY: annotation.yCenter,
-                                    rectWidth: annotation.width,
-                                    rectHeight: annotation.height,
-                                    label: updatedLabels[annotation.classIdx],
-                                    isSelected: false,
-                                })),
+                                bboxes: annotations2Bboxes(annotations),
                             }),
                         ),
                     );

@@ -1,12 +1,12 @@
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { FileTree } from "./FileTree";
 import { useAuth } from "../../hooks/useAuth";
-import { getUserProjectImageNames, updateAnnotations, updateProjectLabels } from "../../network/service/projectService";
+import { getUserProjectImageNames, updateAnnotations } from "../../network/service/projectService";
 import { useApiCall } from "../../hooks/useApiCall";
 import { useDispatch, useSelector } from "react-redux";
 import { RootState, store } from "../../store/store";
 import { bboxStorageActions } from "../../store/slices/bboxStorageSlice";
-import { getUpdateLabelsInfo as getUpdateAnnotationsInfo, putFilesInChunks } from "../../utils/projectUtils";
+import { getUpdateLabelsInfo as getUpdateAnnotationsInfo } from "../../utils/projectUtils";
 import { useParams } from "react-router-dom";
 import { Button } from "@mui/material";
 import { MediumHeader } from "../common/Header";
@@ -40,14 +40,6 @@ export default function Sidebar() {
         }
     }
 
-    function handleSendLabels() {
-        if (projectName) {
-            callApi(updateProjectLabels, [projectName, store.getState().bboxStorage.bboxMetadata.labels, token], () =>
-                console.log("Succesfully updated project labels!"),
-            );
-        }
-    }
-
     return (
         <div
             style={{
@@ -75,9 +67,6 @@ export default function Sidebar() {
                 <MediumHeader>Send work</MediumHeader>
                 <Button variant="contained" onClick={handleSendAnnotations}>
                     Send annotations
-                </Button>
-                <Button variant="contained" onClick={handleSendLabels}>
-                    Send labels
                 </Button>
             </div>
         </div>
