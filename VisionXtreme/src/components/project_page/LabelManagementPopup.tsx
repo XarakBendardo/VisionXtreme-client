@@ -35,7 +35,7 @@ const MAX_LABEL_LENGHT = 100;
 
 export default function LabelManagementPopup({ open, setOpen }: LabelManagementPopupProps) {
     const labelsInStore = useSelector((state: RootState) => state.bboxStorage.bboxMetadata.labels);
-    const [labelsInState, setLabelsInState] = useState<EditedLabelInfo[]>(
+    const [editedLabelsInfo, setEditedLabelsInfo] = useState<EditedLabelInfo[]>(
         labelsInStore.map((l) => ({ originalValue: l, currentValue: l })),
     );
     const [editedLabelInfo, setEditedLabelInfo] = useState<EditedLabelInfo | null>(null);
@@ -48,12 +48,12 @@ export default function LabelManagementPopup({ open, setOpen }: LabelManagementP
     const theme = useTheme();
 
     useEffect(() => {
-        setLabelsInState(labelsInStore.map((l) => ({ originalValue: l, currentValue: l })));
+        setEditedLabelsInfo(labelsInStore.map((l) => ({ originalValue: l, currentValue: l })));
         setEditedLabelInfo(null);
     }, [open]);
 
     function labelExists(label: string) {
-        for (const labelInfo of labelsInState) {
+        for (const labelInfo of editedLabelsInfo) {
             if (labelInfo.currentValue === label) {
                 return true;
             }
@@ -65,12 +65,12 @@ export default function LabelManagementPopup({ open, setOpen }: LabelManagementP
         if (labelExists(label)) {
             alert(`Label '${label} already exists.`);
         } else {
-            setLabelsInState([...labelsInState, { originalValue: NO_LABEL, currentValue: label }]);
+            setEditedLabelsInfo([...editedLabelsInfo, { originalValue: NO_LABEL, currentValue: label }]);
         }
     }
 
     function handleDeleteLabel(label: string) {
-        setLabelsInState((prev) => {
+        setEditedLabelsInfo((prev) => {
             return prev
                 .map((l) => (l.currentValue === label ? { ...l, currentValue: NO_LABEL } : l))
                 .filter((l) => l.originalValue !== NO_LABEL || l.currentValue !== NO_LABEL);
@@ -89,8 +89,8 @@ export default function LabelManagementPopup({ open, setOpen }: LabelManagementP
                 alert(`Label '${editedLabelInfo.currentValue} already exists.`);
                 return;
             }
-            setLabelsInState(
-                labelsInState.map((l) => {
+            setEditedLabelsInfo(
+                editedLabelsInfo.map((l) => {
                     if (l.currentValue === editedLabelInfo.originalValue) {
                         return { ...l, currentValue: editedLabelInfo.currentValue };
                     }
@@ -110,16 +110,16 @@ export default function LabelManagementPopup({ open, setOpen }: LabelManagementP
     }
 
     function handleApply() {
-        const newLabels = labelsInState
+        const newLabels = editedLabelsInfo
             .filter((labelInfo) => labelInfo.originalValue === NO_LABEL)
             .map((labelInfo) => labelInfo.currentValue);
 
-        const deletedLabels = labelsInState
+        const deletedLabels = editedLabelsInfo
             .filter((labelInfo) => labelInfo.currentValue === NO_LABEL)
             .map((labelInfo) => labelInfo.originalValue);
 
         const replacements = Object.fromEntries(
-            labelsInState
+            editedLabelsInfo
                 .filter(
                     (labelInfo) =>
                         labelInfo.currentValue !== NO_LABEL &&
@@ -151,7 +151,7 @@ export default function LabelManagementPopup({ open, setOpen }: LabelManagementP
     }
 
     function handleCancel() {
-        setLabelsInState(labelsInStore.map((l) => ({ originalValue: l, currentValue: l })));
+        setEditedLabelsInfo(labelsInStore.map((l) => ({ originalValue: l, currentValue: l })));
         setOpen(false);
     }
 
@@ -169,7 +169,7 @@ export default function LabelManagementPopup({ open, setOpen }: LabelManagementP
             <DialogContent style={{ padding: padding, backgroundColor: theme.palette.background.default }}>
                 <SmallHeader>Edit labels</SmallHeader>
                 <List style={{ width: "100%", maxHeight: "300px", overflowY: "scroll" }}>
-                    {labelsInState.map(
+                    {editedLabelsInfo.map(
                         ({ currentValue }, index) =>
                             currentValue !== NO_LABEL && (
                                 <ListItem key={index}>
