@@ -12,25 +12,19 @@ import { getImage, getImageAnnotations } from "../../network/service/projectServ
 import { useAuth } from "../../hooks/useAuth";
 import { Bbox } from "../../utils/Bbox";
 import useNonNullParams from "../../hooks/useNonNullParams";
+import { annotations2Bboxes } from "../../utils/converters";
 
-type FileTreeProps = {
+interface FileTreeProps {
     nodes: Record<string, FileNode>;
-};
+}
 
-type TreeNodeProps = {
+interface TreeNodeProps {
     name: string;
     node: FileNode;
     getFileUrl: (fileName: string) => string | null;
-    addFileUrl: (fileName: string, fileUrl: string) => void;
-};
+    addFileUrl: (fileName: string, file: Blob) => string;
+}
 
-/**
- * Renders a recursive file tree based on a structure of FileNode objects.
- * Allows navigation through folders and selection of individual files.
- *
- * @param nodes - The root-level nodes of the file tree.
- * @returns A React component representing the file tree.
- */
 export function FileTree({ nodes }: FileTreeProps) {
     const [cachedFiles, setCachedFiles] = useState<Record<string, string>>({});
 
@@ -41,11 +35,13 @@ export function FileTree({ nodes }: FileTreeProps) {
         return null;
     }
 
-    function addFileUrl(fileName: string, fileUrl: string) {
+    function addFileUrl(fileName: string, file: Blob) {
+        const fileUrl = URL.createObjectURL(file);
         setCachedFiles((prev) => {
             prev[fileName] = fileUrl;
             return prev;
         });
+        return fileUrl;
     }
 
     return (
@@ -65,21 +61,12 @@ const fileTreeNodeHeaderStyle: React.CSSProperties = {
     alignItems: "center",
 };
 
-/**
- * Renders a single node in the file tree.
- * Directories can be expanded/collapsed, and files can be selected.
- *
- * @param name - The name of the node.
- * @param node - The FileNode object for this node.
- * @returns A React component representing a single node in the file tree.
- */
 function TreeNode({ name, node, getFileUrl, addFileUrl }: TreeNodeProps) {
     const [isExpanded, setIsExpanded] = useState(false);
     const dispatch = useDispatch();
     const callApi = useApiCall();
     const { projectName } = useNonNullParams();
     const { token } = useAuth();
-    const labels = useSelector((state: RootState) => state.bboxStorage.bboxMetadata.labels);
     const fileNodesInStore = useSelector((state: RootState) => state.bboxStorage.storage);
 
     function handleDirClick() {
@@ -92,24 +79,16 @@ function TreeNode({ name, node, getFileUrl, addFileUrl }: TreeNodeProps) {
             dispatch(
                 bboxStorageActions.setCurrentFileNode({ filePath: node.filePath, fileURL: imgUrl, bboxes: bboxes }),
             );
-            return;
+        } else {
+            dispatch(bboxStorageActions.addFile({ filePath: node.filePath }));
+            callApi(getImageAnnotations, [projectName, node.filePath, token], (annotations) => {
+                const bboxes: Bbox[] = annotations2Bboxes(annotations);
+                dispatch(bboxStorageActions.setFileNodeBboxes({ filePath: node.filePath, bboxes: bboxes }));
+                dispatch(
+                    bboxStorageActions.setCurrentFileNode({ filePath: node.filePath, fileURL: imgUrl, bboxes: bboxes }),
+                );
+            });
         }
-
-        dispatch(bboxStorageActions.addFile({ filePath: node.filePath }));
-        callApi(getImageAnnotations, [projectName, node.filePath, token], (annotations) => {
-            const bboxes: Bbox[] = annotations.map((annotation) => ({
-                startX: annotation.xCenter,
-                startY: annotation.yCenter,
-                rectWidth: annotation.width,
-                rectHeight: annotation.height,
-                label: labels[annotation.classIdx],
-                isSelected: false,
-            }));
-            dispatch(bboxStorageActions.setFileNodeBboxes({ filePath: node.filePath, bboxes: bboxes }));
-            dispatch(
-                bboxStorageActions.setCurrentFileNode({ filePath: node.filePath, fileURL: imgUrl, bboxes: bboxes }),
-            );
-        });
     }
 
     function handleFileClick() {
@@ -118,8 +97,7 @@ function TreeNode({ name, node, getFileUrl, addFileUrl }: TreeNodeProps) {
             getImageBboxes(imgUrl);
         } else {
             callApi(getImage, [projectName, node.filePath, token], (img) => {
-                const imgUrl = URL.createObjectURL(img);
-                addFileUrl(node.filePath, imgUrl);
+                imgUrl = addFileUrl(node.filePath, img);
                 getImageBboxes(imgUrl);
             });
         }
