@@ -9,9 +9,9 @@ import ImageIcon from "@mui/icons-material/Image";
 import { FileNode } from "../../types";
 import { useApiCall } from "../../hooks/useApiCall";
 import { getImage, getImageAnnotations } from "../../network/service/projectService";
-import { useParams } from "react-router-dom";
 import { useAuth } from "../../hooks/useAuth";
 import { Bbox } from "../../utils/Bbox";
+import useNonNullParams from "../../hooks/useNonNullParams";
 
 type FileTreeProps = {
     nodes: Record<string, FileNode>;
@@ -77,7 +77,7 @@ function TreeNode({ name, node, getFileUrl, addFileUrl }: TreeNodeProps) {
     const [isExpanded, setIsExpanded] = useState(false);
     const dispatch = useDispatch();
     const callApi = useApiCall();
-    const { projectName } = useParams();
+    const { projectName } = useNonNullParams();
     const { token } = useAuth();
     const labels = useSelector((state: RootState) => state.bboxStorage.bboxMetadata.labels);
     const fileNodesInStore = useSelector((state: RootState) => state.bboxStorage.storage);
@@ -87,10 +87,6 @@ function TreeNode({ name, node, getFileUrl, addFileUrl }: TreeNodeProps) {
     }
 
     function getImageBboxes(imgUrl: string) {
-        if (!projectName) {
-            return;
-        }
-
         if (node.filePath in fileNodesInStore) {
             const bboxes = fileNodesInStore[node.filePath];
             dispatch(
@@ -117,10 +113,6 @@ function TreeNode({ name, node, getFileUrl, addFileUrl }: TreeNodeProps) {
     }
 
     function handleFileClick() {
-        if (!projectName) {
-            return;
-        }
-
         let imgUrl = getFileUrl(node.filePath);
         if (imgUrl) {
             getImageBboxes(imgUrl);

@@ -21,9 +21,9 @@ import { useEffect, useState } from "react";
 import { NO_LABEL, EditedLabelInfo } from "../../types";
 import { useApiCall } from "../../hooks/useApiCall";
 import { getImageAnnotations, updateProjectLabels } from "../../network/service/projectService";
-import { useParams } from "react-router-dom";
 import { useAuth } from "../../hooks/useAuth";
 import { annotations2Bboxes } from "../../utils/converters";
+import useNonNullParams from "../../hooks/useNonNullParams";
 
 interface LabelManagementPopupProps {
     open: boolean;
@@ -42,7 +42,7 @@ export default function LabelManagementPopup({ open, setOpen }: LabelManagementP
     const [newLabel, setNewLabel] = useState("New label");
     const dispatch = useDispatch();
     const callApi = useApiCall();
-    const { projectName } = useParams();
+    const { projectName } = useNonNullParams();
     const { token } = useAuth();
 
     const theme = useTheme();
@@ -129,29 +129,23 @@ export default function LabelManagementPopup({ open, setOpen }: LabelManagementP
                 .map((labelInfo) => [labelInfo.originalValue, labelInfo.currentValue]),
         ) as Record<string, string>;
 
-        if (projectName) {
-            callApi(
-                updateProjectLabels,
-                [
-                    projectName,
-                    token,
-                    { labelsMapping: replacements, newLabels: newLabels, deletedLabels: deletedLabels },
-                ],
-                (updatedLabels) => {
-                    dispatch(bboxStorageActions.setLabels({ labels: updatedLabels }));
-                    dispatch(bboxStorageActions.clearAllBboxes());
-                    const currentFileNode = store.getState().bboxStorage.currentFileNode;
-                    callApi(getImageAnnotations, [projectName, currentFileNode.filePath, token], (annotations) =>
-                        dispatch(
-                            bboxStorageActions.setCurrentFileNode({
-                                ...currentFileNode,
-                                bboxes: annotations2Bboxes(annotations),
-                            }),
-                        ),
-                    );
-                },
-            );
-        }
+        callApi(
+            updateProjectLabels,
+            [projectName, token, { labelsMapping: replacements, newLabels: newLabels, deletedLabels: deletedLabels }],
+            (updatedLabels) => {
+                dispatch(bboxStorageActions.setLabels({ labels: updatedLabels }));
+                dispatch(bboxStorageActions.clearAllBboxes());
+                const currentFileNode = store.getState().bboxStorage.currentFileNode;
+                callApi(getImageAnnotations, [projectName, currentFileNode.filePath, token], (annotations) =>
+                    dispatch(
+                        bboxStorageActions.setCurrentFileNode({
+                            ...currentFileNode,
+                            bboxes: annotations2Bboxes(annotations),
+                        }),
+                    ),
+                );
+            },
+        );
 
         setOpen(false);
     }

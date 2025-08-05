@@ -7,30 +7,28 @@ import { useDispatch, useSelector } from "react-redux";
 import { RootState, store } from "../../store/store";
 import { bboxStorageActions } from "../../store/slices/bboxStorageSlice";
 import { getUpdateLabelsInfo as getUpdateAnnotationsInfo } from "../../utils/projectUtils";
-import { useParams } from "react-router-dom";
 import { Button } from "@mui/material";
 import { MediumHeader } from "../common/Header";
 import buildFileTree from "../../utils/FileNode";
+import useNonNullParams from "../../hooks/useNonNullParams";
 
 export default function Sidebar() {
     const { token } = useAuth();
     const callApi = useApiCall();
-    const { projectName } = useParams();
+    const { projectName } = useNonNullParams();
     const fileTree = useSelector((state: RootState) => state.bboxStorage.fileNodeTree);
     const dispatch = useDispatch();
 
     useEffect(() => {
-        if (projectName) {
-            callApi(getUserProjectImageNames, [projectName, token], (fileNamesList) => {
-                const fileTree = buildFileTree(fileNamesList);
-                dispatch(bboxStorageActions.setFileNodeTree({ fileTree: fileTree }));
-            });
-        }
+        callApi(getUserProjectImageNames, [projectName, token], (fileNamesList) => {
+            const fileTree = buildFileTree(fileNamesList);
+            dispatch(bboxStorageActions.setFileNodeTree({ fileTree: fileTree }));
+        });
     }, []);
 
     function handleSendAnnotations() {
         const updateAnnotationsInfo = getUpdateAnnotationsInfo();
-        if (projectName && updateAnnotationsInfo) {
+        if (updateAnnotationsInfo) {
             callApi(
                 updateAnnotations,
                 [projectName, updateAnnotationsInfo, token],

@@ -6,24 +6,22 @@ import { getFileUploadInfo, getProjectLabels } from "../network/service/projectS
 import { useDispatch } from "react-redux";
 import { networkInfoActions } from "../store/slices/networkInfoSlice";
 import { useApiCall } from "../hooks/useApiCall";
-import { useParams } from "react-router-dom";
 import { bboxStorageActions } from "../store/slices/bboxStorageSlice";
+import useNonNullParams from "../hooks/useNonNullParams";
 
 function UserProjectPage() {
     const { token } = useAuth();
     const dispatch = useDispatch();
     const callApi = useApiCall();
-    const { projectName } = useParams();
+    const { projectName } = useNonNullParams();
 
     useEffect(() => {
         callApi(getFileUploadInfo, [token], (uploadInfo) => {
             dispatch(networkInfoActions.setNetworkInfo({ networkInfo: uploadInfo }));
         });
-        if (projectName) {
-            callApi(getProjectLabels, [projectName, token], (labels) => {
-                dispatch(bboxStorageActions.setLabels({ labels: labels }));
-            });
-        }
+        callApi(getProjectLabels, [projectName, token], (labels) => {
+            dispatch(bboxStorageActions.setLabels({ labels: labels }));
+        });
     }, []);
 
     return (
