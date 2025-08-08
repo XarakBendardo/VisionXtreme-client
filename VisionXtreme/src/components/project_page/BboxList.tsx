@@ -19,7 +19,7 @@ export default function BboxList() {
     const bboxesWithIds = currentFileNodeBboxes.map((bbox) => ({ id: generateBboxId(bbox), bbox: bbox }));
 
     return (
-        <div style={{ height: "100%", overflowY: "scroll" }}>
+        <div style={{ height: "100%" }}>
             <MediumHeader>Annotations</MediumHeader>
             <ul style={{ padding: "0px" }}>
                 {bboxesWithIds &&
