@@ -27,7 +27,7 @@ export default function Sidebar() {
         });
     }, []);
 
-    function handleSendAnnotations() {
+    function handleSaveAnnotations() {
         const updateAnnotationsInfo = getUpdateAnnotationsInfo();
         if (updateAnnotationsInfo) {
             callApi(
@@ -63,9 +63,8 @@ export default function Sidebar() {
             </div>
 
             <div style={{ display: "flex", flexDirection: "column", gap: "10px", padding: "10px" }}>
-                <MediumHeader>Send work</MediumHeader>
-                <Button variant="contained" onClick={handleSendAnnotations}>
-                    Send annotations
+                <Button variant="contained" onClick={handleSaveAnnotations}>
+                    Save annotations
                 </Button>
             </div>
         </div>

@@ -2,9 +2,21 @@ import { Button } from "@mui/material";
 import { MediumHeader } from "../common/Header";
 import { useState } from "react";
 import LabelManagementPopup from "./LabelManagementPopup";
+import { useSelector } from "react-redux";
+import { RootState } from "../../store/store";
+import { showMessage } from "../../store/reducerWrappers";
 
 export default function LabelManagement() {
     const [open, setOpen] = useState(false);
+    const changedFiles = useSelector((state: RootState) => state.bboxStorage.changedFiles);
+
+    function handleOpenClick() {
+        if (changedFiles.length > 0) {
+            showMessage("You have unsaved annotations. Please save them before updating labels.");
+        } else {
+            setOpen(true);
+        }
+    }
 
     return (
         <div
@@ -18,7 +30,7 @@ export default function LabelManagement() {
             }}
         >
             <MediumHeader>Manage labels</MediumHeader>
-            <Button variant="contained" onClick={() => setOpen(true)}>
+            <Button variant="contained" onClick={handleOpenClick}>
                 Update labels
             </Button>
             <LabelManagementPopup open={open} setOpen={setOpen} />
