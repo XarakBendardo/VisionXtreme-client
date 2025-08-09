@@ -153,3 +153,12 @@ export async function saveProject(
     });
     return await response.json();
 }
+
+export async function runVLModel(projectName: string, token: string | null) {
+    const response = await fetchApi({
+        path: `/project/run-vl-model/${projectName}`,
+        method: "POST",
+        token: token,
+    });
+    return await response.json();
+}

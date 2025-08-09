@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { FileTree } from "./FileTree";
 import { useAuth } from "../../hooks/useAuth";
-import { getUserProjectImageNames, updateAnnotations } from "../../network/service/projectService";
+import { getUserProjectImageNames, runVLModel, updateAnnotations } from "../../network/service/projectService";
 import { useApiCall } from "../../hooks/useApiCall";
 import { useDispatch, useSelector } from "react-redux";
 import { RootState, store } from "../../store/store";
@@ -65,6 +65,9 @@ export default function Sidebar() {
             <div style={{ display: "flex", flexDirection: "column", gap: "10px", padding: "10px" }}>
                 <Button variant="contained" onClick={handleSaveAnnotations}>
                     Save annotations
+                </Button>
+                <Button variant="contained" onClick={() => runVLModel(projectName, token)}>
+                    Run model
                 </Button>
             </div>
         </div>
