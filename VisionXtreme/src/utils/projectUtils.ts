@@ -35,8 +35,8 @@ export function getUpdateLabelsInfo(): {
             fileName,
             bboxStorage.storage[fileName].map((bbox) => ({
                 classIdx: bboxStorage.bboxMetadata.labels.indexOf(bbox.label),
-                xCenter: bbox.startX,
-                yCenter: bbox.startY,
+                xLeft: bbox.startX,
+                yLeft: bbox.startY,
                 width: bbox.rectWidth,
                 height: bbox.rectHeight,
             })),

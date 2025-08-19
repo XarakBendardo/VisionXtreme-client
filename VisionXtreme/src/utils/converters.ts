@@ -14,8 +14,8 @@ export function bbox2Annotation(bbox: Bbox): Annotation {
     const labels = store.getState().bboxStorage.bboxMetadata.labels;
     return {
         classIdx: labels.indexOf(bbox.label),
-        xCenter: bbox.startX,
-        yCenter: bbox.startY,
+        xLeft: bbox.startX,
+        yLeft: bbox.startY,
         width: bbox.rectWidth,
         height: bbox.rectHeight,
     };
@@ -24,8 +24,8 @@ export function bbox2Annotation(bbox: Bbox): Annotation {
 export function annotation2Bbox(annotation: Annotation): Bbox {
     const labels = store.getState().bboxStorage.bboxMetadata.labels;
     return {
-        startX: annotation.xCenter,
-        startY: annotation.yCenter,
+        startX: annotation.xLeft,
+        startY: annotation.yLeft,
         rectWidth: annotation.width,
         rectHeight: annotation.height,
         label: labels[annotation.classIdx],

@@ -6,8 +6,8 @@ export interface FileUploadInfo {
 
 export interface Annotation {
     classIdx: number;
-    xCenter: number;
-    yCenter: number;
+    xLeft: number;
+    yLeft: number;
     width: number;
     height: number;
 }
