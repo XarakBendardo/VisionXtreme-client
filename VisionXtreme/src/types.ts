@@ -24,4 +24,8 @@ export interface FileNode {
     children: { [key: string]: FileNode };
 }
 
+export interface ProjectVLModelStatus {
+    isModelRunning: boolean;
+}
+
 export const NO_LABEL = "";

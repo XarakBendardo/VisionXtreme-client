@@ -16,7 +16,7 @@ import CloseIcon from "@mui/icons-material/Close";
 import { useDispatch, useSelector } from "react-redux";
 import { RootState, store } from "../../store/store";
 import { SmallHeader } from "../common/Header";
-import { bboxStorageActions } from "../../store/slices/bboxStorageSlice";
+import { projectStorageActions } from "../../store/slices/projectStorageSlice";
 import { useEffect, useState } from "react";
 import { NO_LABEL, EditedLabelInfo } from "../../types";
 import { useApiCall } from "../../hooks/useApiCall";
@@ -36,7 +36,7 @@ const padding = "15px";
 const MAX_LABEL_LENGHT = 100;
 
 export default function LabelManagementPopup({ open, setOpen }: LabelManagementPopupProps) {
-    const labelsInStore = useSelector((state: RootState) => state.bboxStorage.bboxMetadata.labels);
+    const labelsInStore = useSelector((state: RootState) => state.projectStorage.bboxMetadata.labels);
     const [editedLabelsInfo, setEditedLabelsInfo] = useState<EditedLabelInfo[]>(
         labelsInStore.map((l) => ({ originalValue: l, currentValue: l })),
     );
@@ -135,13 +135,13 @@ export default function LabelManagementPopup({ open, setOpen }: LabelManagementP
             updateProjectLabels,
             [projectName, token, { labelsMapping: replacements, newLabels: newLabels, deletedLabels: deletedLabels }],
             (updatedLabels) => {
-                dispatch(bboxStorageActions.setLabels({ labels: updatedLabels }));
-                dispatch(bboxStorageActions.clearAllBboxes());
-                const currentFileNode = store.getState().bboxStorage.currentFileNode;
+                dispatch(projectStorageActions.setLabels({ labels: updatedLabels }));
+                dispatch(projectStorageActions.clearAllBboxes());
+                const currentFileNode = store.getState().projectStorage.currentFileNode;
                 if (currentFileNode.filePath !== "") {
                     callApi(getImageAnnotations, [projectName, currentFileNode.filePath, token], (annotations) =>
                         dispatch(
-                            bboxStorageActions.setCurrentFileNode({
+                            projectStorageActions.setCurrentFileNode({
                                 ...currentFileNode,
                                 bboxes: annotations2Bboxes(annotations),
                             }),

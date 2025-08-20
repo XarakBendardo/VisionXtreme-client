@@ -11,7 +11,7 @@ export function annotations2Bboxes(annotations: AnnotationStandardFormat[]): Bbo
 }
 
 export function bbox2Annotation(bbox: Bbox): AnnotationStandardFormat {
-    const labels = store.getState().bboxStorage.bboxMetadata.labels;
+    const labels = store.getState().projectStorage.bboxMetadata.labels;
     return {
         classIdx: labels.indexOf(bbox.label),
         xLeft: bbox.startX,
@@ -22,7 +22,7 @@ export function bbox2Annotation(bbox: Bbox): AnnotationStandardFormat {
 }
 
 export function annotation2Bbox(annotation: AnnotationStandardFormat): Bbox {
-    const labels = store.getState().bboxStorage.bboxMetadata.labels;
+    const labels = store.getState().projectStorage.bboxMetadata.labels;
     return {
         startX: annotation.xLeft,
         startY: annotation.yLeft,

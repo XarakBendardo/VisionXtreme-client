@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { bboxStorageActions } from "../../store/slices/bboxStorageSlice";
+import { projectStorageActions } from "../../store/slices/projectStorageSlice";
 import { RootState, store } from "../../store/store";
 import { List, ListItem, Typography } from "@mui/material";
 import FolderIcon from "@mui/icons-material/Folder";
@@ -67,7 +67,7 @@ function TreeNode({ name, node, getFileUrl, addFileUrl }: TreeNodeProps) {
     const callApi = useApiCall();
     const { projectName } = useNonNullParams();
     const { token } = useAuth();
-    const fileNodesInStore = useSelector((state: RootState) => state.bboxStorage.storage);
+    const fileNodesInStore = useSelector((state: RootState) => state.projectStorage.storage);
 
     function handleDirClick() {
         setIsExpanded(!isExpanded);
@@ -77,15 +77,19 @@ function TreeNode({ name, node, getFileUrl, addFileUrl }: TreeNodeProps) {
         if (node.filePath in fileNodesInStore) {
             const bboxes = fileNodesInStore[node.filePath];
             dispatch(
-                bboxStorageActions.setCurrentFileNode({ filePath: node.filePath, fileURL: imgUrl, bboxes: bboxes }),
+                projectStorageActions.setCurrentFileNode({ filePath: node.filePath, fileURL: imgUrl, bboxes: bboxes }),
             );
         } else {
-            dispatch(bboxStorageActions.addFile({ filePath: node.filePath }));
+            dispatch(projectStorageActions.addFile({ filePath: node.filePath }));
             callApi(getImageAnnotations, [projectName, node.filePath, token], (annotations) => {
                 const bboxes: Bbox[] = annotations2Bboxes(annotations);
-                dispatch(bboxStorageActions.setFileNodeBboxes({ filePath: node.filePath, bboxes: bboxes }));
+                dispatch(projectStorageActions.setFileNodeBboxes({ filePath: node.filePath, bboxes: bboxes }));
                 dispatch(
-                    bboxStorageActions.setCurrentFileNode({ filePath: node.filePath, fileURL: imgUrl, bboxes: bboxes }),
+                    projectStorageActions.setCurrentFileNode({
+                        filePath: node.filePath,
+                        fileURL: imgUrl,
+                        bboxes: bboxes,
+                    }),
                 );
             });
         }

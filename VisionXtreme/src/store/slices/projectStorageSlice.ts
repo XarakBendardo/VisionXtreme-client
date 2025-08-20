@@ -1,6 +1,6 @@
 import { createSlice, PayloadAction } from "@reduxjs/toolkit";
 import { Bbox, bboxEquals } from "../../utils/Bbox";
-import { EditedLabelInfo, FileNode, NO_LABEL } from "../../types";
+import { FileNode } from "../../types";
 
 interface CurrentFileNodeState {
     filePath: string;
@@ -13,7 +13,7 @@ interface BboxMetadataState {
     labelColors: string[];
 }
 
-interface BBoxStorageState {
+interface ProjectStorageState {
     storage: Record<string, Bbox[]>;
     changedFiles: string[];
     currentFileNode: CurrentFileNodeState;
@@ -21,7 +21,7 @@ interface BBoxStorageState {
     fileNodeTree: Record<string, FileNode>;
 }
 
-const initialState: BBoxStorageState = {
+const initialState: ProjectStorageState = {
     storage: {},
     changedFiles: [],
     currentFileNode: {
@@ -36,14 +36,14 @@ const initialState: BBoxStorageState = {
     fileNodeTree: {},
 };
 
-function markCurrentFileNodeAsChanged(state: BBoxStorageState) {
+function markCurrentFileNodeAsChanged(state: ProjectStorageState) {
     if (!state.changedFiles.includes(state.currentFileNode.filePath)) {
         state.changedFiles.push(state.currentFileNode.filePath);
     }
 }
 
-const bboxStorageSlice = createSlice({
-    name: "bboxStorage",
+const projectStorageSlice = createSlice({
+    name: "projectStorage",
     initialState,
     reducers: {
         addFile: (state, action: PayloadAction<{ filePath: string }>) => {
@@ -150,5 +150,5 @@ const bboxStorageSlice = createSlice({
     },
 });
 
-export const bboxStorageActions = bboxStorageSlice.actions;
-export default bboxStorageSlice.reducer;
+export const projectStorageActions = projectStorageSlice.actions;
+export default projectStorageSlice.reducer;

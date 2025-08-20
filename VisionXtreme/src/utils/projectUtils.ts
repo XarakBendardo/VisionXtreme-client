@@ -26,15 +26,15 @@ export function putFilesInChunks(files: File[], maxFileCount: number, maxBodySiz
 export function getUpdateLabelsInfo(): {
     [k: string]: AnnotationStandardFormat[];
 } | null {
-    const bboxStorage = store.getState().bboxStorage;
-    if (bboxStorage.changedFiles.length === 0) {
+    const projectStorage = store.getState().projectStorage;
+    if (projectStorage.changedFiles.length === 0) {
         return null;
     }
     return Object.fromEntries(
-        bboxStorage.changedFiles.map((fileName) => [
+        projectStorage.changedFiles.map((fileName) => [
             fileName,
-            bboxStorage.storage[fileName].map((bbox) => ({
-                classIdx: bboxStorage.bboxMetadata.labels.indexOf(bbox.label),
+            projectStorage.storage[fileName].map((bbox) => ({
+                classIdx: projectStorage.bboxMetadata.labels.indexOf(bbox.label),
                 xLeft: bbox.startX,
                 yLeft: bbox.startY,
                 width: bbox.rectWidth,

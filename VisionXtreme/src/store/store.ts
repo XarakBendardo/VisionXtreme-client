@@ -1,12 +1,12 @@
 import { configureStore } from "@reduxjs/toolkit";
-import bboxStorageReducer from "./slices/bboxStorageSlice";
+import projectStorageReducer from "./slices/projectStorageSlice";
 import userStorageReducer from "./slices/userStorageSlice";
 import networkInfoReducer from "./slices/networkInfoSlice";
 import infoStorageReducer from "./slices/infoSlice";
 
 export const store = configureStore({
     reducer: {
-        bboxStorage: bboxStorageReducer,
+        projectStorage: projectStorageReducer,
         userStorage: userStorageReducer,
         networkInfo: networkInfoReducer,
         info: infoStorageReducer,

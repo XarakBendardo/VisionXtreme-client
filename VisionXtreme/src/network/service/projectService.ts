@@ -1,5 +1,5 @@
 import { fetchApi, uploadFiles } from "../api";
-import { AnnotationStandardFormat, FileUploadInfo } from "../../types";
+import { AnnotationStandardFormat, FileUploadInfo, ProjectVLModelStatus } from "../../types";
 import { putFilesInChunks } from "../../utils/projectUtils";
 
 export async function getUserProjects(token: string | null): Promise<string[]> {
@@ -158,6 +158,15 @@ export async function runVLModel(projectName: string, token: string | null) {
     const response = await fetchApi({
         path: `/project/run-vl-model/${projectName}`,
         method: "POST",
+        token: token,
+    });
+    return await response.json();
+}
+
+export async function getIsVLModelRunning(projectName: string, token: string | null): Promise<ProjectVLModelStatus> {
+    const response = await fetchApi({
+        path: `/project/get-is-vl-model-running/${projectName}`,
+        method: "GET",
         token: token,
     });
     return await response.json();

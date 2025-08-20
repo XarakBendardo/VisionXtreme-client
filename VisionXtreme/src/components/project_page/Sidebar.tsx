@@ -5,7 +5,7 @@ import { getUserProjectImageNames, runVLModel, updateAnnotations } from "../../n
 import { useApiCall } from "../../hooks/useApiCall";
 import { useDispatch, useSelector } from "react-redux";
 import { RootState, store } from "../../store/store";
-import { bboxStorageActions } from "../../store/slices/bboxStorageSlice";
+import { projectStorageActions } from "../../store/slices/projectStorageSlice";
 import { getUpdateLabelsInfo as getUpdateAnnotationsInfo } from "../../utils/projectUtils";
 import { Button } from "@mui/material";
 import { MediumHeader } from "../common/Header";
@@ -17,13 +17,13 @@ export default function Sidebar() {
     const { token } = useAuth();
     const callApi = useApiCall();
     const { projectName } = useNonNullParams();
-    const fileTree = useSelector((state: RootState) => state.bboxStorage.fileNodeTree);
+    const fileTree = useSelector((state: RootState) => state.projectStorage.fileNodeTree);
     const dispatch = useDispatch();
 
     useEffect(() => {
         callApi(getUserProjectImageNames, [projectName, token], (fileNamesList) => {
             const fileTree = buildFileTree(fileNamesList);
-            dispatch(bboxStorageActions.setFileNodeTree({ fileTree: fileTree }));
+            dispatch(projectStorageActions.setFileNodeTree({ fileTree: fileTree }));
         });
     }, []);
 
@@ -33,7 +33,7 @@ export default function Sidebar() {
             callApi(
                 updateAnnotations,
                 [projectName, updateAnnotationsInfo, token],
-                () => store.dispatch(bboxStorageActions.clearChangedFiles()),
+                () => store.dispatch(projectStorageActions.clearChangedFiles()),
                 (error) => showMessage(`Failed to update annotations due to error: ${error.message}`),
             );
         }

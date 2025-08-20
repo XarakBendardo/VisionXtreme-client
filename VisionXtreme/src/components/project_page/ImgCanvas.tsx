@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { RootState } from "../../store/store";
-import { bboxStorageActions } from "../../store/slices/bboxStorageSlice";
+import { projectStorageActions } from "../../store/slices/projectStorageSlice";
 import {
     Bbox,
     BboxBorderWidth,
@@ -23,10 +23,10 @@ export default function ImgCanvas() {
     const [newBbox, setNewBbox] = useState<Bbox | undefined>();
 
     const dispatch = useDispatch();
-    const currentFileNode = useSelector((state: RootState) => state.bboxStorage.currentFileNode);
-    const currentFileNodeBboxes = useSelector((state: RootState) => state.bboxStorage.currentFileNode.bboxes);
-    const labelColors = useSelector((state: RootState) => state.bboxStorage.bboxMetadata.labelColors);
-    const labels = useSelector((state: RootState) => state.bboxStorage.bboxMetadata.labels);
+    const currentFileNode = useSelector((state: RootState) => state.projectStorage.currentFileNode);
+    const currentFileNodeBboxes = useSelector((state: RootState) => state.projectStorage.currentFileNode.bboxes);
+    const labelColors = useSelector((state: RootState) => state.projectStorage.bboxMetadata.labelColors);
+    const labels = useSelector((state: RootState) => state.projectStorage.bboxMetadata.labels);
 
     useEffect(loadCurrentFileNodeData, [currentFileNode.fileURL]);
     useEffect(redrawCanvas, [currentImg, currentFileNodeBboxes]);
@@ -72,7 +72,7 @@ export default function ImgCanvas() {
         const [mouseX, mouseY] = [event.nativeEvent.offsetX, event.nativeEvent.offsetY];
         const clickedBboxInfo = getClickedBboxInfo(currentFileNodeBboxes, mouseX, mouseY);
         if (clickedBboxInfo.bbox === null) {
-            dispatch(bboxStorageActions.unselectAllBboxes());
+            dispatch(projectStorageActions.unselectAllBboxes());
             if (labels.length === 0) {
                 showMessage("You have not added any labels yet. Add a label to create a new bounding box.");
             } else {
@@ -111,14 +111,14 @@ export default function ImgCanvas() {
             },
         };
         currentBboxInfo.current = clickedBboxInfo;
-        dispatch(bboxStorageActions.selectBbox({ bbox: currentBboxInfo.current.bbox! }));
+        dispatch(projectStorageActions.selectBbox({ bbox: currentBboxInfo.current.bbox! }));
     }
 
     function handleMouseMove(event: React.MouseEvent<HTMLCanvasElement>): void {
         const currentBbox = currentBboxInfo.current.bbox;
         if (currentBbox) {
             if (currentBboxInfo.current.isNew) {
-                dispatch(bboxStorageActions.addBboxToCurrentFileNode({ bbox: currentBbox }));
+                dispatch(projectStorageActions.addBboxToCurrentFileNode({ bbox: currentBbox }));
                 currentBboxInfo.current.isNew = false;
             }
             const [mouseX, mouseY] = [event.nativeEvent.offsetX, event.nativeEvent.offsetY];
@@ -146,7 +146,7 @@ export default function ImgCanvas() {
         } else if (currentBboxInfo.current.mousePosYWise === bboxMousePosition.bottomBound) {
             newBbox.rectHeight = mouseY - newBbox.startY;
         }
-        dispatch(bboxStorageActions.replaceBboxInCurrentFileNode({ oldBbox: currentBbox, newBbox: newBbox }));
+        dispatch(projectStorageActions.replaceBboxInCurrentFileNode({ oldBbox: currentBbox, newBbox: newBbox }));
         currentBboxInfo.current.bbox = newBbox;
     }
 
@@ -159,11 +159,11 @@ export default function ImgCanvas() {
 
     function checkCurrentBboxAfterModifications(modifiedBbox: Bbox) {
         if (modifiedBbox.rectWidth === 0 || modifiedBbox.rectHeight === 0) {
-            dispatch(bboxStorageActions.removeBboxFromCurrentFileNode({ bbox: modifiedBbox }));
+            dispatch(projectStorageActions.removeBboxFromCurrentFileNode({ bbox: modifiedBbox }));
         } else {
             const normalizedBbox = normalizeBbox(modifiedBbox);
             dispatch(
-                bboxStorageActions.replaceBboxInCurrentFileNode({ oldBbox: modifiedBbox, newBbox: normalizedBbox }),
+                projectStorageActions.replaceBboxInCurrentFileNode({ oldBbox: modifiedBbox, newBbox: normalizedBbox }),
             );
             if (isNewBboxDrawing.current) {
                 setNewBbox(normalizedBbox);

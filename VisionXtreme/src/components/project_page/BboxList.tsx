@@ -4,7 +4,7 @@ import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import { useSelector, useDispatch } from "react-redux";
 import { RootState } from "../../store/store";
 import { Bbox, generateBboxId } from "../../utils/Bbox";
-import { bboxStorageActions } from "../../store/slices/bboxStorageSlice";
+import { projectStorageActions } from "../../store/slices/projectStorageSlice";
 import BboxLabelSelect from "./BboxLabelSelect";
 import { MediumHeader } from "../common/Header";
 
@@ -14,7 +14,7 @@ type BboxListElementProps = {
 };
 
 export default function BboxList() {
-    const currentFileNodeBboxes = useSelector((state: RootState) => state.bboxStorage.currentFileNode.bboxes);
+    const currentFileNodeBboxes = useSelector((state: RootState) => state.projectStorage.currentFileNode.bboxes);
 
     const bboxesWithIds = currentFileNodeBboxes.map((bbox) => ({ id: generateBboxId(bbox), bbox: bbox }));
 
@@ -43,9 +43,9 @@ const BboxListElement = memo(({ bbox, checked }: BboxListElementProps) => {
 
     function handleCheckboxClick() {
         if (bbox.isSelected) {
-            dispatch(bboxStorageActions.unselectBbox({ bbox: bbox }));
+            dispatch(projectStorageActions.unselectBbox({ bbox: bbox }));
         } else {
-            dispatch(bboxStorageActions.selectBbox({ bbox: bbox }));
+            dispatch(projectStorageActions.selectBbox({ bbox: bbox }));
         }
     }
 

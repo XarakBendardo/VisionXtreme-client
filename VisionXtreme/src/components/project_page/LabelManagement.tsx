@@ -8,7 +8,7 @@ import { showMessage } from "../../store/reducerWrappers";
 
 export default function LabelManagement() {
     const [open, setOpen] = useState(false);
-    const changedFiles = useSelector((state: RootState) => state.bboxStorage.changedFiles);
+    const changedFiles = useSelector((state: RootState) => state.projectStorage.changedFiles);
 
     function handleOpenClick() {
         if (changedFiles.length > 0) {
