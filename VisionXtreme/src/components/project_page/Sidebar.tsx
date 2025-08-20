@@ -7,7 +7,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { RootState, store } from "../../store/store";
 import { projectStorageActions } from "../../store/slices/projectStorageSlice";
 import { getUpdateLabelsInfo as getUpdateAnnotationsInfo } from "../../utils/projectUtils";
-import { Button } from "@mui/material";
+import { Box, Button, CircularProgress } from "@mui/material";
 import { MediumHeader } from "../common/Header";
 import buildFileTree from "../../utils/FileNode";
 import useNonNullParams from "../../hooks/useNonNullParams";
@@ -18,6 +18,7 @@ export default function Sidebar() {
     const callApi = useApiCall();
     const { projectName } = useNonNullParams();
     const fileTree = useSelector((state: RootState) => state.projectStorage.fileNodeTree);
+    const isVlModelRunning = useSelector((state: RootState) => state.projectStorage.modelsInfo.isVLModelRunning);
     const dispatch = useDispatch();
 
     useEffect(() => {
@@ -37,6 +38,12 @@ export default function Sidebar() {
                 (error) => showMessage(`Failed to update annotations due to error: ${error.message}`),
             );
         }
+    }
+
+    function handleRunModel() {
+        callApi(runVLModel, [projectName, token], () => {
+            dispatch(projectStorageActions.setVlModelIsRunning({ isVlModelRunning: true }));
+        });
     }
 
     return (
@@ -66,8 +73,11 @@ export default function Sidebar() {
                 <Button variant="contained" onClick={handleSaveAnnotations}>
                     Save annotations
                 </Button>
-                <Button variant="contained" onClick={() => runVLModel(projectName, token)}>
-                    Run model
+                <Button variant="contained" onClick={handleRunModel} disabled={isVlModelRunning}>
+                    <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
+                        Run model
+                        {isVlModelRunning && <CircularProgress size={20} color="inherit" />}
+                    </Box>
                 </Button>
             </div>
         </div>

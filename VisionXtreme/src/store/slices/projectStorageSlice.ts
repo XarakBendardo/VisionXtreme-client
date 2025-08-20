@@ -13,12 +13,17 @@ interface BboxMetadataState {
     labelColors: string[];
 }
 
+interface ModelsInfo {
+    isVLModelRunning: boolean;
+}
+
 interface ProjectStorageState {
     storage: Record<string, Bbox[]>;
     changedFiles: string[];
     currentFileNode: CurrentFileNodeState;
     bboxMetadata: BboxMetadataState;
     fileNodeTree: Record<string, FileNode>;
+    modelsInfo: ModelsInfo;
 }
 
 const initialState: ProjectStorageState = {
@@ -30,10 +35,13 @@ const initialState: ProjectStorageState = {
         bboxes: [],
     },
     bboxMetadata: {
-        labels: ["label1", "label2", "label3", "label4", "label5", "label6", "label7", "Unknown"],
-        labelColors: ["red", "green", "blue", "yellow", "violet", "aqua", "grey"],
+        labels: [],
+        labelColors: ["red", "green", "blue", "yellow", "violet", "aqua", "grey", "orange", "black"],
     },
     fileNodeTree: {},
+    modelsInfo: {
+        isVLModelRunning: false,
+    },
 };
 
 function markCurrentFileNodeAsChanged(state: ProjectStorageState) {
@@ -146,6 +154,10 @@ const projectStorageSlice = createSlice({
 
         setFileNodeTree(state, action: PayloadAction<{ fileTree: Record<string, FileNode> }>) {
             state.fileNodeTree = action.payload.fileTree;
+        },
+
+        setVlModelIsRunning(state, action: PayloadAction<{ isVlModelRunning: boolean }>) {
+            state.modelsInfo.isVLModelRunning = action.payload.isVlModelRunning;
         },
     },
 });
