@@ -1,5 +1,5 @@
 import { store } from "../store/store";
-import { Annotation } from "../types";
+import { AnnotationStandardFormat } from "../types";
 
 export function putFilesInChunks(files: File[], maxFileCount: number, maxBodySize: number) {
     let currentChunk: File[] = [];
@@ -24,7 +24,7 @@ export function putFilesInChunks(files: File[], maxFileCount: number, maxBodySiz
 }
 
 export function getUpdateLabelsInfo(): {
-    [k: string]: Annotation[];
+    [k: string]: AnnotationStandardFormat[];
 } | null {
     const bboxStorage = store.getState().bboxStorage;
     if (bboxStorage.changedFiles.length === 0) {

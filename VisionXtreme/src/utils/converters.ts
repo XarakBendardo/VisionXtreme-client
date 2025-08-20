@@ -1,16 +1,16 @@
 import { store } from "../store/store";
-import { Annotation } from "../types";
+import { AnnotationStandardFormat } from "../types";
 import { Bbox } from "./Bbox";
 
-export function bboxes2Annotations(bboxes: Bbox[]): Annotation[] {
+export function bboxes2Annotations(bboxes: Bbox[]): AnnotationStandardFormat[] {
     return bboxes.map((bbox) => bbox2Annotation(bbox));
 }
 
-export function annotations2Bboxes(annotations: Annotation[]): Bbox[] {
+export function annotations2Bboxes(annotations: AnnotationStandardFormat[]): Bbox[] {
     return annotations.map((annotation) => annotation2Bbox(annotation));
 }
 
-export function bbox2Annotation(bbox: Bbox): Annotation {
+export function bbox2Annotation(bbox: Bbox): AnnotationStandardFormat {
     const labels = store.getState().bboxStorage.bboxMetadata.labels;
     return {
         classIdx: labels.indexOf(bbox.label),
@@ -21,7 +21,7 @@ export function bbox2Annotation(bbox: Bbox): Annotation {
     };
 }
 
-export function annotation2Bbox(annotation: Annotation): Bbox {
+export function annotation2Bbox(annotation: AnnotationStandardFormat): Bbox {
     const labels = store.getState().bboxStorage.bboxMetadata.labels;
     return {
         startX: annotation.xLeft,

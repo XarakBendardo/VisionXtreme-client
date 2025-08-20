@@ -4,7 +4,7 @@ export interface FileUploadInfo {
     maxBodySize: number;
 }
 
-export interface Annotation {
+export interface AnnotationStandardFormat {
     classIdx: number;
     xLeft: number;
     yLeft: number;

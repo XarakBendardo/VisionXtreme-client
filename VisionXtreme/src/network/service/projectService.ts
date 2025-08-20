@@ -1,5 +1,5 @@
 import { fetchApi, uploadFiles } from "../api";
-import { Annotation, FileUploadInfo } from "../../types";
+import { AnnotationStandardFormat, FileUploadInfo } from "../../types";
 import { putFilesInChunks } from "../../utils/projectUtils";
 
 export async function getUserProjects(token: string | null): Promise<string[]> {
@@ -52,7 +52,7 @@ export async function createProject(projectName: string, files: File[], token: s
 
 export async function updateAnnotations(
     projectName: string,
-    annotations: Record<string, Annotation[]>,
+    annotations: Record<string, AnnotationStandardFormat[]>,
     token: string | null,
 ) {
     const response = await fetchApi({
@@ -111,7 +111,7 @@ export async function getImageAnnotations(
     projectName: string,
     imageName: string,
     token: string | null,
-): Promise<Annotation[]> {
+): Promise<AnnotationStandardFormat[]> {
     const response = await fetchApi({
         path: `/project/get-image-annotations/${projectName}`,
         params: new URLSearchParams({
@@ -140,7 +140,7 @@ export async function saveProject(
         newLabels: string[];
         deletedLabels: string[];
     },
-    annotations?: Record<string, Annotation[]>,
+    annotations?: Record<string, AnnotationStandardFormat[]>,
 ) {
     const response = await fetchApi({
         path: `/project/save/${projectName}`,
