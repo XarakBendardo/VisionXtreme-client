@@ -138,14 +138,16 @@ export default function LabelManagementPopup({ open, setOpen }: LabelManagementP
                 dispatch(bboxStorageActions.setLabels({ labels: updatedLabels }));
                 dispatch(bboxStorageActions.clearAllBboxes());
                 const currentFileNode = store.getState().bboxStorage.currentFileNode;
-                callApi(getImageAnnotations, [projectName, currentFileNode.filePath, token], (annotations) =>
-                    dispatch(
-                        bboxStorageActions.setCurrentFileNode({
-                            ...currentFileNode,
-                            bboxes: annotations2Bboxes(annotations),
-                        }),
-                    ),
-                );
+                if (currentFileNode.filePath !== "") {
+                    callApi(getImageAnnotations, [projectName, currentFileNode.filePath, token], (annotations) =>
+                        dispatch(
+                            bboxStorageActions.setCurrentFileNode({
+                                ...currentFileNode,
+                                bboxes: annotations2Bboxes(annotations),
+                            }),
+                        ),
+                    );
+                }
             },
         );
 
