@@ -11,6 +11,7 @@ import {
     normalizeBbox,
 } from "../../utils/Bbox";
 import BboxLabelPopup from "./BboxLabelPopup";
+import { showMessage } from "../../store/reducerWrappers";
 
 export default function ImgCanvas() {
     const [currentImg, setCurrentImg] = useState<HTMLImageElement | null>(null);
@@ -47,9 +48,6 @@ export default function ImgCanvas() {
 
     function getLabelColor(label: string): string {
         const labelIndex = labels.indexOf(label);
-        if (labelIndex < 0 || labelIndex >= labelColors.length) {
-            return "black";
-        }
         return labelColors[labelIndex];
     }
 
@@ -75,7 +73,11 @@ export default function ImgCanvas() {
         const clickedBboxInfo = getClickedBboxInfo(currentFileNodeBboxes, mouseX, mouseY);
         if (clickedBboxInfo.bbox === null) {
             dispatch(bboxStorageActions.unselectAllBboxes());
-            startNewBboxDrawing(event);
+            if (labels.length === 0) {
+                showMessage("You have not added any labels yet. Add a label to create a new bounding box.");
+            } else {
+                startNewBboxDrawing(event);
+            }
         } else {
             startClickedBboxResizing(clickedBboxInfo);
         }
@@ -83,13 +85,12 @@ export default function ImgCanvas() {
 
     function startNewBboxDrawing(event: React.MouseEvent<HTMLCanvasElement>): void {
         const [mouseX, mouseY] = [event.nativeEvent.offsetX, event.nativeEvent.offsetY];
-        const label = "Unknown";
         const bbox = {
             startX: mouseX,
             startY: mouseY,
             rectWidth: 0,
             rectHeight: 0,
-            label: label,
+            label: labels[0],
             isSelected: true,
         };
         currentBboxInfo.current = new ClickedBboxInfo(
