@@ -48,7 +48,7 @@ export default function Sidebar() {
             }}
         >
             <div style={{ display: "flex", flexDirection: "column", padding: "10px", gap: "10px" }}>
-                <MediumHeader>Uploaded Files</MediumHeader>
+                <MediumHeader>{projectName}</MediumHeader>
             </div>
             <div
                 style={{
