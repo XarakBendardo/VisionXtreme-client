@@ -5,6 +5,7 @@ import LabelManagementPopup from "./LabelManagementPopup";
 import { useSelector } from "react-redux";
 import { RootState } from "../../store/store";
 import { showMessage } from "../../store/reducerWrappers";
+import SuspensableButton from "../common/SuspensableButton";
 
 export default function LabelManagement() {
     const [open, setOpen] = useState(false);
@@ -30,9 +31,7 @@ export default function LabelManagement() {
             }}
         >
             <MediumHeader>Manage labels</MediumHeader>
-            <Button variant="contained" onClick={handleOpenClick}>
-                Update labels
-            </Button>
+            <SuspensableButton text="Update labels" onClick={handleOpenClick} />
             <LabelManagementPopup open={open} setOpen={setOpen} />
         </div>
     );
