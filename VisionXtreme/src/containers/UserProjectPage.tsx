@@ -9,6 +9,7 @@ import { useApiCall } from "../hooks/useApiCall";
 import { projectStorageActions } from "../store/slices/projectStorageSlice";
 import useNonNullParams from "../hooks/useNonNullParams";
 import { RootState } from "../store/store";
+import { showMessage } from "../store/reducerWrappers";
 
 function UserProjectPage() {
     const { token } = useAuth();
@@ -45,6 +46,7 @@ function UserProjectPage() {
                 );
                 if (!projectVlModelStatus.isModelRunning) {
                     clearInterval(interval);
+                    showMessage("Preannotation has been succesfully performed.");
                 }
             });
         }, 1000);

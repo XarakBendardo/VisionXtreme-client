@@ -33,7 +33,10 @@ export default function Sidebar() {
             callApi(
                 updateAnnotations,
                 [projectName, updateAnnotationsInfo, token],
-                () => store.dispatch(projectStorageActions.clearChangedFiles()),
+                () => {
+                    store.dispatch(projectStorageActions.clearChangedFiles());
+                    showMessage("Annotations saved.");
+                },
                 (error) => showMessage(`Failed to update annotations due to error: ${error.message}`),
             );
         }

@@ -148,6 +148,7 @@ export default function LabelManagementPopup({ open, setOpen }: LabelManagementP
                         ),
                     );
                 }
+                showMessage("Labels succesfully updated.");
             },
         );
 
