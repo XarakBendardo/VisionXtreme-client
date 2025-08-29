@@ -1,7 +1,12 @@
 import { useEffect } from "react";
 import { FileTree } from "./FileTree";
 import { useAuth } from "../../hooks/useAuth";
-import { getUserProjectImageNames, runVLModel, updateAnnotations } from "../../network/service/projectService";
+import {
+    getUserProjectImageNames,
+    runVLModel,
+    trainDetectionModel,
+    updateAnnotations,
+} from "../../network/service/projectService";
 import { useApiCall } from "../../hooks/useApiCall";
 import { useDispatch, useSelector } from "react-redux";
 import { RootState, store } from "../../store/store";
@@ -43,9 +48,25 @@ export default function Sidebar() {
     }
 
     function handleRunVLModel() {
-        callApi(runVLModel, [projectName, token], () => {
-            dispatch(projectStorageActions.setVlModelIsRunning({ isVlModelRunning: true }));
-        });
+        const labels = store.getState().projectStorage.bboxMetadata.labels;
+        if (labels.length === 0) {
+            showMessage("You have not provided any labels yet. Add labels before running preannotation.");
+        } else {
+            callApi(runVLModel, [projectName, token], () => {
+                dispatch(projectStorageActions.setVlModelIsRunning({ isVlModelRunning: true }));
+            });
+        }
+    }
+
+    function handleTrainDetectionModel() {
+        const labels = store.getState().projectStorage.bboxMetadata.labels;
+        if (labels.length === 0) {
+            showMessage("You have not provided any labels yet. Add labels before running training.");
+        } else {
+            callApi(trainDetectionModel, [projectName, token], () => {
+                dispatch(projectStorageActions.setVlModelIsRunning({ isVlModelRunning: true }));
+            });
+        }
     }
 
     return (
@@ -74,6 +95,7 @@ export default function Sidebar() {
             <div style={{ display: "flex", flexDirection: "column", gap: "10px", padding: "10px" }}>
                 <SuspensableButton text="Save annotations" onClick={handleSaveAnnotations} />
                 <SuspensableButton text="Run preannotation" onClick={handleRunVLModel} />
+                <SuspensableButton text="Run model training" onClick={handleTrainDetectionModel} />
             </div>
         </div>
     );

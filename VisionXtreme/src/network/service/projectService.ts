@@ -171,3 +171,12 @@ export async function getIsVLModelRunning(projectName: string, token: string | n
     });
     return await response.json();
 }
+
+export async function trainDetectionModel(projectName: string, token: string | null) {
+    const response = await fetchApi({
+        path: `/project/train-detection-model/${projectName}`,
+        method: "POST",
+        token: token,
+    });
+    return await response.json();
+}
