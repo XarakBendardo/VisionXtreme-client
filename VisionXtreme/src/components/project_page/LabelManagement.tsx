@@ -1,4 +1,3 @@
-import { Button } from "@mui/material";
 import { MediumHeader } from "../common/Header";
 import { useState } from "react";
 import LabelManagementPopup from "./LabelManagementPopup";

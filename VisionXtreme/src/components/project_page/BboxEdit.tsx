@@ -18,9 +18,6 @@ export default function BboxEdit() {
             <div>
                 <BboxEditOptions />
             </div>
-            <div>
-                <LabelManagement />
-            </div>
         </>
     );
 }
