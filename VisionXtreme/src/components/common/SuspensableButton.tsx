@@ -8,7 +8,7 @@ interface SuspensableButtonProps {
 }
 
 export default function SuspensableButton({ text, onClick }: SuspensableButtonProps) {
-    const isVlModelRunning = useSelector((state: RootState) => state.projectStorage.modelsInfo.isVLModelRunning);
+    const isVlModelRunning = useSelector((state: RootState) => state.projectStorage.projectStatusInfo.isVLModelRunning);
 
     return (
         <Button variant="contained" onClick={onClick} disabled={isVlModelRunning}>

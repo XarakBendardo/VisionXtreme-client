@@ -32,7 +32,7 @@ export default function UpperBar() {
             showMessage("You have not provided any labels yet. Add labels before running preannotation.");
         } else {
             callApi(runVLModel, [projectName, token], () => {
-                dispatch(projectStorageActions.setVlModelIsRunning({ isVlModelRunning: true }));
+                dispatch(projectStorageActions.setVlModelIsRunning({ isRunning: true }));
             });
         }
     }
@@ -58,7 +58,7 @@ export default function UpperBar() {
             showMessage("You have not provided any labels yet. Add labels before running training.");
         } else {
             callApi(trainDetectionModel, [projectName, token], () => {
-                dispatch(projectStorageActions.setVlModelIsRunning({ isVlModelRunning: true }));
+                dispatch(projectStorageActions.setVlModelIsRunning({ isRunning: true }));
             });
         }
     }

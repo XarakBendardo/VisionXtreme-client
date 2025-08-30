@@ -19,13 +19,13 @@ export interface EditedLabelInfo {
 
 export interface FileNode {
     filePath: string;
-    // fileURL: string;
     isDirectory: boolean;
     children: { [key: string]: FileNode };
 }
 
-export interface ProjectVLModelStatus {
-    isModelRunning: boolean;
+export interface ProjectStatusInfo {
+    isVlModelRunning: boolean;
+    isDetectionModelTrainingRunning: boolean;
 }
 
 export const NO_LABEL = "";

@@ -2,13 +2,13 @@ import { useEffect } from "react";
 import UpperBar from "../components/project_page/UpperBar";
 import MainContent from "../components/project_page/MainContent";
 import { useAuth } from "../hooks/useAuth";
-import { getFileUploadInfo, getIsVLModelRunning, getProjectLabels } from "../network/service/projectService";
+import { getFileUploadInfo, getProjectStatusInfo, getProjectLabels } from "../network/service/projectService";
 import { useDispatch, useSelector } from "react-redux";
 import { networkInfoActions } from "../store/slices/networkInfoSlice";
 import { useApiCall } from "../hooks/useApiCall";
 import { projectStorageActions } from "../store/slices/projectStorageSlice";
 import useNonNullParams from "../hooks/useNonNullParams";
-import { RootState } from "../store/store";
+import { RootState, store } from "../store/store";
 import { showMessage } from "../store/reducerWrappers";
 
 function UserProjectPage() {
@@ -16,7 +16,7 @@ function UserProjectPage() {
     const dispatch = useDispatch();
     const callApi = useApiCall();
     const { projectName } = useNonNullParams();
-    const isVlModelRunning = useSelector((state: RootState) => state.projectStorage.modelsInfo.isVLModelRunning);
+    const projectStatusInfo = useSelector((state: RootState) => state.projectStorage.projectStatusInfo);
 
     useEffect(() => {
         callApi(getFileUploadInfo, [token], (uploadInfo) => {
@@ -25,32 +25,36 @@ function UserProjectPage() {
         callApi(getProjectLabels, [projectName, token], (labels) => {
             dispatch(projectStorageActions.setLabels({ labels: labels }));
         });
-        callApi(getIsVLModelRunning, [projectName, token], (projectVlModelStatus) => {
-            dispatch(
-                projectStorageActions.setVlModelIsRunning({ isVlModelRunning: projectVlModelStatus.isModelRunning }),
-            );
+        callApi(getProjectStatusInfo, [projectName, token], (info) => {
+            dispatch(projectStorageActions.setProjectStatusInfo({ info: info }));
         });
     }, []);
 
     useEffect(() => {
-        if (!isVlModelRunning) {
+        if (!projectStatusInfo.isVlModelRunning && !projectStatusInfo.isDetectionModelTrainingRunning) {
             return;
         }
 
         const interval = setInterval(async () => {
-            callApi(getIsVLModelRunning, [projectName, token], (projectVlModelStatus) => {
-                dispatch(
-                    projectStorageActions.setVlModelIsRunning({
-                        isVlModelRunning: projectVlModelStatus.isModelRunning,
-                    }),
-                );
-                if (!projectVlModelStatus.isModelRunning) {
+            callApi(getProjectStatusInfo, [projectName, token], (info) => {
+                if (projectStatusInfo.isVlModelRunning && !info.isVlModelRunning) {
                     clearInterval(interval);
                     showMessage("Preannotation has been succesfully performed.");
                 }
+
+                if (projectStatusInfo.isDetectionModelTrainingRunning && !info.isDetectionModelTrainingRunning) {
+                    clearInterval(interval);
+                    showMessage("Training of detection model has been finished.");
+                }
+
+                dispatch(
+                    projectStorageActions.setProjectStatusInfo({
+                        info: info,
+                    }),
+                );
             });
         }, 1000);
-    }, [isVlModelRunning]);
+    }, [projectStatusInfo]);
 
     return (
         <div style={{ height: "100%", display: "flex", flexDirection: "column" }}>

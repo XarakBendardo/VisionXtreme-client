@@ -1,6 +1,6 @@
 import { createSlice, PayloadAction } from "@reduxjs/toolkit";
 import { Bbox, bboxEquals } from "../../utils/Bbox";
-import { FileNode } from "../../types";
+import { FileNode, ProjectStatusInfo } from "../../types";
 
 interface CurrentFileNodeState {
     filePath: string;
@@ -13,17 +13,13 @@ interface BboxMetadataState {
     labelColors: string[];
 }
 
-interface ModelsInfo {
-    isVLModelRunning: boolean;
-}
-
 interface ProjectStorageState {
     storage: Record<string, Bbox[]>;
     changedFiles: string[];
     currentFileNode: CurrentFileNodeState;
     bboxMetadata: BboxMetadataState;
     fileNodeTree: Record<string, FileNode>;
-    modelsInfo: ModelsInfo;
+    projectStatusInfo: ProjectStatusInfo;
 }
 
 const initialState: ProjectStorageState = {
@@ -39,8 +35,9 @@ const initialState: ProjectStorageState = {
         labelColors: ["red", "green", "blue", "yellow", "violet", "aqua", "grey", "orange", "black"],
     },
     fileNodeTree: {},
-    modelsInfo: {
-        isVLModelRunning: false,
+    projectStatusInfo: {
+        isVlModelRunning: false,
+        isDetectionModelTrainingRunning: false,
     },
 };
 
@@ -156,8 +153,16 @@ const projectStorageSlice = createSlice({
             state.fileNodeTree = action.payload.fileTree;
         },
 
-        setVlModelIsRunning(state, action: PayloadAction<{ isVlModelRunning: boolean }>) {
-            state.modelsInfo.isVLModelRunning = action.payload.isVlModelRunning;
+        setVlModelIsRunning(state, action: PayloadAction<{ isRunning: boolean }>) {
+            state.projectStatusInfo.isVlModelRunning = action.payload.isRunning;
+        },
+
+        setDetectionModelTrainingIsRunning(state, action: PayloadAction<{ isRunning: boolean }>) {
+            state.projectStatusInfo.isDetectionModelTrainingRunning = action.payload.isRunning;
+        },
+
+        setProjectStatusInfo(state, action: PayloadAction<{ info: ProjectStatusInfo }>) {
+            state.projectStatusInfo = action.payload.info;
         },
     },
 });
