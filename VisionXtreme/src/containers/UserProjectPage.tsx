@@ -2,7 +2,12 @@ import { useEffect } from "react";
 import UpperBar from "../components/project_page/UpperBar";
 import MainContent from "../components/project_page/MainContent";
 import { useAuth } from "../hooks/useAuth";
-import { getFileUploadInfo, getProjectStatusInfo, getProjectLabels } from "../network/service/projectService";
+import {
+    getFileUploadInfo,
+    getProjectStatusInfo,
+    getProjectLabels,
+    getDetectionModelTrainingResults,
+} from "../network/service/projectService";
 import { useDispatch, useSelector } from "react-redux";
 import { networkInfoActions } from "../store/slices/networkInfoSlice";
 import { useApiCall } from "../hooks/useApiCall";
@@ -30,6 +35,18 @@ function UserProjectPage() {
         callApi(getProjectStatusInfo, [projectName, token], (info) => {
             dispatch(projectStorageActions.setProjectStatusInfo({ info: info }));
         });
+        callApi(
+            getDetectionModelTrainingResults,
+            [projectName, token],
+            (results) => {
+                dispatch(projectStorageActions.setTrainingResults({ results: results }));
+            },
+            (error) => {
+                if (error.status === 404) {
+                    dispatch(projectStorageActions.setTrainingResults({ results: null }));
+                }
+            },
+        );
     }, []);
 
     useEffect(() => {

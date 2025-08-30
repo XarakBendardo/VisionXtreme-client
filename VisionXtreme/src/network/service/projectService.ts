@@ -1,5 +1,10 @@
 import { fetchApi, uploadFiles } from "../api";
-import { AnnotationStandardFormat, FileUploadInfo, ProjectStatusInfo } from "../../types";
+import {
+    AnnotationStandardFormat,
+    Base64EncodedDetectionModelTrainingResults,
+    FileUploadInfo,
+    ProjectStatusInfo,
+} from "../../types";
 import { putFilesInChunks } from "../../utils/projectUtils";
 
 export async function getUserProjects(token: string | null): Promise<string[]> {
@@ -176,6 +181,18 @@ export async function trainDetectionModel(projectName: string, token: string | n
     const response = await fetchApi({
         path: `/project/train-detection-model/${projectName}`,
         method: "POST",
+        token: token,
+    });
+    return await response.json();
+}
+
+export async function getDetectionModelTrainingResults(
+    projectName: string,
+    token: string | null,
+): Promise<Base64EncodedDetectionModelTrainingResults> {
+    const response = await fetchApi({
+        path: `/project/get-training-results/${projectName}`,
+        method: "GET",
         token: token,
     });
     return await response.json();

@@ -28,4 +28,11 @@ export interface ProjectStatusInfo {
     isDetectionModelTrainingRunning: boolean;
 }
 
+export interface Base64EncodedDetectionModelTrainingResults {
+    results: string;
+    labels: string;
+    confusionMatrix: string;
+    trainBatches: string[];
+}
+
 export const NO_LABEL = "";

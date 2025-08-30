@@ -1,6 +1,6 @@
 import { createSlice, PayloadAction } from "@reduxjs/toolkit";
 import { Bbox, bboxEquals } from "../../utils/Bbox";
-import { FileNode, ProjectStatusInfo } from "../../types";
+import { Base64EncodedDetectionModelTrainingResults, FileNode, ProjectStatusInfo } from "../../types";
 
 interface CurrentFileNodeState {
     filePath: string;
@@ -20,6 +20,7 @@ interface ProjectStorageState {
     bboxMetadata: BboxMetadataState;
     fileNodeTree: Record<string, FileNode>;
     projectStatusInfo: ProjectStatusInfo;
+    trainingResults: Base64EncodedDetectionModelTrainingResults | null;
 }
 
 const initialState: ProjectStorageState = {
@@ -39,6 +40,7 @@ const initialState: ProjectStorageState = {
         isVlModelRunning: false,
         isDetectionModelTrainingRunning: false,
     },
+    trainingResults: null,
 };
 
 function markCurrentFileNodeAsChanged(state: ProjectStorageState) {
@@ -163,6 +165,13 @@ const projectStorageSlice = createSlice({
 
         setProjectStatusInfo(state, action: PayloadAction<{ info: ProjectStatusInfo }>) {
             state.projectStatusInfo = action.payload.info;
+        },
+
+        setTrainingResults(
+            state,
+            action: PayloadAction<{ results: Base64EncodedDetectionModelTrainingResults | null }>,
+        ) {
+            state.trainingResults = action.payload.results;
         },
     },
 });

@@ -16,6 +16,7 @@ import { useNavigate } from "react-router-dom";
 import { useState } from "react";
 import LabelManagementPopup from "./LabelManagementPopup";
 import ProjectBlockingActionsInfo from "./ProjectBlockingActionsInfo";
+import DetectionModelTrainingPopup from "./DetectionModelTrainingPopup";
 
 export default function UpperBar() {
     const { logout } = useAuth();
@@ -26,9 +27,11 @@ export default function UpperBar() {
     const dispatch = useDispatch();
     const navigate = useNavigate();
     const [openLabelManagementPopup, setOpenLabelManagementPopup] = useState(false);
+    const [openTrainingResultsPopup, setOpenTrainingResultsPopup] = useState(false);
 
     const changedFiles = useSelector((state: RootState) => state.projectStorage.changedFiles);
     const projectStatusInfo = useSelector((state: RootState) => state.projectStorage.projectStatusInfo);
+    const trainingResults = useSelector((state: RootState) => state.projectStorage.trainingResults);
 
     function handleRunVLModel() {
         const labels = store.getState().projectStorage.bboxMetadata.labels;
@@ -129,9 +132,13 @@ export default function UpperBar() {
                     >
                         Train detection model
                     </MenuItem>
+                    <MenuItem onClick={() => setOpenTrainingResultsPopup(true)} disabled={trainingResults === null}>
+                        Open training results
+                    </MenuItem>
                 </MenuDropdown>
                 {isAnyProjectBlockingActionRunning(projectStatusInfo) && <ProjectBlockingActionsInfo />}
                 <LabelManagementPopup open={openLabelManagementPopup} setOpen={setOpenLabelManagementPopup} />
+                <DetectionModelTrainingPopup open={openTrainingResultsPopup} setOpen={setOpenTrainingResultsPopup} />
             </div>
             <Button variant="outlined" color="inherit" style={{ borderRadius: "20px" }} onClick={logout}>
                 Log out
