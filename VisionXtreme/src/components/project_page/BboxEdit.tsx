@@ -1,7 +1,6 @@
 import BboxList from "./BboxList";
 import { Bbox } from "../../utils/Bbox";
 import BboxEditOptions from "./BboxEditOptions";
-import LabelManagement from "./LabelManagement";
 
 export type SelectedBboxesAction =
     | { type: "select"; bbox: Bbox }
