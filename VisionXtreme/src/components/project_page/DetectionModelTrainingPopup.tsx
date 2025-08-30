@@ -6,6 +6,8 @@ import DialogTitle from "@mui/material/DialogTitle";
 import { useSelector } from "react-redux";
 import { RootState } from "../../store/store";
 import ImageIcon from "@mui/icons-material/Image";
+import DownloadIcon from "@mui/icons-material/Download";
+import CloseIcon from "@mui/icons-material/Close";
 import { useState } from "react";
 
 interface DetectionModelTrainingPopupProps {
@@ -24,6 +26,8 @@ export default function DetectionModelTrainingPopup({ open, setOpen }: Detection
         setOpen(false);
     }
 
+    function handleDownloadResults() {}
+
     return (
         <Dialog
             open={open}
@@ -37,7 +41,7 @@ export default function DetectionModelTrainingPopup({ open, setOpen }: Detection
             closeAfterTransition={false} // to surpress aria-hidden warning
         >
             <DialogTitle style={{ backgroundColor: theme.palette.background.default, textAlign: "center" }}>
-                {"Detection model training"}
+                <Typography variant="h4">Training results overview</Typography>
             </DialogTitle>
             <DialogContent
                 style={{ backgroundColor: theme.palette.background.default, paddingTop: 0, paddingBottom: 0 }}
@@ -97,20 +101,17 @@ export default function DetectionModelTrainingPopup({ open, setOpen }: Detection
                                 </List>
                             )}
                         </div>
-                        <div>
-                            <Typography variant="h6" style={{ textAlign: "center" }}>
-                                Actions
-                            </Typography>
-                            <div style={{ width: "100%", display: "flex", flexDirection: "column", gap: "5px" }}>
-                                {trainingResults && (
-                                    <Button variant="contained" style={{ width: "100%" }}>
-                                        Download all results
-                                    </Button>
-                                )}
-                                <Button variant="contained" style={{ width: "100%" }}>
-                                    Run training again
+                        <div style={{ width: "100%", display: "flex", flexDirection: "column", gap: "5px" }}>
+                            {trainingResults && (
+                                <Button variant="contained" style={{ width: "100%" }} onClick={handleDownloadResults}>
+                                    <DownloadIcon />
+                                    Download all results
                                 </Button>
-                            </div>
+                            )}
+                            <Button variant="outlined" style={{ width: "100%" }} onClick={handleClose}>
+                                <CloseIcon />
+                                Close
+                            </Button>
                         </div>
                     </Grid>
                     <Grid size={9} height={"100%"} display={"flex"} justifyContent={"center"}>
@@ -124,13 +125,8 @@ export default function DetectionModelTrainingPopup({ open, setOpen }: Detection
                 style={{
                     justifyContent: "end",
                     backgroundColor: theme.palette.background.default,
-                    padding: "24px",
                 }}
-            >
-                <Button variant="outlined" onClick={handleClose}>
-                    Close
-                </Button>
-            </DialogActions>
+            ></DialogActions>
         </Dialog>
     );
 }

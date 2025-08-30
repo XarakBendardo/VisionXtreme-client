@@ -111,14 +111,9 @@ export default function UpperBar() {
                     </MenuItem>
                     <MenuItem onClick={handleExitProject}>Exit project</MenuItem>
                 </MenuDropdown>
-                <MenuDropdown title="Label actions">
-                    <MenuItem
-                        onClick={handleUpdateLabels}
-                        disabled={isAnyProjectBlockingActionRunning(projectStatusInfo)}
-                    >
-                        Update labels
-                    </MenuItem>
-                </MenuDropdown>
+                <Button style={{ color: "white" }} onClick={handleUpdateLabels}>
+                    Label actions
+                </Button>
                 <MenuDropdown title="Model actions">
                     <MenuItem
                         onClick={handleRunVLModel}
@@ -132,7 +127,10 @@ export default function UpperBar() {
                     >
                         Train detection model
                     </MenuItem>
-                    <MenuItem onClick={() => setOpenTrainingResultsPopup(true)} disabled={trainingResults === null}>
+                    <MenuItem
+                        onClick={() => setOpenTrainingResultsPopup(true)}
+                        disabled={trainingResults === null || isAnyProjectBlockingActionRunning(projectStatusInfo)}
+                    >
                         Open training results
                     </MenuItem>
                 </MenuDropdown>

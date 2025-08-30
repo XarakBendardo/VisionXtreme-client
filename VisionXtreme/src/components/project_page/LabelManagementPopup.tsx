@@ -24,7 +24,6 @@ import { getImageAnnotations, updateProjectLabels } from "../../network/service/
 import { useAuth } from "../../hooks/useAuth";
 import { annotations2Bboxes } from "../../utils/converters";
 import useNonNullParams from "../../hooks/useNonNullParams";
-import { infoStorageActions } from "../../store/slices/infoSlice";
 import { showMessage } from "../../store/reducerWrappers";
 
 interface LabelManagementPopupProps {
@@ -245,6 +244,7 @@ export default function LabelManagementPopup({ open, setOpen }: LabelManagementP
                 }}
             >
                 <Button style={{ width: "100px" }} variant="outlined" onClick={handleCancel}>
+                    <CloseIcon />
                     Cancel
                 </Button>
                 <Button style={{ width: "100px" }} variant="contained" onClick={handleApply}>
