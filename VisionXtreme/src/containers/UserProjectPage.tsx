@@ -10,6 +10,8 @@ import { projectStorageActions } from "../store/slices/projectStorageSlice";
 import useNonNullParams from "../hooks/useNonNullParams";
 import { RootState, store } from "../store/store";
 import { showMessage } from "../store/reducerWrappers";
+import { isAnyProjectBlockingActionRunning } from "../utils/projectUtils";
+import { objectEquals } from "../utils/comparators";
 
 function UserProjectPage() {
     const { token } = useAuth();
@@ -31,7 +33,7 @@ function UserProjectPage() {
     }, []);
 
     useEffect(() => {
-        if (!projectStatusInfo.isVlModelRunning && !projectStatusInfo.isDetectionModelTrainingRunning) {
+        if (!isAnyProjectBlockingActionRunning(projectStatusInfo)) {
             return;
         }
 
@@ -47,13 +49,11 @@ function UserProjectPage() {
                     showMessage("Training of detection model has been finished.");
                 }
 
-                dispatch(
-                    projectStorageActions.setProjectStatusInfo({
-                        info: info,
-                    }),
-                );
+                if (!objectEquals(projectStatusInfo, info)) {
+                    dispatch(projectStorageActions.setProjectStatusInfo({ info: info }));
+                }
             });
-        }, 1000);
+        }, 3000);
     }, [projectStatusInfo]);
 
     return (

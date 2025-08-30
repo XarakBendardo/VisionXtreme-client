@@ -1,5 +1,5 @@
 import { store } from "../store/store";
-import { AnnotationStandardFormat } from "../types";
+import { AnnotationStandardFormat, ProjectStatusInfo } from "../types";
 
 export function putFilesInChunks(files: File[], maxFileCount: number, maxBodySize: number) {
     let currentChunk: File[] = [];
@@ -42,4 +42,8 @@ export function getUpdateLabelsInfo(): {
             })),
         ]),
     );
+}
+
+export function isAnyProjectBlockingActionRunning(projectStatusInfo: ProjectStatusInfo) {
+    return projectStatusInfo.isDetectionModelTrainingRunning || projectStatusInfo.isVlModelRunning;
 }

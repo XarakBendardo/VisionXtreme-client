@@ -58,7 +58,7 @@ export default function UpperBar() {
             showMessage("You have not provided any labels yet. Add labels before running training.");
         } else {
             callApi(trainDetectionModel, [projectName, token], () => {
-                dispatch(projectStorageActions.setVlModelIsRunning({ isRunning: true }));
+                dispatch(projectStorageActions.setDetectionModelTrainingIsRunning({ isRunning: true }));
             });
         }
     }
