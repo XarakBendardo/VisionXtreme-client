@@ -66,7 +66,7 @@ export default function UpperBar() {
         if (labels.length === 0) {
             showMessage("You have not provided any labels yet. Add labels before running training.");
         } else {
-            callApi(trainDetectionModel, [projectName, token], () => {
+            callApi(trainDetectionModel, [projectName, { epochsCount: 3 }, token], () => {
                 dispatch(projectStorageActions.setDetectionModelTrainingIsRunning({ isRunning: true }));
             });
         }

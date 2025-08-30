@@ -4,6 +4,7 @@ import {
     Base64EncodedDetectionModelTrainingResults,
     FileUploadInfo,
     ProjectStatusInfo,
+    TrainingInfo,
 } from "../../types";
 import { putFilesInChunks } from "../../utils/projectUtils";
 
@@ -177,11 +178,12 @@ export async function getProjectStatusInfo(projectName: string, token: string | 
     return await response.json();
 }
 
-export async function trainDetectionModel(projectName: string, token: string | null) {
+export async function trainDetectionModel(projectName: string, trainingInfo: TrainingInfo, token: string | null) {
     const response = await fetchApi({
         path: `/project/train-detection-model/${projectName}`,
         method: "POST",
         token: token,
+        body: trainingInfo,
     });
     return await response.json();
 }

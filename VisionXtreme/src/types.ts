@@ -35,4 +35,8 @@ export interface Base64EncodedDetectionModelTrainingResults {
     trainBatches: string[];
 }
 
+export interface TrainingInfo {
+    epochsCount: number;
+}
+
 export const NO_LABEL = "";
