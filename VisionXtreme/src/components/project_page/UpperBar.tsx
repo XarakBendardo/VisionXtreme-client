@@ -1,20 +1,21 @@
 import { useTheme } from "@mui/material/styles";
-import { LargeHeader } from "../common/Header";
 import { Button } from "@mui/material";
 import { useAuth } from "../../hooks/useAuth";
-import MenuDropdown, { MenuOptionElementProps } from "../common/MenuDropdown";
+import MenuDropdown from "../common/MenuDropdown";
+import MenuItem from "@mui/material/MenuItem";
 import logo from "../../images/logo.png";
-import { store } from "../../store/store";
+import { RootState, store } from "../../store/store";
 import { showMessage } from "../../store/reducerWrappers";
 import { useApiCall } from "../../hooks/useApiCall";
 import { runVLModel, trainDetectionModel, updateAnnotations } from "../../network/service/projectService";
 import useNonNullParams from "../../hooks/useNonNullParams";
-import { useDispatch } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import { projectStorageActions } from "../../store/slices/projectStorageSlice";
-import { getUpdateLabelsInfo } from "../../utils/projectUtils";
+import { getUpdateAnnotationsInfo, isAnyProjectBlockingActionRunning } from "../../utils/projectUtils";
 import { useNavigate } from "react-router-dom";
 import { useState } from "react";
 import LabelManagementPopup from "./LabelManagementPopup";
+import ProjectBlockingActionsInfo from "./ProjectBlockingActionsInfo";
 
 export default function UpperBar() {
     const { logout } = useAuth();
@@ -25,6 +26,9 @@ export default function UpperBar() {
     const dispatch = useDispatch();
     const navigate = useNavigate();
     const [openLabelManagementPopup, setOpenLabelManagementPopup] = useState(false);
+
+    const changedFiles = useSelector((state: RootState) => state.projectStorage.changedFiles);
+    const projectStatusInfo = useSelector((state: RootState) => state.projectStorage.projectStatusInfo);
 
     function handleRunVLModel() {
         const labels = store.getState().projectStorage.bboxMetadata.labels;
@@ -38,18 +42,20 @@ export default function UpperBar() {
     }
 
     function handleSaveAnnotations() {
-        const updateAnnotationsInfo = getUpdateLabelsInfo();
-        if (updateAnnotationsInfo) {
-            callApi(
-                updateAnnotations,
-                [projectName, updateAnnotationsInfo, token],
-                () => {
-                    store.dispatch(projectStorageActions.clearChangedFiles());
-                    showMessage("Annotations saved.");
-                },
-                (error) => showMessage(`Failed to update annotations due to error: ${error.message}`),
-            );
+        const updateAnnotationsInfo = getUpdateAnnotationsInfo();
+        if (!updateAnnotationsInfo) {
+            showMessage("You have no new changes to save.");
+            return;
         }
+        callApi(
+            updateAnnotations,
+            [projectName, updateAnnotationsInfo, token],
+            () => {
+                store.dispatch(projectStorageActions.clearChangedFiles());
+                showMessage("Annotations saved.");
+            },
+            (error) => showMessage(`Failed to update annotations due to error: ${error.message}`),
+        );
     }
 
     function handleTrainDetectionModel() {
@@ -76,23 +82,6 @@ export default function UpperBar() {
         }
     }
 
-    const fileActions: MenuOptionElementProps[] = [
-        { optionText: "Save", optionOnClick: handleSaveAnnotations },
-        { optionText: "Exit project", optionOnClick: handleExitProject },
-    ];
-
-    const labelsActions: MenuOptionElementProps[] = [
-        { optionText: "Update labels", optionOnClick: handleUpdateLabels },
-    ];
-
-    const modelActions: MenuOptionElementProps[] = [
-        {
-            optionText: "Run preannotation",
-            optionOnClick: handleRunVLModel,
-        },
-        { optionText: "Run detection model training", optionOnClick: handleTrainDetectionModel },
-    ];
-
     return (
         <header
             style={{
@@ -113,12 +102,38 @@ export default function UpperBar() {
                 }}
             >
                 <img src={logo} alt="Logo" style={{ width: "50px", height: "50px", borderRadius: "50%" }} />
-                <MenuDropdown title={"File"} options={fileActions} />
-                <MenuDropdown title={"Labels actions"} options={labelsActions} />
-                <MenuDropdown title={"Model actions"} options={modelActions} />
+                <MenuDropdown title="File">
+                    <MenuItem onClick={handleSaveAnnotations} disabled={changedFiles.length === 0}>
+                        Save
+                    </MenuItem>
+                    <MenuItem onClick={handleExitProject}>Exit project</MenuItem>
+                </MenuDropdown>
+                <MenuDropdown title="Label actions">
+                    <MenuItem
+                        onClick={handleUpdateLabels}
+                        disabled={isAnyProjectBlockingActionRunning(projectStatusInfo)}
+                    >
+                        Update labels
+                    </MenuItem>
+                </MenuDropdown>
+                <MenuDropdown title="Model actions">
+                    <MenuItem
+                        onClick={handleRunVLModel}
+                        disabled={isAnyProjectBlockingActionRunning(projectStatusInfo)}
+                    >
+                        Run preannotation
+                    </MenuItem>
+                    <MenuItem
+                        onClick={handleTrainDetectionModel}
+                        disabled={isAnyProjectBlockingActionRunning(projectStatusInfo)}
+                    >
+                        Train detection model
+                    </MenuItem>
+                </MenuDropdown>
+                {isAnyProjectBlockingActionRunning(projectStatusInfo) && <ProjectBlockingActionsInfo />}
                 <LabelManagementPopup open={openLabelManagementPopup} setOpen={setOpenLabelManagementPopup} />
             </div>
-            <Button variant="outlined" style={{ borderRadius: "20px" }} onClick={logout}>
+            <Button variant="outlined" color="inherit" style={{ borderRadius: "20px" }} onClick={logout}>
                 Log out
             </Button>
         </header>

@@ -1,30 +1,36 @@
 import React from "react";
 import Menu from "@mui/material/Menu";
-import MenuItem from "@mui/material/MenuItem";
 import Fade from "@mui/material/Fade";
-import { Button } from "@mui/material";
-
-export interface MenuOptionElementProps {
-    optionText: string;
-    optionOnClick: React.MouseEventHandler<HTMLLIElement>;
-}
+import { Button, MenuItemProps } from "@mui/material";
 
 interface MenuDropdownProps {
     title: string;
-    options: MenuOptionElementProps[];
+    children?: React.ReactNode;
 }
 
-export default function MenuDropdown({ title, options }: MenuDropdownProps) {
+export default function MenuDropdown({ title, children }: MenuDropdownProps) {
     const [anchorEl, setAnchorEl] = React.useState<null | HTMLElement>(null);
     const open = Boolean(anchorEl);
 
-    function handleClick(event: React.MouseEvent<HTMLElement>) {
+    const handleClick = (event: React.MouseEvent<HTMLElement>) => {
         setAnchorEl(event.currentTarget);
-    }
+    };
 
-    function handleClose() {
+    const handleClose = () => {
         setAnchorEl(null);
-    }
+    };
+
+    const enhancedChildren = React.Children.map(children, (child) => {
+        if (React.isValidElement<MenuItemProps>(child)) {
+            return React.cloneElement(child, {
+                onClick: (event: React.MouseEvent<HTMLElement>) => {
+                    child.props.onClick?.(event as React.MouseEvent<HTMLLIElement>);
+                    handleClose();
+                },
+            });
+        }
+        return child;
+    });
 
     return (
         <div>
@@ -34,35 +40,21 @@ export default function MenuDropdown({ title, options }: MenuDropdownProps) {
                 aria-haspopup="true"
                 aria-expanded={open ? "true" : undefined}
                 onClick={handleClick}
-                style={{
-                    color: "white",
-                }}
+                style={{ color: "white" }}
             >
                 {title}
             </Button>
             <Menu
                 id="fade-menu"
                 slotProps={{
-                    list: {
-                        "aria-labelledby": "fade-button",
-                    },
+                    list: { "aria-labelledby": "fade-button" },
                 }}
                 slots={{ transition: Fade }}
                 anchorEl={anchorEl}
                 open={open}
                 onClose={handleClose}
             >
-                {options.map((option, index) => (
-                    <MenuItem
-                        key={index}
-                        onClick={(event) => {
-                            option.optionOnClick(event);
-                            handleClose();
-                        }}
-                    >
-                        {option.optionText}
-                    </MenuItem>
-                ))}
+                {enhancedChildren}
             </Menu>
         </div>
     );

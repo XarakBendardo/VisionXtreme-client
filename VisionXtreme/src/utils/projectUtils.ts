@@ -23,7 +23,7 @@ export function putFilesInChunks(files: File[], maxFileCount: number, maxBodySiz
     return chunks;
 }
 
-export function getUpdateLabelsInfo(): {
+export function getUpdateAnnotationsInfo(): {
     [k: string]: AnnotationStandardFormat[];
 } | null {
     const projectStorage = store.getState().projectStorage;
