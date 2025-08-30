@@ -1,4 +1,4 @@
-import { Button, Grid, List, ListItem, Typography, useTheme } from "@mui/material";
+import { Button, CircularProgress, Grid, List, ListItem, Typography, useTheme } from "@mui/material";
 import Dialog from "@mui/material/Dialog";
 import DialogActions from "@mui/material/DialogActions";
 import DialogContent from "@mui/material/DialogContent";
@@ -9,6 +9,11 @@ import ImageIcon from "@mui/icons-material/Image";
 import DownloadIcon from "@mui/icons-material/Download";
 import CloseIcon from "@mui/icons-material/Close";
 import { useState } from "react";
+import { useApiCall } from "../../hooks/useApiCall";
+import { getDetectionModelTrainingResultsZip } from "../../network/service/projectService";
+import { useAuth } from "../../hooks/useAuth";
+import useNonNullParams from "../../hooks/useNonNullParams";
+import { downloadBlob } from "../../utils/projectUtils";
 
 interface DetectionModelTrainingPopupProps {
     open: boolean;
@@ -17,16 +22,33 @@ interface DetectionModelTrainingPopupProps {
 
 export default function DetectionModelTrainingPopup({ open, setOpen }: DetectionModelTrainingPopupProps) {
     const theme = useTheme();
+    const callApi = useApiCall();
+    const { token } = useAuth();
+    const { projectName } = useNonNullParams();
 
     const trainingResults = useSelector((state: RootState) => state.projectStorage.trainingResults);
 
     const [selectedImageSrc, setSelectedImgSrc] = useState("");
+    const [isZipFetching, setIsZipFetching] = useState(false);
 
     function handleClose() {
         setOpen(false);
     }
 
-    function handleDownloadResults() {}
+    function handleDownloadResults() {
+        setIsZipFetching(true);
+        callApi(
+            getDetectionModelTrainingResultsZip,
+            [projectName, token],
+            (blob) => {
+                downloadBlob(blob, `${projectName}_train_results.zip`);
+                setIsZipFetching(false);
+            },
+            () => {
+                setIsZipFetching(false);
+            },
+        );
+    }
 
     return (
         <Dialog
@@ -103,8 +125,13 @@ export default function DetectionModelTrainingPopup({ open, setOpen }: Detection
                         </div>
                         <div style={{ width: "100%", display: "flex", flexDirection: "column", gap: "5px" }}>
                             {trainingResults && (
-                                <Button variant="contained" style={{ width: "100%" }} onClick={handleDownloadResults}>
-                                    <DownloadIcon />
+                                <Button
+                                    variant="contained"
+                                    style={{ width: "100%" }}
+                                    onClick={handleDownloadResults}
+                                    disabled={isZipFetching}
+                                >
+                                    {isZipFetching ? <CircularProgress color="inherit" size={24} /> : <DownloadIcon />}
                                     Download all results
                                 </Button>
                             )}

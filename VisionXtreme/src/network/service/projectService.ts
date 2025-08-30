@@ -197,3 +197,12 @@ export async function getDetectionModelTrainingResults(
     });
     return await response.json();
 }
+
+export async function getDetectionModelTrainingResultsZip(projectName: string, token: string | null): Promise<Blob> {
+    const response = await fetchApi({
+        path: `/project/get-training-results-zip/${projectName}`,
+        method: "GET",
+        token: token,
+    });
+    return await response.blob();
+}

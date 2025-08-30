@@ -47,3 +47,16 @@ export function getUpdateAnnotationsInfo(): {
 export function isAnyProjectBlockingActionRunning(projectStatusInfo: ProjectStatusInfo) {
     return projectStatusInfo.isDetectionModelTrainingRunning || projectStatusInfo.isVlModelRunning;
 }
+
+export function downloadBlob(blob: Blob, name?: string) {
+    const url = window.URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    if (name) {
+        a.download = name;
+    }
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    window.URL.revokeObjectURL(url);
+}
