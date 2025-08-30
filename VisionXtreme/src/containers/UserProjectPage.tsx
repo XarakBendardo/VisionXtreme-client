@@ -63,6 +63,9 @@ function UserProjectPage() {
 
                 if (projectStatusInfo.isDetectionModelTrainingRunning && !info.isDetectionModelTrainingRunning) {
                     clearInterval(interval);
+                    callApi(getDetectionModelTrainingResults, [projectName, token], (results) => {
+                        dispatch(projectStorageActions.setTrainingResults({ results }));
+                    });
                     showMessage("Training of detection model has been finished.");
                 }
 

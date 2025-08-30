@@ -7,7 +7,12 @@ import logo from "../../images/logo.png";
 import { RootState, store } from "../../store/store";
 import { showMessage } from "../../store/reducerWrappers";
 import { useApiCall } from "../../hooks/useApiCall";
-import { runVLModel, trainDetectionModel, updateAnnotations } from "../../network/service/projectService";
+import {
+    getDetectionModelTrainingResults,
+    runVLModel,
+    trainDetectionModel,
+    updateAnnotations,
+} from "../../network/service/projectService";
 import useNonNullParams from "../../hooks/useNonNullParams";
 import { useDispatch, useSelector } from "react-redux";
 import { projectStorageActions } from "../../store/slices/projectStorageSlice";
@@ -111,7 +116,11 @@ export default function UpperBar() {
                     </MenuItem>
                     <MenuItem onClick={handleExitProject}>Exit project</MenuItem>
                 </MenuDropdown>
-                <Button style={{ color: "white" }} onClick={handleUpdateLabels}>
+                <Button
+                    style={{ color: "white" }}
+                    onClick={handleUpdateLabels}
+                    disabled={isAnyProjectBlockingActionRunning(projectStatusInfo)}
+                >
                     Label actions
                 </Button>
                 <MenuDropdown title="Model actions">
