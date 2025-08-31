@@ -173,6 +173,10 @@ const projectStorageSlice = createSlice({
         ) {
             state.trainingResults = action.payload.results;
         },
+
+        resetProjectState(state) {
+            Object.assign(state, initialState);
+        },
     },
 });
 

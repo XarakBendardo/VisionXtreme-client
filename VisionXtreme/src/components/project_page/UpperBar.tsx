@@ -77,6 +77,7 @@ export default function UpperBar() {
     }
 
     function handleExitProject() {
+        dispatch(projectStorageActions.resetProjectState());
         navigate("/project-selection");
     }
 
