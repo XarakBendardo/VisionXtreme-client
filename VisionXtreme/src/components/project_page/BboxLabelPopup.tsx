@@ -6,10 +6,9 @@ import DialogTitle from "@mui/material/DialogTitle";
 import { Button, useTheme } from "@mui/material";
 import { Bbox, generateBboxId } from "../../utils/Bbox";
 import BboxLabelSelect from "./BboxLabelSelect";
+import { PopupProps } from "../../types";
 
-interface BboxLabelPopupProps {
-    open: boolean;
-    setOpen: React.Dispatch<React.SetStateAction<boolean>>;
+interface BboxLabelPopupProps extends PopupProps {
     bbox: Bbox;
 }
 

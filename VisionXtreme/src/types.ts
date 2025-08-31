@@ -39,4 +39,9 @@ export interface TrainingInfo {
     epochsCount: number;
 }
 
+export interface PopupProps {
+    open: boolean;
+    setOpen: React.Dispatch<React.SetStateAction<boolean>>;
+}
+
 export const NO_LABEL = "";

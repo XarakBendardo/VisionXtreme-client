@@ -22,6 +22,7 @@ import { useState } from "react";
 import LabelManagementPopup from "./LabelManagementPopup";
 import ProjectBlockingActionsInfo from "./ProjectBlockingActionsInfo";
 import DetectionModelTrainingPopup from "./DetectionModelTrainingPopup";
+import TrainingInfoPopup from "./TrainingInfoPopup";
 
 export default function UpperBar() {
     const { logout } = useAuth();
@@ -33,6 +34,7 @@ export default function UpperBar() {
     const navigate = useNavigate();
     const [openLabelManagementPopup, setOpenLabelManagementPopup] = useState(false);
     const [openTrainingResultsPopup, setOpenTrainingResultsPopup] = useState(false);
+    const [openTrainingInfoPopup, setOpenTrainingInfoPopup] = useState(false);
 
     const changedFiles = useSelector((state: RootState) => state.projectStorage.changedFiles);
     const projectStatusInfo = useSelector((state: RootState) => state.projectStorage.projectStatusInfo);
@@ -66,14 +68,12 @@ export default function UpperBar() {
         );
     }
 
-    function handleTrainDetectionModel() {
+    function handleOpenTrainingInfoPopup() {
         const labels = store.getState().projectStorage.bboxMetadata.labels;
         if (labels.length === 0) {
             showMessage("You have not provided any labels yet. Add labels before running training.");
         } else {
-            callApi(trainDetectionModel, [projectName, { epochsCount: 3 }, token], () => {
-                dispatch(projectStorageActions.setDetectionModelTrainingIsRunning({ isRunning: true }));
-            });
+            setOpenTrainingInfoPopup(true);
         }
     }
 
@@ -131,7 +131,7 @@ export default function UpperBar() {
                         Run preannotation
                     </MenuItem>
                     <MenuItem
-                        onClick={handleTrainDetectionModel}
+                        onClick={handleOpenTrainingInfoPopup}
                         disabled={isAnyProjectBlockingActionRunning(projectStatusInfo)}
                     >
                         Train detection model
@@ -146,6 +146,7 @@ export default function UpperBar() {
                 {isAnyProjectBlockingActionRunning(projectStatusInfo) && <ProjectBlockingActionsInfo />}
                 <LabelManagementPopup open={openLabelManagementPopup} setOpen={setOpenLabelManagementPopup} />
                 <DetectionModelTrainingPopup open={openTrainingResultsPopup} setOpen={setOpenTrainingResultsPopup} />
+                <TrainingInfoPopup open={openTrainingInfoPopup} setOpen={setOpenTrainingInfoPopup} />
             </div>
             <Button variant="outlined" color="inherit" style={{ borderRadius: "20px" }} onClick={logout}>
                 Log out

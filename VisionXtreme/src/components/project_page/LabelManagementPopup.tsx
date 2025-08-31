@@ -18,7 +18,7 @@ import { RootState, store } from "../../store/store";
 import { SmallHeader } from "../common/Header";
 import { projectStorageActions } from "../../store/slices/projectStorageSlice";
 import { useEffect, useState } from "react";
-import { NO_LABEL, EditedLabelInfo } from "../../types";
+import { NO_LABEL, EditedLabelInfo, PopupProps } from "../../types";
 import { useApiCall } from "../../hooks/useApiCall";
 import { getImageAnnotations, updateProjectLabels } from "../../network/service/projectService";
 import { useAuth } from "../../hooks/useAuth";
@@ -26,10 +26,7 @@ import { annotations2Bboxes } from "../../utils/converters";
 import useNonNullParams from "../../hooks/useNonNullParams";
 import { showMessage } from "../../store/reducerWrappers";
 
-interface LabelManagementPopupProps {
-    open: boolean;
-    setOpen: React.Dispatch<React.SetStateAction<boolean>>;
-}
+interface LabelManagementPopupProps extends PopupProps {}
 
 const padding = "15px";
 const MAX_LABEL_LENGHT = 100;

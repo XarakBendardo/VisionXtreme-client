@@ -14,11 +14,9 @@ import { getDetectionModelTrainingResultsZip } from "../../network/service/proje
 import { useAuth } from "../../hooks/useAuth";
 import useNonNullParams from "../../hooks/useNonNullParams";
 import { downloadBlob } from "../../utils/projectUtils";
+import { PopupProps } from "../../types";
 
-interface DetectionModelTrainingPopupProps {
-    open: boolean;
-    setOpen: React.Dispatch<React.SetStateAction<boolean>>;
-}
+interface DetectionModelTrainingPopupProps extends PopupProps {}
 
 export default function DetectionModelTrainingPopup({ open, setOpen }: DetectionModelTrainingPopupProps) {
     const theme = useTheme();
@@ -62,8 +60,11 @@ export default function DetectionModelTrainingPopup({ open, setOpen }: Detection
             }}
             closeAfterTransition={false} // to surpress aria-hidden warning
         >
-            <DialogTitle style={{ backgroundColor: theme.palette.background.default, textAlign: "center" }}>
-                <Typography variant="h4">Training results overview</Typography>
+            <DialogTitle
+                variant="h4"
+                style={{ backgroundColor: theme.palette.background.default, textAlign: "center" }}
+            >
+                Training results overview
             </DialogTitle>
             <DialogContent
                 style={{ backgroundColor: theme.palette.background.default, paddingTop: 0, paddingBottom: 0 }}
