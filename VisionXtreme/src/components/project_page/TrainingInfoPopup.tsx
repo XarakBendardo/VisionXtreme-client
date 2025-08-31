@@ -17,6 +17,7 @@ import useNonNullParams from "../../hooks/useNonNullParams";
 import { trainDetectionModel } from "../../network/service/projectService";
 import { projectStorageActions } from "../../store/slices/projectStorageSlice";
 import { useDispatch } from "react-redux";
+import { showMessage } from "../../store/reducerWrappers";
 
 const minEpochsCount = 1;
 const maxEpochsCount = 500;
@@ -56,14 +57,19 @@ export default function TrainingInfoPopup({ open, setOpen }: TrainingInfoPopupPr
     }
 
     function handleStartTraining() {
-        const trainingInfo = {
-            epochsCount: epochsCount,
-        };
+        showMessage(
+            "Starting new training will overwrite previous one. Download previous results if you wish to keep them.",
+            () => {
+                const trainingInfo = {
+                    epochsCount: epochsCount,
+                };
 
-        callApi(trainDetectionModel, [projectName, trainingInfo, token], () => {
-            dispatch(projectStorageActions.setDetectionModelTrainingIsRunning({ isRunning: true }));
-        });
-        setOpen(false);
+                callApi(trainDetectionModel, [projectName, trainingInfo, token], () => {
+                    dispatch(projectStorageActions.setDetectionModelTrainingIsRunning({ isRunning: true }));
+                });
+                setOpen(false);
+            },
+        );
     }
 
     return (

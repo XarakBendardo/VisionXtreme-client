@@ -42,8 +42,10 @@ export default function UpperBar() {
         if (labels.length === 0) {
             showMessage("You have not provided any labels yet. Add labels before running preannotation.");
         } else {
-            callApi(runVLModel, [projectName, token], () => {
-                dispatch(projectStorageActions.setVlModelIsRunning({ isRunning: true }));
+            showMessage("Running preannotation will overwrite all current work.", () => {
+                callApi(runVLModel, [projectName, token], () => {
+                    dispatch(projectStorageActions.setVlModelIsRunning({ isRunning: true }));
+                });
             });
         }
     }

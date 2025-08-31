@@ -2,14 +2,23 @@ import { Button, Dialog, DialogActions, DialogContent, DialogTitle, Typography, 
 import { useDispatch, useSelector } from "react-redux";
 import { RootState } from "../../store/store";
 import { infoStorageActions } from "../../store/slices/infoSlice";
+import CloseIcon from "@mui/icons-material/Close";
 
 export default function InfoPopup() {
     const theme = useTheme();
     const { showInfoPopup, infoMessage } = useSelector((state: RootState) => state.info);
     const dispatch = useDispatch();
+    const onConfirm = useSelector((state: RootState) => state.info.confirmAction);
 
     function close() {
         dispatch(infoStorageActions.hideMessage());
+    }
+
+    function handleConfirm() {
+        if (onConfirm) {
+            onConfirm();
+        }
+        close();
     }
 
     return (
@@ -20,10 +29,23 @@ export default function InfoPopup() {
             <DialogContent style={{ backgroundColor: theme.palette.background.default }}>
                 <Typography>{infoMessage}</Typography>
             </DialogContent>
-            <DialogActions style={{ backgroundColor: theme.palette.background.default }}>
-                <Button onClick={close} color="primary" variant="contained">
-                    Close
+            <DialogActions
+                style={{
+                    backgroundColor: theme.palette.background.default,
+                    display: "flex",
+                    flexDirection: "row",
+                    justifyContent: "space-between",
+                }}
+            >
+                <Button onClick={close} color="primary" variant="outlined">
+                    <CloseIcon />
+                    {onConfirm ? "Cancel" : "Close"}
                 </Button>
+                {onConfirm && (
+                    <Button color="primary" variant="contained" onClick={handleConfirm}>
+                        Ok
+                    </Button>
+                )}
             </DialogActions>
         </Dialog>
     );
