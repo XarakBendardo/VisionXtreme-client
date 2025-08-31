@@ -217,3 +217,12 @@ export async function getAnnotationsZip(projectName: string, token: string | nul
     });
     return await response.blob();
 }
+
+export async function deleteProject(projectName: string, token: string | null): Promise<string> {
+    const response = await fetchApi({
+        path: `/project/delete/${projectName}`,
+        method: "DELETE",
+        token: token,
+    });
+    return await response.json();
+}

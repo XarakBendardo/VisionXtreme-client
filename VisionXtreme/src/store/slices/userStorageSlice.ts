@@ -18,7 +18,7 @@ const userStorageSlice = createSlice({
             state.projects = action.payload.projects;
         },
 
-        setSelectedProject: (state, action: PayloadAction<{ project: string }>) => {
+        setSelectedProject: (state, action: PayloadAction<{ project: string | null }>) => {
             state.selectedProject = action.payload.project;
         },
 

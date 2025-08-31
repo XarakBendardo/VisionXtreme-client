@@ -11,6 +11,10 @@ export const store = configureStore({
         networkInfo: networkInfoReducer,
         info: infoStorageReducer,
     },
+    middleware: (getDefaultMiddleware) =>
+        getDefaultMiddleware({
+            serializableCheck: false,
+        }),
 });
 
 export type RootState = ReturnType<typeof store.getState>;
