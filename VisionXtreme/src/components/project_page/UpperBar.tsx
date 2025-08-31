@@ -7,16 +7,11 @@ import logo from "../../images/logo.png";
 import { RootState, store } from "../../store/store";
 import { showMessage } from "../../store/reducerWrappers";
 import { useApiCall } from "../../hooks/useApiCall";
-import {
-    getDetectionModelTrainingResults,
-    runVLModel,
-    trainDetectionModel,
-    updateAnnotations,
-} from "../../network/service/projectService";
+import { getAnnotationsZip, runVLModel, updateAnnotations } from "../../network/service/projectService";
 import useNonNullParams from "../../hooks/useNonNullParams";
 import { useDispatch, useSelector } from "react-redux";
 import { projectStorageActions } from "../../store/slices/projectStorageSlice";
-import { getUpdateAnnotationsInfo, isAnyProjectBlockingActionRunning } from "../../utils/projectUtils";
+import { downloadBlob, getUpdateAnnotationsInfo, isAnyProjectBlockingActionRunning } from "../../utils/projectUtils";
 import { useNavigate } from "react-router-dom";
 import { useState } from "react";
 import LabelManagementPopup from "./LabelManagementPopup";
@@ -35,6 +30,8 @@ export default function UpperBar() {
     const [openLabelManagementPopup, setOpenLabelManagementPopup] = useState(false);
     const [openTrainingResultsPopup, setOpenTrainingResultsPopup] = useState(false);
     const [openTrainingInfoPopup, setOpenTrainingInfoPopup] = useState(false);
+
+    const [isAnnotationZipFetching, setIsAnnotationZipFetching] = useState(false);
 
     const changedFiles = useSelector((state: RootState) => state.projectStorage.changedFiles);
     const projectStatusInfo = useSelector((state: RootState) => state.projectStorage.projectStatusInfo);
@@ -90,6 +87,14 @@ export default function UpperBar() {
         }
     }
 
+    function handleDownloadAnnotations() {
+        setIsAnnotationZipFetching(true);
+        callApi(getAnnotationsZip, [projectName, token], (blob) => {
+            setIsAnnotationZipFetching(false);
+            downloadBlob(blob, `${projectName}_annotations.zip`);
+        });
+    }
+
     return (
         <header
             style={{
@@ -113,6 +118,9 @@ export default function UpperBar() {
                 <MenuDropdown title="File">
                     <MenuItem onClick={handleSaveAnnotations} disabled={changedFiles.length === 0}>
                         Save
+                    </MenuItem>
+                    <MenuItem onClick={handleDownloadAnnotations} disabled={projectStatusInfo.isVlModelRunning}>
+                        Download annotations
                     </MenuItem>
                     <MenuItem onClick={handleExitProject}>Exit project</MenuItem>
                 </MenuDropdown>

@@ -208,3 +208,12 @@ export async function getDetectionModelTrainingResultsZip(projectName: string, t
     });
     return await response.blob();
 }
+
+export async function getAnnotationsZip(projectName: string, token: string | null): Promise<Blob> {
+    const response = await fetchApi({
+        path: `/project/get-annotations-zip/${projectName}`,
+        method: "GET",
+        token: token,
+    });
+    return await response.blob();
+}
