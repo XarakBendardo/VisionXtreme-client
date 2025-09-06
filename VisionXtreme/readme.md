@@ -38,7 +38,9 @@ In current version the system provides the following features:
 
 ## Project structure
 
-The client application is a SPA that uses React and Redux frameworks. It consists of the following modules:
+The client application is a SPA that uses React and Redux frameworks.
+
+### Modules
 
 - `components` module contains React components.
 - `containers` module contains contains React component definitions of the pages of the application.
@@ -53,6 +55,15 @@ The client application is a SPA that uses React and Redux frameworks. It consist
     - `slices` module that contains Redux store slices.
 - `styles` module contains definition of the application color theme.
 - `utils` module contains utility objects and functions that help manage application logic and state.
+
+### Testing
+
+There are unit tests implemented in the project. The tests are placed in `test` module. Tests regarding particular modules and files are placed in file hierarchy analogical to the `src` modules, e.g. tests for `src/hooks/useNonNullParams.tsx` are placed in `test/hooks/useNonNullParams.test.ts` file. Unit tests was implemented for following modules:
+
+- `hooks`.
+- `network`.
+- `store`.
+- `utils`.
 
 ## Launching the client applictaion
 
