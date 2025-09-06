@@ -1,5 +1,3 @@
-### Useful commands
-
 ## Useful commands
 
 1. The commands shown below should be run **in project root directory**.
