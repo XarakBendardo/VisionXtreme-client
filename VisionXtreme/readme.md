@@ -58,7 +58,7 @@ The client application is a SPA that uses React and Redux frameworks.
 
 ### Testing
 
-There are unit tests implemented in the project. The tests are placed in `test` module. Tests regarding particular modules and files are placed in file hierarchy analogical to the `src` modules, e.g. tests for `src/hooks/useNonNullParams.tsx` are placed in `test/hooks/useNonNullParams.test.ts` file. Unit tests was implemented for following modules:
+There are unit tests implemented in the project. The tests are placed in `test` module. Tests regarding particular modules and files are placed in file hierarchy analogical to the `src` modules, e.g. tests for `src/hooks/useNonNullParams.tsx` are placed in `test/hooks/useNonNullParams.test.ts` file. Unit tests were implemented for following modules:
 
 - `hooks`.
 - `network`.
