@@ -1,3 +1,0 @@
-- custom exceptions
-- make 2 separate classes for filenodes and dirnodes ?
-- fix rerendering componenns on each mouse move in image edit
