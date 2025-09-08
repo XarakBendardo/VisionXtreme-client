@@ -65,6 +65,8 @@ There are unit tests implemented in the project. The tests are placed in `test` 
 - `store`.
 - `utils`.
 
+Tests should be run using `npx jest` command.
+
 ## Launching the client applictaion
 
 ### Prerequisites
